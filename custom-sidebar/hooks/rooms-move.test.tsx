@@ -1,6 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-// 채팅방 탭: 저장한 채팅방을 다른 폴더로 옮기기 (대화 기록을 그 폴더 쪽으로 복사하고 목록을 옮김)
+// 채팅방 탭: 저장한 채팅방을 다른 폴더로 옮기기 (대화 기록을 그 폴더 쪽으로 복사하고 목록을 옮김),
+// 폴더 이름 옆 + 로 새 채팅방 만들기
 
 const PANE = {
   plugin: 'custom-sidebar',
@@ -25,16 +26,20 @@ function engine(on: any, files: Record<string, string>, store: Record<string, un
   mock.env(on, env)
   on('command.register', () => ({ value: {} }) as any)
   on('command.list', () => ({ value: [{ name: 'resume' }, { name: 'rename' }] }))
-  on('command.run', () => ({ text: '' }))
+  const commands: string[] = []
+  on('command.run', (_: unknown, e: any) => (commands.push(`${e.command} ${e.args ?? ''}`.trim()), { text: '' }))
   on('ui.open', () => ({ value: { isPlaced: true } }) as any)
   const toasts: string[] = []
   on('ui.toast', (_: unknown, e: any) => (toasts.push(e.text), { value: undefined }) as any)
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }) as any)
   on('session.usage', () => ({ value: { startedAt: 0, context: { tokens: 0, window: 200000, percent: 0 }, rateLimits: [] } }))
-  on('session.id', () => ({ value: 'sess-A' }))
+  // 지금 채팅 ID: 테스트가 session.now 를 바꾸면 새 채팅으로 바뀐 것
+  const session = { now: 'sess-A' }
+  on('session.id', () => ({ value: session.now }))
   on('session.cwd', () => ({ value: cwd }))
   on('classic.SessionStart', () => ({}))
   on('classic.UserPromptSubmit', () => ({}))
+  on('prompt.submit', (_: unknown, e: any) => ({ text: e.text }) as any)
 
   // 엔진이 경로를 운영체제식으로 바꿔 넘기므로 드라이브·역슬래시를 떼고 /a/b 꼴로 맞춤
   const P = (p: string) => String(p).replace(/\\/g, '/').replace(/^[A-Za-z]:/, '').replace(/(.)\/+$/, '$1')
@@ -78,7 +83,7 @@ function engine(on: any, files: Record<string, string>, store: Record<string, un
     if (Object.keys(files).some(k => k.startsWith(p + '/'))) return { value: { kind: 'dir', size: 0, mtimeMs: 1, isLink: false } } as any
     throw new Error(`stat ${p} failed: ENOENT`)
   })
-  return { toasts, runs }
+  return { toasts, runs, commands, session }
 }
 
 test('다른 폴더 채팅방을 지금 폴더로 옮기면 대화 기록이 복사되고 이 폴더 목록에 들어온다 (맥·리눅스)', async ($, on) => {
@@ -160,5 +165,84 @@ test('대화 기록을 못 찾으면 옮기지 않고 알려 준다', async ($, 
   expect(toasts.at(-1)).toContain("'사라진 채팅'의 대화 기록을 찾지 못했어요")
   // 목록은 그대로 다른 폴더에 남음
   expect(JSON.stringify(await ui.find({ type: 'Button', key: 'folder-0' }))).toContain('api (1)')
+  await ui.unmount()
+})
+
+test('지금 폴더 옆 + : 이 창에서 새 채팅을 시작하고 그 이름으로 저장한다', async ($, on) => {
+  const store = { rooms: [{ name: '로그인 버그', id: 'sess-A', cwd: '/repo', savedAt: 1 }] }
+  const { toasts, commands } = engine(on, { '/repo/a.txt': '' }, store, { HOME: '/home/me' }, '/repo')
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-rooms' })
+
+  await ui.press({ key: 'new-room-here-open' })
+  await ui.input({ key: 'new-room-here', text: '  ' })
+  expect(commands).not.toContain('clear')
+  await ui.input({ key: 'new-room-here', text: '결제 기능' })
+  expect(commands).toContain('clear')
+
+  // /clear 로 새 채팅이 시작됨 → 그 채팅이 '결제 기능'으로 저장되고 지금 표시가 옮겨감
+  await $.classic.SessionStart({ source: 'clear', session_id: 'sess-N', cwd: '/repo' } as any)
+  expect(toasts.at(-1)).toContain("'결제 기능'(으)로 저장했어요")
+  expect(JSON.stringify(await ui.find({ type: 'Button', key: 'room-1' }))).toContain('● 결제 기능')
+  expect(JSON.stringify(await ui.find({ type: 'Button', key: 'room-0' }))).toContain('→ 로그인 버그')
+  await ui.unmount()
+})
+
+test('SessionStart 신호가 막힌 환경에서도 다음 프롬프트 때 새 채팅을 저장한다', async ($, on) => {
+  const { commands, session } = engine(on, { '/repo/a.txt': '' }, { rooms: [] }, { HOME: '/home/me' }, '/repo')
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-rooms' })
+  await ui.press({ key: 'new-room-here-open' })
+  await ui.input({ key: 'new-room-here', text: '문서 정리' })
+  expect(commands).toContain('clear')
+
+  session.now = 'sess-N'
+  await $.prompt.submit({ text: '안녕', origin: { kind: 'composer' } } as any)
+  expect(JSON.stringify(await ui.find({ type: 'Button', key: 'room-0' }))).toContain('● 문서 정리')
+  await ui.unmount()
+})
+
+test('다른 폴더 옆 + : 정한 채팅 ID로 저장하고 그 폴더에서 새 창을 연다 (윈도우)', async ($, on) => {
+  const store = {
+    rooms: [
+      { name: '지금 채팅', id: 'sess-A', cwd: 'C:\work\repo', savedAt: 1 },
+      { name: 'API 작업', id: 'sess-B', cwd: 'C:\work\api', savedAt: 2 },
+    ],
+  }
+  const { toasts, runs } = engine(on, {}, store, { OS: 'Windows_NT', USERPROFILE: 'C:\Users\me' }, 'C:\work\repo')
+  await $.session.start({ cwd: 'C:\work\repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-rooms' })
+
+  await ui.press({ key: 'new-room-open-0' })
+  await ui.input({ key: 'new-room-0', text: '새 API' })
+  const ps = runs.find(r => r.includes('--session-id'))!
+  expect(ps).toContain("$d = 'C:\work\api'")
+  const id = /\$id = '([0-9a-f-]{36})'/.exec(ps)?.[1]
+  expect(id).toBeTruthy()
+  expect(toasts.at(-1)).toContain("api 폴더에서 새 채팅 '새 API'을(를) 열었어요")
+
+  // 바로 목록에 들어감 (그 폴더 묶음이 2개로)
+  expect(JSON.stringify(await ui.find({ type: 'Button', key: 'folder-0' }))).toContain('api (2)')
+  // 새 창에서 그 ID로 채팅이 시작되면 제목이 그 이름이 됨
+  const started = await $.classic.SessionStart({ source: 'startup', session_id: id, cwd: 'C:\work\api' } as any)
+  expect((started as any).sessionTitle).toBe('새 API')
+  await ui.unmount()
+})
+
+test('다른 폴더 옆 + : 창을 열 수 없는 곳(맥·리눅스)에선 실행할 명령을 복사한다', async ($, on) => {
+  const store = { rooms: [{ name: 'API 작업', id: 'sess-B', cwd: '/old/api', savedAt: 2 }] }
+  const copies: string[] = []
+  on('ui.copy', (_: unknown, e: any) => (copies.push(e.text), { value: { isCopied: true } }) as any)
+  const { toasts } = engine(on, {}, store, { HOME: '/home/me' }, '/repo')
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-rooms' })
+  await ui.press({ key: 'new-room-open-0' })
+  await ui.input({ key: 'new-room-0', text: '정리' })
+  expect(copies[0]).toMatch(/^cd '\/old\/api' && claude --session-id [0-9a-f-]{36}$/)
+  expect(toasts.at(-1)).toContain("'정리'을(를) 저장했어요. 새 터미널에 붙여넣으세요")
   await ui.unmount()
 })

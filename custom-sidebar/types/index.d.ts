@@ -93,6 +93,8 @@ declare module 'claude-code' {
       openFolders: Shaped<string[]>
       // 채팅방 탭: 다른 폴더로 옮기는 중인 채팅방 ID
       moving: string | null
+      // 채팅방 탭: 새 채팅방 이름을 적는 중인 폴더 ('here' = 지금 폴더, 아니면 폴더 키)
+      creating: string | null
       activity: Shaped<Activity[]>
       workers: Shaped<Worker[]>
       turns: Shaped<Span[]>

@@ -67,6 +67,7 @@ let filesRows = 0
 const rooms = atom({ plugin: 'custom-sidebar', key: 'rooms' } as const, [] as Room[], { shape: 'rooms-1' })
 const openFolders = atom({ plugin: 'custom-sidebar', key: 'openFolders' } as const, [] as string[], { shape: 'open-1' })
 const moving = atom({ plugin: 'custom-sidebar', key: 'moving' } as const, null as string | null)
+const creating = atom({ plugin: 'custom-sidebar', key: 'creating' } as const, null as string | null)
 const here = atom({ plugin: 'custom-sidebar', key: 'here' } as const, null as Here | null, { shape: 'here-1' })
 const activity = atom({ plugin: 'custom-sidebar', key: 'activity' } as const, [] as Activity[], { shape: 'activity-1' })
 const workers = atom({ plugin: 'custom-sidebar', key: 'workers' } as const, [] as Worker[], { shape: 'workers-1' })
@@ -765,10 +766,15 @@ function ensureLoaded($: EngineInterface, cur: Here | null) {
 const folderKey = (cwd: string) => normPath(cwd).replace(/\/+$/, '').toLowerCase()
 const folderName = (cwd: string) => normPath(cwd).replace(/\/+$/, '').split('/').pop() || cwd
 
+// flag: '--resume'(저장한 채팅 이어서) 또는 '--session-id'(그 ID로 새 채팅 시작)
+type LaunchFlag = '--resume' | '--session-id'
+
+function claudeCommand(cwd: string, flag: LaunchFlag, id: string, isWin: boolean) {
+  return isWin ? `cd "${cwd}"; claude ${flag} ${id}` : `cd '${cwd.replace(/'/g, `'\\''`)}' && claude ${flag} ${id}`
+}
+
 function resumeCommand(room: Room, isWin: boolean) {
-  return isWin
-    ? `cd "${room.cwd}"; claude --resume ${room.id}`
-    : `cd '${room.cwd.replace(/'/g, `'\\''`)}' && claude --resume ${room.id}`
+  return claudeCommand(room.cwd, '--resume', room.id, isWin)
 }
 
 // PowerShell 스크립트를 따옴표 문제 없이 넘기려고 UTF-16LE base64로 인코딩
@@ -789,17 +795,20 @@ function encodePowerShell(script: string) {
   return out
 }
 
-async function openElsewhere($: EngineInterface, room: Room) {
+// 그 폴더에서 새 터미널 창으로 claude 실행. 창을 못 열면 명령을 복사해서 붙여넣게 함
+// 'opened' 새 창을 엶, 'copied' 명령을 복사함, 'shown' 명령을 알림으로만 보여 줌
+async function launchIn($: EngineInterface, cwd: string, flag: LaunchFlag, id: string) {
   const isWin = (await $.env.get('OS')) === 'Windows_NT'
-  if (isWin && /^[0-9a-zA-Z-]+$/.test(room.id)) {
-    const dir = room.cwd.replace(/'/g, "''")
+  if (isWin && /^[0-9a-zA-Z-]+$/.test(id)) {
+    const dir = cwd.replace(/'/g, "''")
     const script = [
       `$d = '${dir}'`,
-      `$id = '${room.id}'`,
+      `$id = '${id}'`,
+      `$f = '${flag}'`,
       `if (Get-Command wt.exe -ErrorAction SilentlyContinue) {`,
-      '  Start-Process wt.exe -ArgumentList @("-d", "`"$d`"", "claude", "--resume", $id)',
+      '  Start-Process wt.exe -ArgumentList @("-d", "`"$d`"", "claude", $f, $id)',
       `} else {`,
-      '  Start-Process powershell.exe -WorkingDirectory $d -ArgumentList @("-NoExit", "-Command", "claude --resume $id")',
+      '  Start-Process powershell.exe -WorkingDirectory $d -ArgumentList @("-NoExit", "-Command", "claude $f $id")',
       `}`,
     ].join('\n')
     try {
@@ -807,20 +816,74 @@ async function openElsewhere($: EngineInterface, room: Room) {
         ['powershell.exe', '-NoProfile', '-NonInteractive', '-EncodedCommand', encodePowerShell(script)],
         { timeoutMs: 15_000 },
       )
-      if (r.exitCode === 0) {
-        $.ui.toast(`새 창에서 '${room.name}'(${folderName(room.cwd)})을 열었어요`)
-        return
-      }
+      if (r.exitCode === 0) return { how: 'opened' as const, command: '' }
     } catch {}
   }
-  // 창을 못 열면 명령을 복사해서 붙여넣게 함
-  const command = resumeCommand(room, isWin)
+  const command = claudeCommand(cwd, flag, id, isWin)
   try {
     await $.ui.copy({ text: command })
-    $.ui.toast(`새 터미널에 붙여넣으세요 (복사됨): ${command}`)
+    return { how: 'copied' as const, command }
   } catch {
-    $.ui.toast(`새 터미널에서 실행하세요: ${command}`)
+    return { how: 'shown' as const, command }
   }
+}
+
+async function openElsewhere($: EngineInterface, room: Room) {
+  const r = await launchIn($, room.cwd, '--resume', room.id)
+  if (r.how === 'opened') $.ui.toast(`새 창에서 '${room.name}'(${folderName(room.cwd)})을 열었어요`)
+  else if (r.how === 'copied') $.ui.toast(`새 터미널에 붙여넣으세요 (복사됨): ${r.command}`)
+  else $.ui.toast(`새 터미널에서 실행하세요: ${r.command}`)
+}
+
+// ── 새 채팅방 만들기 ──────────────────────────────────────
+
+// 새 채팅 ID (claude --session-id 에 넘길 UUID)
+function newSessionId() {
+  const made = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto?.randomUUID?.()
+  if (made) return made
+  const hex = '0123456789abcdef'
+  let s = ''
+  for (let i = 0; i < 36; i++) {
+    if (i === 8 || i === 13 || i === 18 || i === 23) s += '-'
+    else if (i === 14) s += '4'
+    else if (i === 19) s += hex[8 + Math.floor(Math.random() * 4)]
+    else s += hex[Math.floor(Math.random() * 16)]
+  }
+  return s
+}
+
+// 지금 폴더: 이 창에서 새 채팅(/clear)을 시작하고, 새 채팅이 시작되면 그 이름으로 저장
+let pendingNewRoom: { name: string; fromId: string } | null = null
+
+async function newRoomHere($: EngineInterface, name: string) {
+  const cur = await read($, here)
+  pendingNewRoom = { name, fromId: cur?.id ?? '' }
+  try {
+    await $.command.run({ command: 'clear', args: '' })
+  } catch {
+    pendingNewRoom = null
+    $.ui.toast('지금은 새 채팅을 시작할 수 없어요. 작업이 끝난 뒤 다시 눌러주세요')
+  }
+}
+
+// 새 채팅으로 바뀐 걸 알았을 때 (SessionStart 신호, 또는 그게 막힌 환경에선 다음 프롬프트)
+async function finishNewRoom($: EngineInterface, at: Here) {
+  const p = pendingNewRoom
+  if (!p || !at.id || at.id === p.fromId) return
+  pendingNewRoom = null
+  await update($, here, () => at)
+  await nameThisRoom($, p.name)
+}
+
+// 다른 폴더: 정한 ID로 저장해 두고 그 폴더에서 새 창으로 시작 (새 창이 뜨면 이 이름이 제목이 됨)
+async function newRoomElsewhere($: EngineInterface, cwd: string, name: string) {
+  const id = newSessionId()
+  const savedAt = await $.clock.now()
+  await saveRooms($, list => [...list.filter(r => r.name !== name), { name, id, cwd, savedAt }])
+  const r = await launchIn($, cwd, '--session-id', id)
+  if (r.how === 'opened') $.ui.toast(`${folderName(cwd)} 폴더에서 새 채팅 '${name}'을(를) 열었어요`)
+  else if (r.how === 'copied') $.ui.toast(`'${name}'을(를) 저장했어요. 새 터미널에 붙여넣으세요 (복사됨): ${r.command}`)
+  else $.ui.toast(`'${name}'을(를) 저장했어요. 새 터미널에서 실행하세요: ${r.command}`)
 }
 
 // ── 채팅방을 다른 폴더로 옮기기 ──────────────────────────
@@ -1013,6 +1076,7 @@ export const register: Register = on => {
   on('classic.SessionStart', { source: ['clear', 'resume', 'fork'] }, async ($, e, next) => {
     // 이 시점에 직접 물어보면 이전 채팅 ID가 나올 수 있어서, 신호에 실린 ID를 씀
     await startup($, { id: e.session_id, cwd: e.cwd })
+    if (e.source === 'clear') await finishNewRoom($, { id: e.session_id, cwd: e.cwd })
     // 새 대화(/clear)나 다른 대화(/resume)로 바뀌면 활동 탭·지금 상황을 비움 (/branch는 이어지는 대화라 둠)
     if (e.source === 'clear' || e.source === 'resume') {
       await update($, activity, () => [])
@@ -1067,6 +1131,7 @@ export const register: Register = on => {
       const cwd = await $.session.cwd()
       const cur = await read($, here)
       if (!cur || cur.id !== id || cur.cwd !== cwd) await update($, here, () => ({ id, cwd }))
+      await finishNewRoom($, { id, cwd })
     } catch {}
     return result
   }).catch(($, e, next) => next(e))
@@ -1612,6 +1677,38 @@ export const register: Register = on => {
         else groups.push({ key, cwd: r.cwd, list: [r] })
       }
       const movingId = await read($, moving)
+      const creatingKey = await read($, creating)
+      // 폴더 이름 옆 + : 누르면 새 채팅방 이름 칸이 열림
+      const plusButton = (k: string, key: string) =>
+        'Input' in ui ? (
+          <Button
+            key={key}
+            label="+"
+            plain
+            dimColor={creatingKey !== k}
+            onPress={() => update($, creating, c => (c === k ? null : k))}
+          />
+        ) : null
+      const newRoomPanel = (k: string, keyBase: string, hint: string, make: (name: string) => Promise<unknown>) =>
+        creatingKey === k && 'Input' in ui ? (
+          <Box flexDirection="column">
+            <Text dimColor>{'   ' + hint}</Text>
+            <ui.Input
+              key={keyBase}
+              label="새 채팅"
+              placeholder="새 채팅방 이름"
+              value=""
+              submitLabel="만들기"
+              onSubmit={async (value: string) => {
+                const name = value.trim()
+                if (!name) return
+                await update($, creating, () => null)
+                await make(name)
+              }}
+            />
+            <Button key={keyBase + '-cancel'} label="   취소" plain dimColor onPress={() => update($, creating, () => null)} />
+          </Box>
+        ) : null
       // 옮기기를 누른 채팅방 아래에 뜨는 칸: 지금 폴더·다른 채팅방 폴더 중 고르거나 경로 입력
       const movePanel = (r: Room, k: string) => {
         const choices: string[] = []
@@ -1673,6 +1770,14 @@ export const register: Register = on => {
                 }}
               />
             )}
+            {cur && (
+              <Box flexDirection="row" columnGap={1}>
+                <Text weight="semibold">{folderName(cur.cwd)}</Text>
+                <Text dimColor>(지금 폴더)</Text>
+                {plusButton('here', 'new-room-here-open')}
+              </Box>
+            )}
+            {newRoomPanel('here', 'new-room-here', '이 창에서 새 채팅을 시작해요 (지금 채팅은 /resume 에 남아요)', name => newRoomHere($, name))}
             {localRooms.length === 0 && (
               <Text dimColor>저장한 채팅방이 없어요. 위에 이름을 입력해 저장하세요.</Text>
             )}
@@ -1713,14 +1818,20 @@ export const register: Register = on => {
                 const isOpen = opened.includes(g.key)
                 return (
                   <Box flexDirection="column">
-                    <Button
-                      key={'folder-' + gi}
-                      label={`${isOpen ? '▾' : '▸'} ${folderName(g.cwd)} (${g.list.length})`}
-                      plain
-                      onPress={() =>
-                        update($, openFolders, l => (l.includes(g.key) ? l.filter(k => k !== g.key) : [...l, g.key]))
-                      }
-                    />
+                    <Box flexDirection="row" columnGap={1}>
+                      <Button
+                        key={'folder-' + gi}
+                        label={`${isOpen ? '▾' : '▸'} ${folderName(g.cwd)} (${g.list.length})`}
+                        plain
+                        onPress={() =>
+                          update($, openFolders, l => (l.includes(g.key) ? l.filter(k => k !== g.key) : [...l, g.key]))
+                        }
+                      />
+                      {plusButton(g.key, `new-room-open-${gi}`)}
+                    </Box>
+                    {newRoomPanel(g.key, `new-room-${gi}`, `${folderName(g.cwd)} 폴더에서 새 터미널 창으로 열려요`, name =>
+                      newRoomElsewhere($, g.cwd, name),
+                    )}
                     {isOpen && (
                       <Text dimColor wrap="truncate-start">
                         {'   ' + g.cwd}
