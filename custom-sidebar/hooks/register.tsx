@@ -66,6 +66,7 @@ let filesPinned = false
 let filesRows = 0
 const rooms = atom({ plugin: 'custom-sidebar', key: 'rooms' } as const, [] as Room[], { shape: 'rooms-1' })
 const openFolders = atom({ plugin: 'custom-sidebar', key: 'openFolders' } as const, [] as string[], { shape: 'open-1' })
+const moving = atom({ plugin: 'custom-sidebar', key: 'moving' } as const, null as string | null)
 const here = atom({ plugin: 'custom-sidebar', key: 'here' } as const, null as Here | null, { shape: 'here-1' })
 const activity = atom({ plugin: 'custom-sidebar', key: 'activity' } as const, [] as Activity[], { shape: 'activity-1' })
 const workers = atom({ plugin: 'custom-sidebar', key: 'workers' } as const, [] as Worker[], { shape: 'workers-1' })
@@ -822,6 +823,110 @@ async function openElsewhere($: EngineInterface, room: Room) {
   }
 }
 
+// ── 채팅방을 다른 폴더로 옮기기 ──────────────────────────
+// Claude Code는 대화 기록을 <설정 폴더>/projects/<폴더 경로에서 영문·숫자 말고는 '-'>/<채팅ID>.jsonl 에 두고,
+// 같은 이름의 폴더(<채팅ID>/)에 제목·하위 작업 기록을 둠. 이 둘을 새 폴더 쪽으로 복사하면
+// 새 폴더에서 이어서 쓰고 /resume 목록에도 나옴. 원래 폴더의 기록은 지우지 않고 남겨 둠
+
+const projectKey = (cwd: string) => normPath(cwd).replace(/\/+$/, '').replace(/[^a-zA-Z0-9]/g, '-')
+
+async function projectsDir($: EngineInterface, isWin: boolean) {
+  const conf = await $.env.get('CLAUDE_CONFIG_DIR')
+  const home = (isWin ? await $.env.get('USERPROFILE') : undefined) ?? (await $.env.get('HOME')) ?? ''
+  const base = conf ? normPath(conf) : home ? normPath(home).replace(/\/+$/, '') + '/.claude' : ''
+  return base ? base.replace(/\/+$/, '') + '/projects' : ''
+}
+
+// 그 폴더의 기록이 들어갈 곳. 아주 긴 경로(200자 넘음)는 Claude Code가 뒤에 해시를 붙여서, 이미 있는 폴더에서 찾음
+async function projectFolder($: EngineInterface, base: string, cwd: string) {
+  const key = projectKey(cwd)
+  if (key.length <= 200) return `${base}/${key}`
+  const list = await $.fs.list(base).catch(() => [])
+  const hit = list.filter(e => e.kind === 'dir' && e.name.startsWith(key.slice(0, 200) + '-'))
+  return hit.length === 1 ? `${base}/${hit[0]!.name}` : null
+}
+
+const hasFile = async ($: EngineInterface, p: string) => (await $.fs.stat(p).catch(() => null))?.kind === 'file'
+
+// 이 채팅의 기록이 있는 곳: 저장한 폴더 쪽을 먼저 보고, 없으면 모든 폴더에서 찾음
+async function findTranscript($: EngineInterface, base: string, room: Room) {
+  const guess = await projectFolder($, base, room.cwd)
+  if (guess && (await hasFile($, `${guess}/${room.id}.jsonl`))) return guess
+  for (const e of await $.fs.list(base).catch(() => [])) {
+    if (e.kind === 'dir' && (await hasFile($, `${base}/${e.name}/${room.id}.jsonl`))) return `${base}/${e.name}`
+  }
+  return null
+}
+
+async function copyTranscript($: EngineInterface, from: string, to: string, id: string, isWin: boolean) {
+  if (!(await makeDir($, to, isWin))) return false
+  const hasDir = (await $.fs.stat(`${from}/${id}`).catch(() => null))?.kind === 'dir'
+  const copyDir = hasDir && (await $.fs.stat(`${to}/${id}`).catch(() => null)) === null
+  if (isWin) {
+    const w = (p: string) => psQuote(p.replace(/\//g, '\\'))
+    const script = [
+      `$ErrorActionPreference = 'Stop'`,
+      `Copy-Item -LiteralPath '${w(`${from}/${id}.jsonl`)}' -Destination '${w(`${to}/${id}.jsonl`)}'`,
+      copyDir ? `Copy-Item -LiteralPath '${w(`${from}/${id}`)}' -Destination '${w(`${to}/${id}`)}' -Recurse` : '',
+    ].join('\n')
+    const r = await $.process
+      .run(['powershell.exe', '-NoProfile', '-NonInteractive', '-EncodedCommand', encodePowerShell(script)], { timeoutMs: 60_000 })
+      .catch(() => null)
+    if (r?.exitCode !== 0) return false
+  } else {
+    const run = async (argv: string[]) => (await $.process.run(argv, { timeoutMs: 60_000 }).catch(() => null))?.exitCode === 0
+    if (!(await run(['cp', '--', `${from}/${id}.jsonl`, `${to}/${id}.jsonl`]))) return false
+    if (copyDir) await run(['cp', '-R', '--', `${from}/${id}`, `${to}/${id}`])
+  }
+  // 다 복사됐는지 크기로 확인
+  const a = await $.fs.stat(`${from}/${id}.jsonl`).catch(() => null)
+  const b = await $.fs.stat(`${to}/${id}.jsonl`).catch(() => null)
+  return !!a && !!b && b.size >= a.size
+}
+
+// typed: 옮길 폴더 경로 (~, 상대 경로 가능). 옮겼으면 true
+async function moveRoom($: EngineInterface, room: Room, typed: string) {
+  const cur = await read($, here)
+  if (cur?.id === room.id) {
+    $.ui.toast('지금 열려 있는 채팅은 옮길 수 없어요. 다른 채팅에서 옮겨 주세요')
+    return false
+  }
+  const isWin = (await $.env.get('OS')) === 'Windows_NT'
+  const home = (isWin ? await $.env.get('USERPROFILE') : undefined) ?? (await $.env.get('HOME')) ?? ''
+  const p = resolveTyped(typed, normPath(cur?.cwd ?? (await $.session.cwd())), home)
+  const st = p ? await $.fs.stat(p, { resolve: true }).catch(() => null) : null
+  if (!st || st.kind !== 'dir') {
+    $.ui.toast(`그런 폴더가 없어요: ${typed.trim()}`)
+    return false
+  }
+  // 대소문자·링크를 실제 경로로 맞춰야 Claude Code가 쓰는 폴더 이름과 같아짐
+  const real = normPath(st.realPath ?? p).replace(/(.)\/+$/, '$1')
+  const dest = isWin ? real.replace(/\//g, '\\') : real
+  if (samePath(dest, room.cwd)) {
+    $.ui.toast(`'${room.name}'은(는) 이미 ${folderName(dest)} 폴더 채팅이에요`)
+    return false
+  }
+  const base = await projectsDir($, isWin)
+  const from = base ? await findTranscript($, base, room) : null
+  if (!from) {
+    $.ui.toast(`'${room.name}'의 대화 기록을 찾지 못했어요`)
+    return false
+  }
+  const to = await projectFolder($, base, dest)
+  if (!to) {
+    $.ui.toast('폴더 경로가 너무 길어서 옮길 수 없어요')
+    return false
+  }
+  // 그 폴더에 이미 기록이 있으면(예전에 옮겼던 채팅) 덮어쓰지 않고 목록만 옮김
+  if (!(await hasFile($, `${to}/${room.id}.jsonl`)) && !(await copyTranscript($, from, to, room.id, isWin))) {
+    $.ui.toast('대화 기록을 복사하지 못했어요')
+    return false
+  }
+  await saveRooms($, l => l.map(x => (x.id === room.id ? { ...x, cwd: dest } : x)))
+  $.ui.toast(`'${room.name}'을(를) ${folderName(dest)} 폴더로 옮겼어요 (원래 폴더 기록은 남겨 둠)`)
+  return true
+}
+
 async function startup($: EngineInterface, at?: Here) {
   await loadRooms($)
   if (at) await update($, here, () => at)
@@ -1506,6 +1611,52 @@ export const register: Register = on => {
         if (g) g.list.push(r)
         else groups.push({ key, cwd: r.cwd, list: [r] })
       }
+      const movingId = await read($, moving)
+      // 옮기기를 누른 채팅방 아래에 뜨는 칸: 지금 폴더·다른 채팅방 폴더 중 고르거나 경로 입력
+      const movePanel = (r: Room, k: string) => {
+        const choices: string[] = []
+        for (const c of [...(cur ? [cur.cwd] : []), ...allRooms.map(x => x.cwd)]) {
+          if (!samePath(c, r.cwd) && !choices.some(x => samePath(x, c))) choices.push(c)
+        }
+        const go = async (to: string) => {
+          if (await moveRoom($, r, to)) await update($, moving, () => null)
+        }
+        return (
+          <Box flexDirection="column">
+            <Text dimColor>{`   '${r.name}' 옮길 폴더 (다른 창에서 열려 있으면 먼저 닫기)`}</Text>
+            {choices.map((c, ci) => (
+              <Button
+                key={`${k}-to-${ci}`}
+                label={`   → ${folderName(c)}${cur && samePath(c, cur.cwd) ? ' (지금 폴더)' : ''}`}
+                plain
+                onPress={() => go(c)}
+              />
+            ))}
+            {'Input' in ui && (
+              <ui.Input
+                key={`${k}-path`}
+                label="경로"
+                placeholder="다른 폴더 경로"
+                value=""
+                submitLabel="옮기기"
+                onSubmit={async (value: string) => {
+                  if (value.trim()) await go(value)
+                }}
+              />
+            )}
+            <Button key={`${k}-cancel`} label="   취소" plain dimColor onPress={() => update($, moving, () => null)} />
+          </Box>
+        )
+      }
+      const moveButton = (r: Room, k: string) => (
+        <Button
+          key={k}
+          label="옮기기"
+          plain
+          dimColor
+          onPress={() => update($, moving, id => (id === r.id ? null : r.id))}
+        />
+      )
       return (
         <Box flexDirection="column" rowGap={1}>
           <Box flexDirection="column">
@@ -1528,6 +1679,7 @@ export const register: Register = on => {
             {localRooms.map((r, i) => {
               const isHere = cur?.id === r.id
               return (
+                <Box flexDirection="column">
                 <Box flexDirection="row" columnGap={1}>
                   <Button
                     key={'room-' + i}
@@ -1537,6 +1689,7 @@ export const register: Register = on => {
                     onPress={() => goToRoom($, r)}
                   />
                   {isHere && <Text dimColor>(지금)</Text>}
+                  {!isHere && moveButton(r, 'room-move-' + i)}
                   <Button
                     key={'room-del-' + i}
                     label="x"
@@ -1544,6 +1697,8 @@ export const register: Register = on => {
                     dimColor
                     onPress={() => saveRooms($, l => l.filter(x => x.id !== r.id))}
                   />
+                </Box>
+                {movingId === r.id && !isHere && movePanel(r, 'room-move-' + i)}
                 </Box>
               )
             })}
@@ -1573,21 +1728,25 @@ export const register: Register = on => {
                     )}
                     {isOpen &&
                       g.list.map((r, ri) => (
-                        <Box flexDirection="row" columnGap={1}>
-                          <Text>{'  '}</Text>
-                          <Button
-                            key={`far-${gi}-${ri}`}
-                            label={'↗ ' + r.name}
-                            plain
-                            onPress={() => openElsewhere($, r)}
-                          />
-                          <Button
-                            key={`far-del-${gi}-${ri}`}
-                            label="x"
-                            plain
-                            dimColor
-                            onPress={() => saveRooms($, l => l.filter(x => x.id !== r.id))}
-                          />
+                        <Box flexDirection="column">
+                          <Box flexDirection="row" columnGap={1}>
+                            <Text>{'  '}</Text>
+                            <Button
+                              key={`far-${gi}-${ri}`}
+                              label={'↗ ' + r.name}
+                              plain
+                              onPress={() => openElsewhere($, r)}
+                            />
+                            {moveButton(r, `far-move-${gi}-${ri}`)}
+                            <Button
+                              key={`far-del-${gi}-${ri}`}
+                              label="x"
+                              plain
+                              dimColor
+                              onPress={() => saveRooms($, l => l.filter(x => x.id !== r.id))}
+                            />
+                          </Box>
+                          {movingId === r.id && movePanel(r, `far-move-${gi}-${ri}`)}
                         </Box>
                       ))}
                   </Box>

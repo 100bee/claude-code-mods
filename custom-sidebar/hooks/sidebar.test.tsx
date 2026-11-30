@@ -186,7 +186,7 @@ test('다른 창에서 저장한 채팅방이 새로고침·탭 전환 때 보�
     rooms: [{ name: '로그인 버그', id: 'sess-A', cwd: '/repo', savedAt: 1 }],
   }
   engine(on, store, undefined, undefined, undefined, true)
-  on('ui.toast', () => ({ value: {} }))
+  on('ui.toast', () => ({ value: undefined }))
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
 
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })

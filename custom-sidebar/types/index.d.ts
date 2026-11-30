@@ -91,6 +91,8 @@ declare module 'claude-code' {
       rooms: Shaped<Room[]>
       here: Shaped<Here | null>
       openFolders: Shaped<string[]>
+      // 채팅방 탭: 다른 폴더로 옮기는 중인 채팅방 ID
+      moving: string | null
       activity: Shaped<Activity[]>
       workers: Shaped<Worker[]>
       turns: Shaped<Span[]>
