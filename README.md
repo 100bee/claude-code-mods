@@ -4,10 +4,10 @@
 
 **Claude Code를 내 손에 맞게 바꾸는 mod 모음**
 
-사이드바 · 채팅 테마 · 작업 중 오리
+사이드바 · 채팅 테마 · 작업 중 오리 · 진행률 게이지
 
 [![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?style=flat-square&logo=anthropic&logoColor=white)](#설치)
-[![mods](https://img.shields.io/badge/mods-4-2563EB?style=flat-square)](#설치)
+[![mods](https://img.shields.io/badge/mods-5-2563EB?style=flat-square)](#설치)
 [![GitHub stars](https://img.shields.io/github/stars/100bee/claude-code-mods?style=flat-square&color=111827)](https://github.com/100bee/claude-code-mods/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/100bee/claude-code-mods?style=flat-square&color=111827)](https://github.com/100bee/claude-code-mods/commits/main)
 
@@ -18,6 +18,7 @@
 | [**custom-sidebar**](#custom-sidebar) | 오른쪽 사이드바: 컨텍스트·한도·비용, 프롬프트 캐시, 채팅방, Git 변경, 활동, 파일 목록 | `/side` `/room` |
 | [**chat-theme**](#chat-theme) | 내 메시지와 Claude 답변을 색 있는 상자로 감싸 채팅처럼 보이게 | `/theme-chat` |
 | [**waddle-duck**](#waddle-duck) | Claude가 일하는 동안 프롬프트 위로 픽셀 오리 가족이 걸어감 (맥용 · 윈도우용 `waddle-duck-windows`) | `/duck` |
+| [**hotchi-gauge**](#hotchi-gauge) | 상태줄에 할 일 진행률을 1/8칸씩 차오르는 계절 색 게이지로 | `/hotchi` |
 
 ## 설치
 
@@ -28,6 +29,7 @@ Claude Code 터미널의 프롬프트에 붙여넣으세요. 원하는 것만 �
 /plugin install chat-theme --marketplace 100bee/claude-code-mods
 /plugin install waddle-duck --marketplace 100bee/claude-code-mods          # 맥
 /plugin install waddle-duck-windows --marketplace 100bee/claude-code-mods  # 윈도우
+/plugin install hotchi-gauge --marketplace 100bee/claude-code-mods
 ```
 
 1. 처음 한 번 `Add marketplace?`가 뜨면 `y`
@@ -120,6 +122,27 @@ chat-theme을 같이 쓰면 고른 팔레트를 따라 계절 옷을 입고 바�
 
 ---
 
+## hotchi-gauge
+
+<img src="docs/hotchi-gauge.svg" alt="할 일 목록 아래 상태줄에 40% 찬 가을 색 게이지, 그리고 봄·여름·가을·겨울마다 차오를 때와 다 끝났을 때의 게이지 색" width="100%">
+
+Claude가 할 일 목록을 만들고 일하는 동안 상태줄에 몇 % 끝났는지 보여줍니다. 한 칸을 8단계로 나눠 채워서 작업이 많아도 부드럽게 차오릅니다.
+
+- 할 일 목록의 `완료 수 / 전체 수`로 계산하고, 목록이 없으면 게이지를 그리지 않습니다
+- 다 끝나면 `✓ 완료`가 남아 있다가 다음 요청을 보내면 사라집니다
+- `statusLine` 설정이 있으면 그 글 오른쪽에 붙습니다. 터미널에서만 그립니다
+
+chat-theme과 같은 사계절 색을 씁니다. 봄은 벚꽃 분홍 → 새싹 연두, 여름은 바다 파랑 → 해바라기 노랑, 가을은 낙엽 갈색 → 단풍 빨강, 겨울은 얼음 하늘색 → 눈 흰색으로, Claude 색으로 차오르다가 끝나면 내 색으로 바뀝니다. chat-theme에서 계절을 골랐으면 그 계절을, 없거나 `default`면 날짜로 지금 계절을 따라갑니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `/hotchi on` · `off` | 켜기 · 끄기 |
+| `/hotchi` | 지금 설정 보기 |
+
+자세한 설명은 [hotchi-gauge/README.md](hotchi-gauge/README.md)에 있습니다.
+
+---
+
 ## 업데이트 · 끄기 · 지우기
 
 ### 업데이트
@@ -140,24 +163,25 @@ claude plugin marketplace update claude-code-mods
 | chat-theme | `claude plugin update chat-theme@claude-code-mods` |
 | waddle-duck (맥) | `claude plugin update waddle-duck@claude-code-mods` |
 | waddle-duck-windows (윈도우) | `claude plugin update waddle-duck-windows@claude-code-mods` |
+| hotchi-gauge | `claude plugin update hotchi-gauge@claude-code-mods` |
 
 **3. 적용하기:** Claude Code에서 `/reload-plugins`를 하거나 다시 시작합니다.
 
 <details>
-<summary>세 개를 한 번에 업데이트하기</summary>
+<summary>한 번에 업데이트하기</summary>
 
 맥 (터미널):
 
 ```sh
 claude plugin marketplace update claude-code-mods
-for m in custom-sidebar chat-theme waddle-duck; do claude plugin update "$m@claude-code-mods"; done
+for m in custom-sidebar chat-theme waddle-duck hotchi-gauge; do claude plugin update "$m@claude-code-mods"; done
 ```
 
 윈도우 (PowerShell):
 
 ```powershell
 claude plugin marketplace update claude-code-mods
-"custom-sidebar","chat-theme","waddle-duck-windows" | % { claude plugin update "$_@claude-code-mods" }
+"custom-sidebar","chat-theme","waddle-duck-windows","hotchi-gauge" | % { claude plugin update "$_@claude-code-mods" }
 ```
 
 설치하지 않은 mod는 목록에서 빼세요.
