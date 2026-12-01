@@ -1114,7 +1114,8 @@ export const register: Register = on => {
       $.ui.invalidate('ui.render')
     })
     // 넓은 터미널이면 자동으로 오른쪽에 붙음
-    void openPane($, false)
+    // CLI(터미널) 전용: 데스크톱 앱 등에서는 저절로 열지 않음
+    if (e.surface === 'terminal') void openPane($, false)
     return next(e)
   })
 
@@ -1183,6 +1184,9 @@ export const register: Register = on => {
   }).catch(($, e, next) => next(e))
 
   on('command.run', { command: 'side' }, async ($, e) => {
+    // CLI(터미널) 전용: 터미널이 붙어 있지 않으면 열지 않음
+    const surfaces = await $.session.surfaces().catch(() => [] as readonly string[])
+    if (!surfaces.includes('terminal')) return { text: '사이드바는 Claude Code CLI(터미널) 전용이에요.' }
     const arg = (e.args ?? '').trim()
     // /side 번호, /side 탭이름: 그 탭으로 바꾸고 사이드바를 열어 키보드를 넘김 (Esc 로 입력창)
     // /side ctx s|m|l: 프롬프트 위 ctx 막대 길이
@@ -1419,7 +1423,8 @@ export const register: Register = on => {
   })
   // ── 프롬프트 위 띠: 사이드바 버튼 + 컨텍스트 한 줄 ─────────
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.props.hasSurvey) return next(e)
+    // CLI(터미널) 전용: 데스크톱 앱 · VS Code · 모바일에서는 버튼·ctx 막대를 그리지 않음
+    if (e.props.hasSurvey || e.surface !== 'terminal') return next(e)
     const { Box, Text, Button } = $.ui.resolve(e)
     const open = await read($, isOpen)
     const u = await read($, usage)
@@ -1446,6 +1451,8 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const ui = $.ui.resolve(e)
     const { Box, Text, Button } = ui
+    // CLI(터미널) 전용: 터미널 말고 다른 화면이 같은 사이드바를 그리려 하면 비워 둠
+    if (e.surface !== 'terminal') return <Box />
     const width = Math.max(20, e.props.bodyColumns)
     // 사이드바를 넓히면 두 칸으로 나눔 (사용량: 왼쪽·오른쪽, 변경: 파일 목록·diff)
     const wide = width >= WIDE_AT

@@ -17,6 +17,7 @@ function engine(on: any) {
   mock.store(on, {})
   mock.env(on, {})
   on('command.register', () => ({ value: {} }))
+  on('session.surfaces', () => ({ value: ['terminal'] }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
   on('session.usage', () => ({ value: USAGE }))

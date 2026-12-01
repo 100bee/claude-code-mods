@@ -18,6 +18,7 @@ function engine(on: any, percent: number, theme: unknown = THEME, open = false, 
   })
   mock.env(on, {})
   on('command.register', () => ({ value: {} }))
+  on('session.surfaces', () => ({ value: ['terminal'] }))
   on('ui.open', () => ({ value: { isPlaced: open } }))
   on('ui.toast', () => ({ value: {} }))
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))

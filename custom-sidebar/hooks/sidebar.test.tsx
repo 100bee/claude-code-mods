@@ -36,6 +36,9 @@ const ran: string[] = []
 const copied: string[] = []
 const spawned: string[][] = []
 
+// 지금 세션에 붙어 있는 화면 (데스크톱 테스트에서만 바꿈)
+let surfaces: string[] = ['terminal']
+
 function engine(on: any, store: Record<string, unknown> = {}, commands = ['rename', 'resume'], cwd = '/repo', env: Record<string, string> = {}, live = false) {
   const clock = mock.clock(on, { now: 1_000_000 })
   if (live) {
@@ -48,6 +51,7 @@ function engine(on: any, store: Record<string, unknown> = {}, commands = ['renam
   } else mock.store(on, store)
   mock.env(on, env)
   on('command.register', () => ({ value: {} }))
+  on('session.surfaces', () => ({ value: surfaces }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
   on('session.usage', () => ({ value: USAGE }))
@@ -78,11 +82,11 @@ function engine(on: any, store: Record<string, unknown> = {}, commands = ['renam
   return clock
 }
 
-test('다섯 탭이 터미널·데스크톱에서 그려진다', async ($, on) => {
+test('다섯 탭이 터미널에서 그려진다', async ($, on) => {
   engine(on)
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
 
-  for (const surface of ['terminal', 'desktop'] as const) {
+  for (const surface of ['terminal'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     await ui.press({ key: 'refresh-usage' })
 
@@ -236,7 +240,7 @@ test('사이드바 맨 위에 현재 폴더와 작업 위치(~로 줄임)가 보
   engine(on, {}, ['rename', 'resume'], '/home/me/projects/my-app')
   await $.session.start({ cwd: '/home/me/projects/my-app', surface: 'terminal', isInteractive: true })
 
-  for (const surface of ['terminal', 'desktop'] as const) {
+  for (const surface of ['terminal'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect(await ui.find({ type: 'Text', text: /^my-app$/ })).toBeTruthy()
     expect(await ui.find({ type: 'Text', text: /^~\/projects\/my-app$/ })).toBeTruthy()
@@ -381,4 +385,17 @@ test('백그라운드로 돌린 셸이 활동 탭 위쪽에 실행 중으로 보
   expect(await ui.find({ type: 'Text', text: /1개 실행 중/ })).toBeTruthy()
   expect(await ui.find({ type: 'Text', text: /\$ 개발 서버/ })).toBeTruthy()
   await ui.unmount()
+})
+
+test('CLI(터미널) 전용: 데스크톱 앱에서는 사이드바·프롬프트 위 띠를 그리지 않고 /side 도 열지 않는다', async ($, on) => {
+  surfaces = ['desktop']
+  engine(on)
+  await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
+  const pane = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await pane.find({ type: 'Text' })).toBeFalsy()
+  const band = await $.ui.mount({ plugin: 'custom-sidebar', component: 'AbovePrompt', props: { hasSurvey: false, bodyColumns: 120 } as any, surface: 'desktop' })
+  expect(await band.find({ type: 'Button', key: 'toggle-side' })).toBeFalsy()
+  const r = await $.command.run({ command: 'side', args: '', origin: { kind: 'composer' } } as any)
+  expect(r.text).toContain('CLI')
+  surfaces = ['terminal']
 })

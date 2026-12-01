@@ -26,6 +26,7 @@ function engine(on: any, files: Record<string, string>, env: Record<string, stri
   mock.store(on, store)
   mock.env(on, env)
   on('command.register', () => ({ value: {} }) as any)
+  on('session.surfaces', () => ({ value: ['terminal'] }))
   on('command.list', () => ({ value: commands }))
   const fills: string[] = []
   on('prompt.fill', (_: unknown, e: any) => (fills.push(e.text), { isFilled: true }))
@@ -192,7 +193,7 @@ test('파일 탭: $ 칸은 사이드바 맨 아래 고정 (dock 일 때 높이�
   for (let i = 0; i < 60; i++) files[`/repo/f${String(i).padStart(2, '0')}.txt`] = 'x'
   engine(on, files)
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
-  for (const surface of ['terminal', 'desktop'] as const) {
+  for (const surface of ['terminal'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect(await ui.find({ type: 'Input', key: 'ed-cmd' })).toBeFalsy()
     await ui.press({ key: 'tab-edit' })
@@ -226,7 +227,7 @@ test('파일 탭 $ 칸: Windows 역슬래시·따옴표 경로로 cd', async ($,
 test('파일 탭: 폴더가 먼저, 폴더를 누르면 들어가고 ▴ .. 로 위로', async ($, on) => {
   engine(on, { '/repo/a.txt': 'hello', '/repo/src/b.ts': 'x' })
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
-  for (const surface of ['terminal', 'desktop'] as const) {
+  for (const surface of ['terminal'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     await ui.press({ key: 'tab-edit' })
     expect((await ui.find({ type: 'Button', key: 'tab-edit' }))?.text).toContain('파일')
@@ -392,7 +393,7 @@ test('탭 줄 아래 키 안내 없음(포커스 안팎·터미널·데스크톱
   engine(on, { '/repo/src/b.ts': 'x' })
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   const hint = /\/side 번호|1~\d 탭|Ctrl\+X Tab/
-  for (const surface of ['terminal', 'desktop'] as const) {
+  for (const surface of ['terminal'] as const) {
     for (const isFocused of [true, false]) {
       const ui = await $.ui.mount({ ...PANE, props: { ...PANE.props, isFocused }, surface })
       expect(await ui.find({ type: 'Text', text: hint })).toBeFalsy()

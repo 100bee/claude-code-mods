@@ -25,6 +25,7 @@ function engine(on: any, files: Record<string, string>, store: Record<string, un
   mock.store(on, store)
   mock.env(on, env)
   on('command.register', () => ({ value: {} }) as any)
+  on('session.surfaces', () => ({ value: ['terminal'] }))
   on('command.list', () => ({ value: [{ name: 'resume' }, { name: 'rename' }] }))
   const commands: string[] = []
   on('command.run', (_: unknown, e: any) => (commands.push(`${e.command} ${e.args ?? ''}`.trim()), { text: '' }))
