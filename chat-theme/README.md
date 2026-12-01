@@ -16,6 +16,8 @@ Claude Code 터미널의 프롬프트에서:
 
 `Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
 
+이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update chat-theme@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.md#이미-쓰고-있는-사람)).
+
 다른 mod(사이드바, 계절 스피너, 홋치 게이지, 오리)는 여기서 고른 팔레트 색을 따라갑니다.
 
 ## 생김새

@@ -27,7 +27,16 @@
 
 ## 설치
 
-Claude Code v2.1.287 이상이 필요합니다. Claude Code 터미널의 프롬프트에 원하는 것만 골라 붙여넣으세요.
+Claude Code **CLI v2.1.287 이상**이 필요합니다. 내 경우를 골라 보세요.
+
+| 나는 | 보러 가기 |
+|---|---|
+| 처음 설치해요 | [처음 설치하는 사람](#처음-설치하는-사람) |
+| 이미 쓰고 있어요 (업데이트 · 새 mod 추가) | [이미 쓰고 있는 사람](#이미-쓰고-있는-사람) |
+
+### 처음 설치하는 사람
+
+**Claude Code 프롬프트**에 원하는 것만 골라 붙여넣으세요.
 
 ```
 /plugin install chat-theme --marketplace 100bee/claude-code-mods
@@ -55,6 +64,52 @@ Claude Code를 켜지 않고 셸에서 바로 설치할 수도 있습니다.
 ```sh
 claude plugin install chat-theme --marketplace 100bee/claude-code-mods
 ```
+
+</details>
+
+### 이미 쓰고 있는 사람
+
+이미 받아 둔 mod 목록은 저절로 새로 고쳐지지 않습니다. 무엇을 하든 **1번부터** 하세요.
+
+**1. mod 목록 새로 받기** (셸에서)
+
+```sh
+claude plugin marketplace update claude-code-mods
+```
+
+**2-A. 쓰던 mod 업데이트하기** (셸에서, 설치한 mod만)
+
+```sh
+claude plugin update chat-theme@claude-code-mods
+claude plugin update custom-sidebar@claude-code-mods
+```
+
+**2-B. 새로 나온 mod 추가하기** (Claude Code 프롬프트에서)
+
+```
+/plugin install season-spinner --marketplace 100bee/claude-code-mods
+```
+
+**3. 적용하기:** Claude Code에서 `/reload-plugins`를 하거나 다시 시작합니다.
+
+<details>
+<summary>설치한 mod 한 번에 업데이트하기</summary>
+
+맥 (터미널):
+
+```sh
+claude plugin marketplace update claude-code-mods
+for m in chat-theme custom-sidebar season-spinner hotchi-gauge waddle-duck; do claude plugin update "$m@claude-code-mods"; done
+```
+
+윈도우 (PowerShell):
+
+```powershell
+claude plugin marketplace update claude-code-mods
+"chat-theme","custom-sidebar","season-spinner","hotchi-gauge","waddle-duck-windows" | % { claude plugin update "$_@claude-code-mods" }
+```
+
+설치하지 않은 mod는 목록에서 빼세요.
 
 </details>
 
@@ -165,41 +220,7 @@ Claude가 할 일 목록을 만들고 일하는 동안 상태줄에 몇 % 끝났
 
 ---
 
-## 업데이트 · 끄기 · 지우기
-
-### 업데이트
-
-셸에서 두 단계입니다. 설치한 mod만 업데이트하세요.
-
-```sh
-claude plugin marketplace update claude-code-mods       # 1. 새 버전 목록 받기
-claude plugin update chat-theme@claude-code-mods        # 2. mod 하나씩 업데이트
-```
-
-그다음 Claude Code에서 `/reload-plugins`를 하거나 다시 시작합니다.
-
-<details>
-<summary>설치한 mod 한 번에 업데이트하기</summary>
-
-맥 (터미널):
-
-```sh
-claude plugin marketplace update claude-code-mods
-for m in chat-theme custom-sidebar season-spinner hotchi-gauge waddle-duck; do claude plugin update "$m@claude-code-mods"; done
-```
-
-윈도우 (PowerShell):
-
-```powershell
-claude plugin marketplace update claude-code-mods
-"chat-theme","custom-sidebar","season-spinner","hotchi-gauge","waddle-duck-windows" | % { claude plugin update "$_@claude-code-mods" }
-```
-
-설치하지 않은 mod는 목록에서 빼세요.
-
-</details>
-
-### 끄기 · 지우기
+## 끄기 · 지우기
 
 ```sh
 claude plugin disable chat-theme@claude-code-mods    # 잠깐 끄기 (enable로 다시 켜기)
@@ -213,6 +234,7 @@ Claude Code 안에서는 `/plugin` → **Installed**에서도 켜고 끌 수 있
 | 증상 | 해결 |
 |---|---|
 | `Marketplace 'claude-code-mods' not found` | 마켓플레이스가 아직 등록되지 않았어요. `claude plugin marketplace add 100bee/claude-code-mods` 뒤에 다시 하세요 |
+| 새 mod를 설치하려는데 `not found` | 예전에 받아 둔 목록이라 새 mod가 없어요. 셸에서 `claude plugin marketplace update claude-code-mods` 뒤에 다시 하세요 |
 | 데스크톱 앱 · VS Code에서 안 보임 | 모든 mod는 CLI(터미널) 전용입니다 |
 | 설치했는데 안 보임 | Claude Code에서 `/reload-plugins` 또는 다시 시작. 버전이 v2.1.287 이상인지 확인 |
 | 색이 이상함 | 터미널이 24비트 색(truecolor)을 지원하는지 확인하세요 |

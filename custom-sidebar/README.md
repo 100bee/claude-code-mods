@@ -16,6 +16,8 @@ Claude Code 터미널의 프롬프트에서:
 
 `Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상. Git 탭을 쓰려면 git이 설치돼 있어야 합니다.
 
+이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update custom-sidebar@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.md#이미-쓰고-있는-사람)).
+
 토큰 웨더와 통합한 버전이라, token-weather를 쓰고 있었다면 `/plugin` › Installed 에서 꺼두세요.
 
 ## 여닫기

@@ -26,6 +26,8 @@ Claude Code 터미널의 프롬프트에서:
 
 `Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
 
+이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update hotchi-gauge@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.md#이미-쓰고-있는-사람)).
+
 ## 계절 색
 
 색은 chat-theme과 같은 사계절 팔레트를 씁니다. Claude 쪽 색으로 차오르다가, 다 끝나면 내 쪽 색으로 바뀝니다.

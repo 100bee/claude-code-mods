@@ -25,6 +25,8 @@ Claude Code 터미널의 프롬프트에서:
 
 `Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
 
+이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update season-spinner@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.md#이미-쓰고-있는-사람)).
+
 ## 계절 색
 
 chat-theme에서 계절 팔레트를 골라 두었으면(`/theme-chat spring` 같은 고정이든 `auto`든) 그 계절을 따라가고, 바꾸면 스피너 색도 바로 바뀝니다. chat-theme이 없거나 `default` 팔레트면 날짜로 지금 계절을 고릅니다.

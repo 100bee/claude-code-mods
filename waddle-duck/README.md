@@ -16,6 +16,8 @@ Claude Code 터미널의 프롬프트에서:
 
 `Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
 
+이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update waddle-duck@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.md#이미-쓰고-있는-사람)).
+
 ## 크기와 새끼 수
 
 Claude Code 프롬프트에서 바로 바꿀 수 있고, 고른 크기는 다음 세션에도 유지됩니다.
