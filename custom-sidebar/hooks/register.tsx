@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register, RenderSurface } from 'claude-code'
 
-import type { Activity, CustomOpener, EdEntry, GitFile, GitInfo, Here, Now, Opener, Room, Span, Tab, UsageSnap, Worker } from '../types'
+import type { Activity, CtxSize, CustomOpener, EdEntry, GitFile, GitInfo, Here, Now, Opener, Room, Span, Tab, UsageSnap, Worker } from '../types'
 
 // ════════════════════════════════════════════════════════════
 //  설정: 여기만 고치면 경고 기준과 색이 바뀝니다
@@ -90,6 +90,8 @@ const cacheTtl = atom({ plugin: 'custom-sidebar', key: 'cacheTtl' } as const, CA
 const openTurns = atom({ plugin: 'custom-sidebar', key: 'openTurns' } as const, [] as number[])
 const showAllTurns = atom({ plugin: 'custom-sidebar', key: 'showAllTurns' } as const, false)
 const tick = atom({ plugin: 'custom-sidebar', key: 'tick' } as const, 0)
+// ctx 막대 길이 (/side ctx s|m|l). 저장소에도 둬서 다음 세션에도 유지
+const ctxSize = atom({ plugin: 'custom-sidebar', key: 'ctxSize' } as const, 'm' as CtxSize)
 
 // /context의 항목 이름을 한글로
 const CATEGORY_KO: Record<string, string> = {
@@ -266,6 +268,48 @@ async function readAccent($: EngineInterface): Promise<Accent> {
     if (typeof c?.title === 'string' && typeof c?.border === 'string') return { main: c.title, soft: c.border }
   } catch {}
   return FALLBACK_ACCENT
+}
+
+// 프롬프트 위 ctx 막대: `ctx ▕████░░░░░░░░…░░░░▏ 6%`
+// 길이는 줄 폭에 맞춰 늘고 줄어듦 (사이드바를 옆에 붙여 열면 그만큼 짧아짐)
+// 평소엔 chat-theme의 Claude 색(찬 칸 title, 빈 칸 border), WARN_AT부터 노랑, DANGER_AT부터 빨강
+const CTX_BAR_MIN = 10
+const CTX_BAR_MAX = 200
+// s·m은 고정 칸 수 (줄이 좁으면 그만큼 줄어듦), l은 줄 폭 끝까지
+const CTX_SIZES: Record<CtxSize, number> = { s: 10, m: 30, l: CTX_BAR_MAX }
+const isCtxSize = (v: unknown): v is CtxSize => v === 's' || v === 'm' || v === 'l'
+// 막대 말고 한 줄에 같이 있는 것: "ctx ▕" 5 + "▏" 1 + " 100%" 5
+const CTX_BAR_TEXT = 11
+// 버튼 테두리·단축키 표시 몫 + 여유 (터미널 폭을 넘으면 줄이 꺾임)
+const CTX_BUTTON_EXTRA = 6
+const CTX_ROW_GAP = 2
+const SIDE_LABEL_OPEN = '◧ 사이드바 닫기'
+const SIDE_LABEL_CLOSED = '◧ 사이드바'
+function ctxBarWidth(bodyColumns: number, size: CtxSize) {
+  // 버튼 글자가 바뀌어도 막대가 들썩이지 않게 긴 쪽 기준
+  const button = Math.max(cellWidth(SIDE_LABEL_OPEN), cellWidth(SIDE_LABEL_CLOSED)) + CTX_BUTTON_EXTRA
+  const room = bodyColumns - button - CTX_ROW_GAP - CTX_BAR_TEXT
+  return Math.max(CTX_BAR_MIN, Math.min(CTX_SIZES[size], room))
+}
+function ctxBarColors(percent: number, accent: Accent) {
+  if (percent >= DANGER_AT) return { fill: RED, empty: accent.soft }
+  if (percent >= WARN_AT) return { fill: YELLOW, empty: accent.soft }
+  return { fill: accent.main, empty: accent.soft }
+}
+function ctxBar(Text: any, percent: number, accent: Accent, width: number) {
+  const p = Math.max(0, Math.min(100, percent))
+  // 1%라도 쓰면 한 칸은 보이게
+  const filled = p > 0 ? Math.max(1, Math.round((p / 100) * width)) : 0
+  const c = ctxBarColors(p, accent)
+  return (
+    <Text>
+      <Text dimColor>ctx ▕</Text>
+      <Text color={c.fill}>{'█'.repeat(filled)}</Text>
+      <Text color={c.empty}>{'░'.repeat(width - filled)}</Text>
+      <Text dimColor>▏</Text>
+      <Text color={c.fill}> {p}%</Text>
+    </Text>
+  )
 }
 
 // ── 데이터 가져오기 ────────────────────────────────────────
@@ -1046,8 +1090,8 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'side',
-      description: '사이드바 열기/닫기 · /side 번호 (또는 탭 이름) 로 그 탭을 열고 키보드로 들어가기',
-      argumentHint: `[1~${TABS.length} | 탭 이름]`,
+      description: '사이드바 열기/닫기 · /side 번호 (또는 탭 이름) 로 그 탭을 열고 키보드로 들어가기 · /side ctx s|m|l 로 ctx 막대 길이',
+      argumentHint: `[1~${TABS.length} | 탭 이름 | ctx s|m|l]`,
       immediate: true,
     })
     await $.command.register({
@@ -1056,6 +1100,8 @@ export const register: Register = on => {
       argumentHint: '[이름 | + 이름]',
     })
     await startup($)
+    const savedCtx = await $.store.get('ctxSize')
+    if (isCtxSize(savedCtx)) await update($, ctxSize, () => savedCtx)
     const savedTtl = await $.store.get('cacheTtl')
     // 배운 값이 없으면 기본값으로 (reload 전 세션에 남은 예전 기본값 5분도 덮어씀)
     await update($, cacheTtl, () => (savedTtl === 5 || savedTtl === 60 ? savedTtl : CACHE_TTL_MIN))
@@ -1139,6 +1185,19 @@ export const register: Register = on => {
   on('command.run', { command: 'side' }, async ($, e) => {
     const arg = (e.args ?? '').trim()
     // /side 번호, /side 탭이름: 그 탭으로 바꾸고 사이드바를 열어 키보드를 넘김 (Esc 로 입력창)
+    // /side ctx s|m|l: 프롬프트 위 ctx 막대 길이
+    const ctxArg = /^ctx(?:\s+(\S+))?$/i.exec(arg)
+    if (ctxArg) {
+      const want = (ctxArg[1] ?? '').toLowerCase()
+      const names = { s: '짧게', m: '중간', l: '줄 폭만큼' } as const
+      if (!isCtxSize(want)) {
+        const cur = await read($, ctxSize)
+        return { text: `ctx 막대 길이: 지금 ${cur} (${names[cur]}). /side ctx s · m · l 로 바꿔요.` }
+      }
+      await update($, ctxSize, () => want)
+      await $.store.set('ctxSize', want)
+      return { text: `ctx 막대 길이를 ${want} (${names[want]})로 바꿨어요.` }
+    }
     if (arg) {
       const want = arg.toLowerCase()
       const t = TABS.find(x => x.num === want || x.label === arg || x.id === want)
@@ -1364,22 +1423,20 @@ export const register: Register = on => {
     const { Box, Text, Button } = $.ui.resolve(e)
     const open = await read($, isOpen)
     const u = await read($, usage)
+    // 막대 색은 chat-theme 팔레트를 따라감 (테마를 바꾸면 바로 다시 그려짐)
+    const accent = await readAccent($)
     ensureLoaded($, await read($, here))
     const theirs = await next(e)
     return (
       <Box flexDirection="column">
         {theirs}
-        <Box flexDirection="row" columnGap={2}>
+        <Box flexDirection="row" columnGap={CTX_ROW_GAP}>
           <Button
             key="toggle-side"
-            label={open ? '◧ 사이드바 닫기' : '◧ 사이드바'}
+            label={open ? SIDE_LABEL_OPEN : SIDE_LABEL_CLOSED}
             onPress={() => (open ? closePane($) : openPane($, true))}
           />
-          {!open && u && (
-            <Text color={levelColor(u.percent)}>
-              ctx {u.percent}% · {k(u.tokens)}/{k(u.window)}
-            </Text>
-          )}
+          {u && ctxBar(Text, u.percent, accent, ctxBarWidth(e.props.bodyColumns ?? 80, await read($, ctxSize)))}
         </Box>
       </Box>
     )

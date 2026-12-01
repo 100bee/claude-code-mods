@@ -20,6 +20,11 @@
   <text x="36.8" y="188.4" fill="#d4d4d4" xml:space="preserve">42번 줄에서 토큰 만료 체크가 빠져 있어요.</text>
   <text x="20.0" y="208.4" fill="#d4d4d4" xml:space="preserve">  고친 뒤 테스트를 다시 돌릴게요.</text>
   <text x="20.0" y="648.4" fill="#d4d4d4" xml:space="preserve">◧ 사이드바 닫기</text>
+  <text x="162.8" y="648.4" fill="#6e737b" xml:space="preserve">ctx ▕</text>
+  <rect x="204.8" y="639.0" width="226.8" height="10" rx="2" fill="#7b4a3a" opacity="0.55"/>
+  <rect x="204.8" y="639.0" width="92.4" height="10" rx="2" fill="#d97757"/>
+  <text x="431.6" y="648.4" fill="#6e737b" xml:space="preserve">▏</text>
+  <text x="440.0" y="648.4" fill="#d97757" xml:space="preserve"> 42%</text>
   <rect x="24.2" y="664.0" width="512.4" height="40.0" rx="6" fill="none" stroke="#3a3d43" stroke-width="1.4"/>
   <text x="36.8" y="688.4" fill="#d4d4d4" xml:space="preserve">&gt; </text>
   <rect x="561.8" y="64.0" width="411.6" height="640.0" rx="6" fill="none" stroke="#3a3d43" stroke-width="1.4"/>

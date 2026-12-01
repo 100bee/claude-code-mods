@@ -1,3 +1,6 @@
+// 프롬프트 위 ctx 막대 길이
+export type CtxSize = 's' | 'm' | 'l'
+
 export type Tab = 'usage' | 'rooms' | 'git' | 'edit' | 'activity'
 
 // 활동 탭: 도구 호출 한 건
@@ -100,6 +103,8 @@ declare module 'claude-code' {
       turns: Shaped<Span[]>
       now: Shaped<Now>
       cacheTtl: number
+      // 프롬프트 위 ctx 막대 길이: s 짧게, m 중간, l 줄 폭만큼
+      ctxSize: CtxSize
       tick: number
       openTurns: number[]
       showAllTurns: boolean
