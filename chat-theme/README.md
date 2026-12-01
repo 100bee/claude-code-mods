@@ -4,6 +4,20 @@
 
 터미널용입니다. 데스크톱 앱에서는 감싸지 않고 앱이 그리는 그대로 둡니다.
 
+## 설치
+
+Claude Code 터미널의 프롬프트에서:
+
+```
+/plugin install chat-theme --marketplace 100bee/claude-code-mods
+```
+
+`Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
+
+다른 mod(사이드바, 계절 스피너, 홋치 게이지, 오리)는 여기서 고른 팔레트 색을 따라갑니다.
+
+## 생김새
+
 테두리는 흐린 색, 제목만 진한 색 + 굵게 그려서 상자는 차분하고 누가 말했는지는 바로 보입니다.
 
 기본값(box)은 둥근 상자이고, 제목은 상자 안 첫 줄에 들어갑니다.
@@ -27,16 +41,6 @@ AuthService.java 42번 줄에서 토큰 만료 체크가 빠져 있어요.
 ╰──────────────────────────────────
 ```
 
-## 설치
-
-Claude Code 터미널의 프롬프트에서:
-
-```
-/plugin install chat-theme --marketplace 100bee/claude-code-mods
-```
-
-`Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
-
 ## 명령
 
 `/theme`는 Claude Code에 이미 있는 명령이라 `/theme-chat`을 씁니다.
@@ -59,19 +63,6 @@ Claude Code 터미널의 프롬프트에서:
 
 사계절끼리는 색이 겹치지 않게 골랐습니다. 겨울의 눈 흰색은 밝은 배경 터미널에서 흐리게 보일 수 있습니다.
 
-## 0.2.1에서 바뀐 것
-
-- 데스크톱 앱에서는 감싸지 않음 (터미널에서만)
-
-## 0.2.0에서 바뀐 것
-
-- box 방식: 0.1과 같은 상자 (제목을 윗 테두리에 넣는 방식은 Box가 `borderTop`을 받지 않아 되돌림. 안쪽 여백 `paddingX`·폭 `width`도 실제 화면에서 상자가 안 그려져서 뺌)
-- 팔레트마다 제목 색과 테두리 색을 나눔 (테두리는 같은 색을 배경 쪽으로 흐리게)
-- 팔레트를 default(예전 ocean, 기본값) + 사계절(spring·summer·autumn·winter) + `auto`(지금 계절)로 정리. sunset·forest·mono·catppuccin·dracula·nord는 서로 색이 겹쳐서 지움. 쓰던 중이면 default로 바뀜
-- 다른 mod(사이드바 등)가 고른 팔레트 색을 읽을 수 있게 공개 (`chat-theme.colors`)
-- 한글 폭 버그 수정: "나"를 1칸으로 세서 line 방식 윗줄이 한 칸 길게 나오던 문제
-- line 방식 선 길이: 창 너비 − `GUTTER`(기본 2칸)까지 그리고, 사이드바 때문에 자리가 좁으면 잘라냄. 예전 line은 최대 60칸이었음
-
 ## 안 먹으면
 
 Claude Code는 Box·Text가 받지 않는 prop이 하나라도 있으면 그 훅을 통째로 건너뛰고 메시지를 원래 모양으로 그립니다. 이유는 debug 로그(`claude --debug`)에만 남는 경우가 많습니다. 0.2.0 초기 코드가 Box에 `borderTop={false}`를 넘겨서 테마가 전혀 안 보였던 것도, `width`·`paddingX`를 넣었을 때 상자가 안 쳐졌던 것도 이 때문입니다. 지금은 0.1에서 실제로 그려졌던 `flexDirection`, `borderStyle`, `borderColor`만 씁니다. 테스트(`claude plugin test`)는 이런 거절을 잡지 못하니 실제 화면에서 확인하세요.
@@ -80,3 +71,22 @@ Claude Code는 Box·Text가 받지 않는 prop이 하나라도 있으면 그 훅
 - 줄 끝이 다음 줄로 넘어가 보이면 `hooks/register.tsx`의 `GUTTER`를 1~2 늘리세요.
 
 색은 `hooks/register.tsx`의 `PALETTES`에서 바꿀 수 있습니다.
+
+## 바뀐 것
+
+### 0.2.2
+
+- `/theme-chat` 뒤에 스페이스를 쳐도 적을 수 있는 값이 흐리게 보임
+
+### 0.2.1
+
+- 데스크톱 앱에서는 감싸지 않음 (터미널에서만)
+
+### 0.2.0
+
+- box 방식: 0.1과 같은 상자 (제목을 윗 테두리에 넣는 방식은 Box가 `borderTop`을 받지 않아 되돌림. 안쪽 여백 `paddingX`·폭 `width`도 실제 화면에서 상자가 안 그려져서 뺌)
+- 팔레트마다 제목 색과 테두리 색을 나눔 (테두리는 같은 색을 배경 쪽으로 흐리게)
+- 팔레트를 default(예전 ocean, 기본값) + 사계절(spring·summer·autumn·winter) + `auto`(지금 계절)로 정리. sunset·forest·mono·catppuccin·dracula·nord는 서로 색이 겹쳐서 지움. 쓰던 중이면 default로 바뀜
+- 다른 mod(사이드바 등)가 고른 팔레트 색을 읽을 수 있게 공개 (`chat-theme.colors`)
+- 한글 폭 버그 수정: "나"를 1칸으로 세서 line 방식 윗줄이 한 칸 길게 나오던 문제
+- line 방식 선 길이: 창 너비 − `GUTTER`(기본 2칸)까지 그리고, 사이드바 때문에 자리가 좁으면 잘라냄. 예전 line은 최대 60칸이었음

@@ -14,6 +14,16 @@ Claude가 할 일 목록을 만들고 일하는 동안, 상태줄에 **몇 % 끝
 - `statusLine` 설정이 있으면 그 글 오른쪽에 붙고, 없으면 게이지만 나옵니다
 - 터미널에서만 그립니다. 데스크톱 앱에서는 그리지 않습니다
 
+## 설치
+
+Claude Code 터미널의 프롬프트에서:
+
+```
+/plugin install hotchi-gauge --marketplace 100bee/claude-code-mods
+```
+
+`Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
+
 ## 계절 색
 
 색은 chat-theme과 같은 사계절 팔레트를 씁니다. Claude 쪽 색으로 차오르다가, 다 끝나면 내 쪽 색으로 바뀝니다.
@@ -29,16 +39,6 @@ Claude가 할 일 목록을 만들고 일하는 동안, 상태줄에 **몇 % 끝
 
 - chat-theme에서 계절을 골랐으면(`/theme-chat spring` 같은 고정이든 `auto`든) 그 계절을 따라갑니다. 바꾸면 게이지도 바로 다시 그려집니다
 - chat-theme이 없거나 `default` 팔레트면 날짜로 지금 계절을 고릅니다
-
-## 설치
-
-Claude Code 터미널의 프롬프트에서:
-
-```
-/plugin install hotchi-gauge --marketplace 100bee/claude-code-mods
-```
-
-`Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
 
 ## 명령
 
