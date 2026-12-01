@@ -3,7 +3,7 @@
   "owner": {
     "name": "100bee"
   },
-  "description": "Claude Code를 내 손에 맞게 바꾸는 mod 모음: 사이드바, 채팅 테마, 작업 중 오리, 진행률 게이지",
+  "description": "Claude Code를 내 손에 맞게 바꾸는 mod 모음: 사이드바, 채팅 테마, 계절 스피너, 진행률 게이지, 작업 중 오리",
   "plugins": [
     {
       "name": "custom-sidebar",
@@ -29,6 +29,11 @@
       "name": "hotchi-gauge",
       "source": "./hotchi-gauge",
       "description": "상태줄에 할 일 진행률을 1/8칸씩 차오르는 게이지로 보여주고, 색은 계절을 따라갑니다"
+    },
+    {
+      "name": "season-spinner",
+      "source": "./season-spinner",
+      "description": "작업 중 스피너 단어 위로 계절 색 띠가 물결처럼 지나가고, 괄호 안 시간·토큰도 계절 색으로 칠합니다"
     }
   ]
 }

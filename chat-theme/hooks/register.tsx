@@ -99,6 +99,8 @@ export const register: Register = on => {
     await $.command.register({
       name: 'theme-chat',
       description: `채팅 테마: /theme-chat <${PALETTE_NAMES.join('|')}|auto|box|line|on|off>`,
+      // 스페이스를 친 뒤에도 무엇을 적을 수 있는지 흐리게 보여줌
+      argumentHint: `[${PALETTE_NAMES.join(' | ')} | auto | box | line | on | off]`,
       immediate: true,
     })
     const savedPalette = await $.store.get('palette')
