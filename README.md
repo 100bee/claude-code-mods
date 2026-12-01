@@ -23,7 +23,7 @@
 | [**hotchi-gauge**](#hotchi-gauge) | 상태줄에 할 일 진행률을 계절 색 게이지로 | `/hotchi` | ✓ |
 | [**waddle-duck**](#waddle-duck) | 작업 중 프롬프트 위로 픽셀 오리 가족이 걸어감 (맥 · 윈도우 따로) | `/duck` | ✓ |
 
-모두 **터미널용**입니다. 데스크톱 앱에서는 사이드바만 동작하고 나머지는 원래 화면 그대로 둡니다.
+모두 **Claude Code CLI(터미널) 전용**입니다. 데스크톱 앱 · VS Code · 모바일에서는 그리지 않고 원래 화면 그대로 둡니다.
 
 ## 설치
 
@@ -48,15 +48,13 @@ Claude Code v2.1.287 이상이 필요합니다. Claude Code 터미널의 프롬�
 3. `Installed … Plugin is now active.`가 나오면 끝. 재시작 없이 바로 동작합니다
 
 <details>
-<summary>셸에서 설치하기 · 데스크톱 앱에서 설치하기</summary>
+<summary>셸에서 설치하기</summary>
 
-셸:
+Claude Code를 켜지 않고 셸에서 바로 설치할 수도 있습니다.
 
 ```sh
 claude plugin install chat-theme --marketplace 100bee/claude-code-mods
 ```
-
-데스크톱 앱(`/plugin`이 안 되는 곳): 프롬프트 옆 **+** → **Plugins** → **Add marketplace**에 `100bee/claude-code-mods` 입력 → **Add plugin**
 
 </details>
 
@@ -215,7 +213,7 @@ Claude Code 안에서는 `/plugin` → **Installed**에서도 켜고 끌 수 있
 | 증상 | 해결 |
 |---|---|
 | `Marketplace 'claude-code-mods' not found` | 마켓플레이스가 아직 등록되지 않았어요. `claude plugin marketplace add 100bee/claude-code-mods` 뒤에 다시 하세요 |
-| 데스크톱 앱에서 안 보임 | 사이드바 말고는 터미널 전용입니다 |
+| 데스크톱 앱 · VS Code에서 안 보임 | 모든 mod는 CLI(터미널) 전용입니다 |
 | 설치했는데 안 보임 | Claude Code에서 `/reload-plugins` 또는 다시 시작. 버전이 v2.1.287 이상인지 확인 |
 | 색이 이상함 | 터미널이 24비트 색(truecolor)을 지원하는지 확인하세요 |
 | 윈도우에서 예전에 `waddle-duck`을 설치함 | `waddle-duck`은 맥용입니다. 아래처럼 바꾸고 `/duck` 설정은 다시 고르세요 |

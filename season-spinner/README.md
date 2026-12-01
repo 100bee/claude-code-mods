@@ -2,6 +2,8 @@
 
 Claude가 일하는 동안 나오는 스피너 줄(`✻ Enchanting… (14s · ↓ 620 tokens)`)에서, 별표와 단어 위로 계절 색 띠가 물결처럼 왼쪽에서 오른쪽으로 지나가게 하는 mod입니다.
 
+<img src="../docs/season-spinner.svg" alt="작업 중 스피너 줄: 계절 색 띠가 단어 위를 지나가고, 괄호 안 시간·토큰도 계절 색. 봄·여름·가을·겨울 비교" width="100%">
+
 ```
 ✻ Enchanting… (14s · ↓ 620 tokens · thought for 3s)
     ^^^ 계절 색 띠가 한 칸씩 지나감, 나머지 글자는 옅은 계절 색
