@@ -15,11 +15,12 @@ const CLAUDE = {
 
 function engine(on: any, store: Record<string, unknown> = {}, now = Date.parse('2026-11-11T12:00:00Z')) {
   mock.store(on, store)
-  mock.clock(on, { now })
+  const clock = mock.clock(on, { now })
   on('command.register', () => ({ value: {} }))
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
   // 엔진이 원래 그리는 메시지 대신 본문 한 줄
   on('ui.render', (_: unknown, e: any) => ({ type: 'Text', props: {}, children: [e.props.text] }))
+  return clock
 }
 
 for (const style of ['box', 'line'] as const) {
@@ -36,7 +37,7 @@ for (const style of ['box', 'line'] as const) {
 }
 
 test('데스크톱 앱에서는 감싸지 않는다', async ($, on) => {
-  engine(on, { palette: 'spring', style: 'box', isOn: true })
+  const clock = engine(on, { palette: 'spring', style: 'box', isOn: true })
   await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
   for (const row of [USER, CLAUDE]) {
     const ui = await $.ui.mount({ ...row, surface: 'desktop' })
@@ -83,3 +84,33 @@ test('box 상자는 0.1에서 그려졌던 속성만 쓴다 (폭·여백 없음)
   expect(tree).not.toContain('paddingX')
   await ui.unmount()
 })
+
+test('팔레트를 바꾸면 입력칸 줄 색(/color)도 같이 바뀐다', async ($, on) => {
+  const colors: string[] = []
+  const clock = engine(on, { palette: 'spring', style: 'box', isOn: true })
+  on('command.run', { command: 'color' }, (_: unknown, e: any) => {
+    colors.push(e.args)
+    return { text: '' }
+  })
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  expect(colors).toEqual(['pink'])
+  for (const name of ['summer', 'autumn', 'winter', 'default', 'line', 'off', 'on']) {
+    await $.command.run({ command: 'theme-chat', args: name } as any)
+    await clock.advance(0)
+  }
+  // line(방식 변경)은 줄 색을 건드리지 않음, off는 기본색, on은 지금 팔레트 색
+  expect(colors).toEqual(['pink', 'blue', 'default', 'default', 'orange', 'default', 'orange'])
+})
+
+for (const palette of ['autumn', 'winter']) {
+  test(`${palette} 팔레트로 시작하면 줄 색을 건드리지 않는다`, async ($, on) => {
+    const colors: string[] = []
+    engine(on, { palette, style: 'box', isOn: true })
+    on('command.run', { command: 'color' }, (_: unknown, e: any) => {
+      colors.push(e.args)
+      return { text: '' }
+    })
+    await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+    expect(colors).toEqual([])
+  })
+}

@@ -83,6 +83,20 @@ async function publishColors($: EngineInterface, palette: PaletteName) {
     .catch(() => {})
 }
 
+// 입력칸 위아래 줄 색: 엔진의 /color 명령으로 바꾼다 (지금 대화에만 적용).
+// /color는 정해진 이름 색만 받음: red blue green yellow purple orange pink cyan default
+const PROMPT_COLOR: Record<PaletteName, string> = {
+  default: 'orange',
+  spring: 'pink',
+  summer: 'blue',
+  autumn: 'default',
+  winter: 'default',
+}
+async function applyPromptColor($: EngineInterface, color: string) {
+  // 팀원 세션처럼 /color를 못 쓰는 곳이면 조용히 넘어감
+  await $.command.run({ command: 'color', args: color }).catch(() => {})
+}
+
 export const register: Register = on => {
   let choice: Choice = 'default'
   let palette: PaletteName = 'default'
@@ -115,6 +129,10 @@ export const register: Register = on => {
     const savedOn = await $.store.get('isOn')
     if (typeof savedOn === 'boolean') isOn = savedOn
     await publishColors($, palette)
+    // 새 대화는 줄 색이 기본으로 시작하므로 팔레트 색으로 다시 맞춤 (기본색이면 손대지 않음)
+    if (e.surface === 'terminal' && isOn && PROMPT_COLOR[palette] !== 'default') {
+      void applyPromptColor($, PROMPT_COLOR[palette])
+    }
     return next(e)
   })
 
@@ -139,6 +157,12 @@ export const register: Register = on => {
     }
     await $.store.set('isOn', isOn)
     await publishColors($, palette)
+    // 팔레트를 고르거나 켜고 끌 때만 줄 색도 바꿈 (box/line은 그대로). 끄면 기본색
+    if (!isStyle(want)) {
+      // 명령 안에서 바로 부르면 /color가 안 불려서(테스트에서 확인), 이 명령이 끝난 다음에 실행
+      const color = isOn ? PROMPT_COLOR[palette] : 'default'
+      $.clock.after(0, () => void applyPromptColor($, color))
+    }
     $.ui.invalidate('ui.render')
     return { text: `채팅 테마를 바꿨어요: ${describe()}` }
   })
