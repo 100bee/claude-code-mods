@@ -6,7 +6,7 @@ import { expect, mock, test } from 'claude-code/testing'
 const SPINNER = (word = 'Enchanting', message: string | null = null) =>
   ({ plugin: 'season-spinner', component: 'Spinner', props: { word, message, suffix: '…', mode: 'thinking' } }) as const
 
-function engine(on: any, palette: string | null = 'winter', store: Record<string, unknown> = {}) {
+function engine(on: any, palette: string | null = 'winter', store: Record<string, unknown> = {}, language = '한국어') {
   const clock = mock.clock(on, { now: Date.UTC(2026, 11, 1) })
   on('store.get', (_: unknown, e: any) => ({ value: store[e.key] }))
   on('store.set', (_: unknown, e: any) => {
@@ -14,6 +14,7 @@ function engine(on: any, palette: string | null = 'winter', store: Record<string
     return { value: undefined }
   })
   on('command.register', () => ({ value: {} }))
+  on('config.list', () => ({ value: [{ key: 'language', label: 'Language', kind: 'text', value: language }] }))
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
   on('turn.start', (_: unknown, e: any) => ({ turnId: e.turnId }))
   on('turn.complete', () => ({ text: '' }))
@@ -132,4 +133,12 @@ test('이모지로 그려지는 별표(✳ ❇ ✴)는 쓰지 않는다', async 
     expect(glyph).not.toMatch(/[✳❇✴]/)
     await clock.advance(100)
   }
+})
+
+test('언어가 한국어가 아니면 영어로 답한다', async ($, on) => {
+  engine(on, 'winter', {}, 'English')
+  await start($)
+  const r = JSON.stringify(await $.command.run({ command: 'season-spinner', args: '' } as any))
+  expect(r).toContain('winter colors now')
+  expect(/[가-힣]/.test(r)).toBe(false)
 })

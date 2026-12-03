@@ -1,131 +1,177 @@
+**English** | [한국어](README.ko.md)
+
 # custom-sidebar
 
-Claude Code 오른쪽에 붙는 사이드바 mod입니다. 컨텍스트 사용량(토큰 웨더 대체), 요금제 한도와 비용, 이름 붙인 채팅방 사이 이동, Git 변경 사항과 diff, Claude가 한 일, 폴더의 파일 목록을 한곳에서 봅니다.
+A sidebar mod that docks on the right of Claude Code. Context usage (a token-weather replacement), plan limits and cost, switching between named chat rooms, Git changes and diffs, what Claude did, and the files in your folder, all in one place.
 
-<img src="../docs/custom-sidebar.svg" alt="오른쪽에 붙은 사이드바: 현재 폴더, 지금 하는 일, 컨텍스트·캐시·한도 막대, 프롬프트 위 ctx 막대" width="100%">
+<img src="../docs/custom-sidebar.en.svg" alt="A sidebar docked on the right: current folder, current task, context/cache/limit bars, and the ctx bar above the prompt" width="100%">
 
-CLI(터미널) 전용입니다. 데스크톱 앱 · VS Code에서는 그리지 않습니다.
+CLI (terminal) only. Nothing is drawn in the desktop app or VS Code.
 
-## 설치
+UI text follows Claude Code's language setting (`/config` → Language): Korean when it is Korean, English otherwise.
 
-Claude Code 터미널의 프롬프트에서:
+## Install
+
+At the Claude Code prompt in your terminal:
 
 ```
 /plugin install custom-sidebar --marketplace 100bee/claude-code-mods
 ```
 
-`Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상. Git 탭을 쓰려면 git이 설치돼 있어야 합니다.
+Answer `y` to `Add marketplace?`, and press Enter on the `user` install scope. It works right away, no restart needed. Requires Claude Code v2.1.287 or later. The Changes tab needs git installed.
 
-이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update custom-sidebar@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.md#이미-쓰고-있는-사람)).
+If you already use another mod, run `claude plugin marketplace update claude-code-mods` in your shell first. To update, run `claude plugin update custom-sidebar@claude-code-mods`, then `/reload-plugins` ([details](../README.md)).
 
-토큰 웨더와 통합한 버전이라, token-weather를 쓰고 있었다면 `/plugin` › Installed 에서 꺼두세요.
+It merges what token-weather did, so if you were using token-weather, turn it off in `/plugin` › Installed.
 
-## 여닫기
+## Open and close
 
-- 넓은 터미널(약 144칸 이상)에서는 세션 시작 시 자동으로 오른쪽에 붙습니다
-- `/side`: 열기/닫기
-- 프롬프트 위 `◧ 사이드바` 버튼: 열기/닫기 (옆에 컨텍스트 막대 `ctx ▕█░░░░░░░░░…░░░░▏ 6%`가 보임. 길이는 `/side ctx s`(10칸) · `m`(30칸, 기본) · `l`(줄 폭 끝까지)로 고르고 다음에도 유지됨. 줄이 좁으면 그만큼 짧아져서, 사이드바를 옆에 붙여 열면 같이 줄어듦. 평소엔 chat-theme에서 고른 팔레트 색, 50%부터 노랑, 70%부터 빨강)
-- `/side 번호`(또는 탭 이름): 그 탭을 열고 사이드바로 들어감. 사이드바 안에서 탭 번호 키로 탭 이동, `Esc`: 입력창으로
+- On a wide terminal (about 144 columns or more) it docks on the right by itself when a session starts
+- `/side`: open/close
+- The `◧ Sidebar` button above the prompt: open/close. Next to it is a context bar `ctx ▕█░░░░░░░░░…░░░░▏ 6%`.
+  - Pick its length with `/side ctx s` (10 cells) · `m` (30, default) · `l` (to the end of the row); the choice is remembered.
+  - On a narrow row it gets shorter, so it shrinks when the sidebar is docked beside it.
+  - It uses the chat-theme palette color normally, yellow from 50%, red from 70%
+- `/side <number>` (or a tab name): opens that tab and moves focus into the sidebar. Inside, the number keys switch tabs and `Esc` returns to the prompt
 
-## 맨 위: 현재 폴더
+## Top: current folder
 
-사이드바 맨 위 한 줄에 지금 Claude Code가 열린 폴더 이름, 컨텍스트 사용률(`ctx 42%`, 어느 탭에서든 보임), `경로 복사` 버튼이 있고, 그 아래 흐린 줄에 작업 위치가 보입니다. 홈 폴더는 `~`로 줄이고(`C:\Users\user\.claude\skills` → `~/.claude/skills`), 그래도 길면 앞부분을 잘라 끝부분이 보이게 합니다. `경로 복사`는 줄이지 않은 전체 경로를 복사합니다.
+The top line shows the folder Claude Code is open in, context usage (`ctx 42%`, visible on every tab) and a `Copy path` button; a dim line below shows the working path. The home folder is shortened to `~` (`C:\Users\me\.claude\skills` → `~/.claude/skills`), and if it's still long the start is cut so the end stays visible. `Copy path` copies the full, unshortened path.
 
-## 지금 상황 (헤더 아래)
+## What's happening (under the header)
 
-어느 탭에 있든 맨 위에 보입니다. 없는 줄은 생략됩니다.
+Shown at the top whichever tab you're on. Empty lines are skipped.
 
-- `⚠ 승인 필요: Bash` / `⚠ 질문에 답해 주세요`: Claude가 내 응답을 기다릴 때 (주황 굵게). 승인한 명령이 끝날 때까지 남아 있을 수 있음. 조직 보안 설정으로 classic 훅이 막힌 환경에선 승인 대기 표시만 빠짐
-- `요청`: 마지막으로 보낸 요청 한 줄
-- `지금`: Claude가 하는 일과 경과 시간 (`▸ Bash: 테스트 실행  12초`, `생각 중`), 끝나면 `대기 중`
-- `할 일`: Claude의 할 일 목록 진행 (`■■□ 2/3 · 테스트 고치는 중`)
+- `⚠ Needs approval: Bash` / `⚠ Answer the question`: when Claude is waiting on you (bold orange). It can stay until the approved command finishes. Where an organization's security settings block classic hooks, only the approval line is missing
+- `Ask`: the last request you sent, on one line
+- `Now`: what Claude is doing and for how long (`▸ Bash: run tests  12s`, `Thinking`), then `Idle` when done
+- `Todo`: progress of Claude's to-do list (`■■□ 2/3 · fixing tests`)
 
-## 프롬프트 캐시
+## Prompt cache
 
-Claude가 답하고 나면 대화가 서버에 잠깐 저장(캐시)됩니다. 그 시간 안에 다음 메시지를 보내면 저장된 걸 바로 꺼내 써서 빠르고 사용량이 적게 들고, 지난 뒤에 보내면 대화를 처음부터 다시 읽어서 사용량이 조금 더 듭니다.
+After Claude replies, the conversation is kept on the server for a while (cached). Send your next message within that time and it's read straight from the cache, which is faster and uses less; send it later and the whole conversation is read again, which uses a bit more.
 
-맨 위 줄의 `캐시 42분`이 남은 시간입니다. 1분 안 남으면 주황, 지나면 흐린 `캐시 만료`. 사용량 탭에 막대로도 보입니다.
+`cache 42m` in the top line is the time left. Under 1 minute it turns orange; after that it shows a dim `cache expired`. The Usage tab shows it as a bar too.
 
-유지 시간은 Claude Code가 알려주지 않아서 `hooks/register.tsx` 맨 위 `CACHE_TTL_MIN`(기본 60분)으로 시작하고, 5분 넘게 쉬었다 보낸 요청이 캐시에 맞았는지를 보고 60분/5분을 스스로 맞춥니다.
+Claude Code doesn't report the cache lifetime, so it starts from `CACHE_TTL_MIN` (60 minutes by default) at the top of `hooks/register.tsx`. It then adjusts itself between 60 and 5 minutes by checking whether a request sent after a break of more than 5 minutes hit the cache.
 
-## 색
+## Colors
 
-- 각 탭의 섹션 제목 오른쪽에 흐린 구분선이 폭 끝까지 이어짐
+- Each section title has a dim rule running to the edge
+- The current tab is accent color + bold + underlined; the other tabs are dim
+- The accent color **follows the chat-theme palette**. It is used for the current tab, the folder icon, the breakdown bars, the per-turn graph and the `●` on files Claude edited.
+  - Switch with something like `/theme-chat winter` and the sidebar changes right away.
+  - With chat-theme off it uses Claude orange
+- Green, orange and red are only used for status (context and limit gauges, Git file status). Section titles are bold, no color
 
-- 현재 탭은 강조색 + 굵게 + 밑줄, 나머지 탭은 흐리게 보입니다
-- 강조색(현재 탭, 폴더 아이콘, 구성 막대, 턴별 그래프, Claude가 고친 파일 `●`)은 **chat-theme mod의 팔레트를 따라갑니다**. `/theme-chat winter` 처럼 바꾸면 사이드바도 바로 바뀌고, chat-theme이 꺼져 있으면 Claude 주황을 씁니다
-- 초록·주황·빨강은 상태(컨텍스트·한도 게이지, Git 파일 상태)에만 씁니다. 섹션 제목은 색 없이 굵게만
+## When it's wide
 
-## 넓혔을 때
+Widen the sidebar and the layout follows.
 
-사이드바를 넓히면 폭에 맞춰 배치가 바뀝니다.
+- Bar graphs and rules stretch to the width (bars max out at 60 cells, since longer is hard to read)
+- At 90 columns or more it switches to two columns:
+  - Usage tab: left (context, breakdown) | right (per-turn growth, cost, limits).
+  - Changes tab: click a file to get file list | diff side by side.
+  - The file list grows from 30 to 60 entries
+- Change the threshold with `WIDE_AT` at the top of `hooks/register.tsx`
 
-- 막대 그래프, 구분선이 폭에 맞춰 길어짐 (막대는 너무 길면 읽기 힘들어서 최대 60칸)
-- 90칸 이상이면 두 칸 배치: 사용량 탭은 왼쪽(컨텍스트·구성) | 오른쪽(턴별 증가·비용·한도), 변경 탭은 파일을 누르면 파일 목록 | diff 나란히. 파일 목록도 30개 → 60개까지
-- 기준 칸 수는 `hooks/register.tsx` 맨 위 `WIDE_AT`에서 바꿈
+## Tabs
 
-## 탭
+1. **Usage**
+   - The context gauge, breakdown by category, a per-turn growth graph, session cost, and the 5-hour and 7-day limits with reset times.
+   - Context is green under 50%, orange from 50%, red from 70% (with a warning and a `Compact (/compact)` button).
+   - Limit gauges turn orange at 80% and red at 90%
+2. **Rooms**: chats you saved under a name; click to switch (see below)
+3. **Changes**: the branch with ahead/behind counts, and the list of changed files (● marks files Claude edited in this session). Click a file to see its diff
+4. **Activity**: what Claude did in this conversation.
+   - Timeline: one lane each for main Claude, subagents (◆) and background shells ($). A time bar shows when each ran: strong color running, dim done, red failed. The range picks itself from 5, 10, 15, 30 or 60 minutes
+   - Requests: one line per request you sent (`✓ run the tests` / `2m · tools 14 · files 3 · failed 1`).
+     - Click one to expand the tools used during it (up to 15). Click a command or file to copy it.
+     - The latest 5 are shown, `Show more` goes up to 30
+   - The history lives only in this session (cleared on restart), and is also cleared when `/clear` or `/resume` switches the conversation
+5. **Files**: the files in the current folder (see below)
 
-1. **사용량**: 컨텍스트 게이지, 항목별 구성, 턴별 증가 그래프, 세션 비용, 5시간·7일 한도와 리셋 시각. 컨텍스트는 50% 미만 초록, 50% 이상 주황, 70% 이상 빨강(알림과 `압축하기` 버튼 표시). 한도 게이지는 80% 주황, 90% 빨강
-2. **채팅방**: 이름 붙여 저장한 채팅 목록, 눌러서 이동 (아래 참고)
-3. **변경**: 브랜치와 앞서간/뒤처진 커밋 수, 바뀐 파일 목록(● 표시는 이번 세션에 Claude가 수정한 파일), 파일을 누르면 diff 보기
-4. **활동**: 이번 대화에서 Claude가 한 일.
-   - 타임라인: 메인 Claude와 서브에이전트(◆)·백그라운드 셸($)을 한 줄(레인)씩, 언제 돌았는지 시간 막대로 (진한 색 실행 중, 흐린 색 끝남, 빨강 실패). 범위는 5·10·15·30·60분 중 자동
-   - 요청별 기록: 내가 보낸 요청마다 한 줄 (`✓ 테스트 좀 돌려줘` / `2분 · 도구 14 · 파일 3 · 실패 1`). 누르면 그 동안 쓴 도구가 펼쳐지고(최대 15개), 명령·파일은 눌러서 복사. 최근 5개만 보이고 `더 보기`로 30개까지
-   - 기록은 이번 세션에만 있고(재시작하면 비워짐), `/clear`나 `/resume`으로 대화가 바뀌어도 비워짐
-5. **파일**: 지금 폴더의 파일 목록 (아래 참고)
+**Keyboard**
+- Type `/side <number>` (or a tab name such as `/side rooms`) at the prompt to open that tab and move into the sidebar.
+- Inside (terminal):
+  - Number keys switch tabs.
+  - `Tab`/`Shift+Tab` move, `Enter` selects, `↑↓` scroll, `Esc` returns to the prompt.
+  - On the Files tab, `u` goes up a folder.
+- `/side` alone opens/closes it.
 
-**키보드로 쓰기**: 입력창에 `/side 번호`(또는 `/side 채팅방`처럼 탭 이름)를 치면 그 탭을 열고 사이드바로 들어감. 들어가면(터미널) 탭 번호 키로 탭, `Tab`·`Shift+Tab` 이동, `Enter` 선택, `↑↓` 스크롤, `Esc` 입력창으로. 파일 탭에선 `u`로 위 폴더. `/side`만 치면 열기/닫기
+Tab names work in either language: `/side files` and `/side 파일` both open the Files tab.
 
-## 파일
+## Files
 
-지금 폴더의 파일 목록입니다. 파일을 누르면 그 파일이 열립니다.
+The files in the current folder. Click a file to open it.
 
-- `▸ 폴더/`를 누르면 들어가고 `▴ ..`(키보드 `u`)로 위로. 폴더가 먼저, 그다음 파일(오른쪽에 크기)
-- 사이드바 맨 아래(구분선 밑)에 고정된 `$` 칸에 짧은 명령을 칠 수 있음 (`help`로 목록). 목록이 길면 휠·`↑↓`로 목록만 움직이고 `$` 칸은 그 자리에 있음 (사이드바가 프롬프트 위에 작게 뜰 때는 목록 끝에 붙음)
-  - `cd 폴더`: 그 폴더로. 상대 경로(`src`, `..`, `cd..`), 전체 경로(`C:\work`, `/home/me/work`), 홈(`~/projects`), 따옴표 경로 모두 됨. `cd`만 치면 작업 폴더, `cd -`는 바로 전 폴더
-  - `ls`(또는 `dir`): 목록 다시 읽기. `ls 폴더`는 그 폴더로, `ls *.java`처럼 `*`·`?`를 쓰면 이름이 맞는 것만 보여 줌(대소문자 무시, `ls`로 풀림). `-la` 같은 옵션은 무시
-  - `pwd`: 지금 폴더 경로를 복사
-  - `open 파일`: 고른 열 프로그램으로 열기. `open`·`open 폴더`는 탐색기·Finder·파일 관리자로 폴더 열기
-  - `touch 파일`: 빈 파일 만들기, `mkdir 폴더`: 폴더 만들기 (이미 있으면 손대지 않음)
-  - 지우기(`rm`)처럼 되돌릴 수 없는 명령과 그 밖의 명령은 실행하지 않음
-- 맨 위 `열 프로그램`에서 파일을 열 프로그램을 고름 (기억됨)
-  - `VS Code` (기본): `code` 명령으로. 없으면 메모장으로 열고 알려 줌
-  - `IntelliJ`: `idea64`·`idea` 명령, 없으면 JetBrains·Toolbox·`Program Files (Portable)` 설치 폴더에서 찾음. 못 찾으면 메모장으로 열고 알려 줌 (macOS는 `open -a "IntelliJ IDEA"`)
-  - `메모장` (macOS는 TextEdit)
-  - `매번 고르기`: Windows의 '연결 프로그램' 창이 떠서 그때그때 고름
-  - `기본 연결 프로그램`: 확장자에 연결된 프로그램 (예: .html → 크롬)
-  - `+ 프로그램 추가…`: 실행 파일 경로나 명령 이름(맥은 앱 이름도)을 넣으면 목록에 생김. 있는지 먼저 확인하고, 이름은 실행 파일 이름에서 따옴. 고른 상태에서 `− 목록에서 빼기`
-  - `매번 고르기`에서 고른 프로그램을 자동으로 추가하는 건 안 됨: Windows '연결 프로그램' 창이 무엇을 골랐는지 알려 주지 않음
-- 긴 이름은 한 줄에 맞게 `…`로 자름. 80개까지 보임
-- 탭을 누를 때마다 목록을 새로 읽음 (`새로고침` 버튼도 있음)
+- Click `▸ folder/` to go in and `▴ ..` (key `u`) to go up. Folders first, then files (size on the right)
+- A `$` box fixed at the bottom of the sidebar (below the rule) takes short commands (`help` lists them).
+  - On a long list, the wheel or `↑↓` scrolls only the list; the `$` box stays put.
+  - When the sidebar shows small above the prompt, it sits at the end of the list instead.
+  - `cd folder`: go there.
+    - Relative paths (`src`, `..`, `cd..`), full paths (`C:\work`, `/home/me/work`), home (`~/projects`) and quoted paths all work.
+    - `cd` alone goes to the working folder, `cd -` to the previous one
+  - `ls` (or `dir`): reload the list.
+    - `ls folder` goes to that folder.
+    - With `*`/`?`, as in `ls *.java`, only matching names are shown (case-insensitive; plain `ls` clears it).
+    - Options like `-la` are ignored
+  - `pwd`: copy the current folder path
+  - `open file`: open with the chosen app. `open` / `open folder` opens the folder in Explorer, Finder or your file manager
+  - `touch file`: create an empty file, `mkdir folder`: create a folder (left alone if it already exists)
+  - Irreversible commands like `rm`, and anything else, are not run
+- Pick the app files open with under `Open with` at the top (remembered)
+  - `VS Code` (default): via the `code` command. If it's missing, opens in Notepad and tells you
+  - `IntelliJ`: the `idea64`/`idea` command.
+    - Failing that, it looks in the JetBrains, Toolbox and `Program Files (Portable)` install folders.
+    - If none is found, it opens in Notepad and tells you (macOS: `open -a "IntelliJ IDEA"`)
+  - `Notepad` (TextEdit on macOS)
+  - `Ask every time`: Windows' "Open with" dialog lets you pick each time
+  - `Default app`: whatever app is associated with the extension (e.g. .html → Chrome)
+  - `+ Add program…`: enter an executable path or command name (or an app name on macOS) to add it to the list.
+    - It checks that it exists first and names it after the executable.
+    - With it selected, use `− Remove … from the list`
+  - Programs chosen in `Ask every time` can't be added automatically: Windows' "Open with" dialog doesn't say what was picked
+- Long names are cut with `…` to fit on one line. Up to 80 entries are shown
+- The list is re-read every time you open the tab (there's also a `Refresh` button)
 
-## 채팅방
+## Rooms
 
-지금 채팅에 이름을 붙여 저장해 두고, 버튼이나 명령어로 그 채팅으로 바로 돌아갑니다. 저장하면 입력창 옆 채팅 이름과 `/resume` 목록도 같은 이름으로 바뀌고, 채팅방으로 이동하면 그 채팅방 이름으로 바뀝니다.
+Save the current chat under a name, then jump straight back to it with a button or a command. Saving also renames the chat next to the prompt and in the `/resume` list, and switching to a room shows that room's name.
 
-- 사이드바 2번 탭에서 이름 입력 후 Enter: 현재 채팅 저장
-- 목록의 `→ 이름` 누르기: 그 채팅으로 이동 (`●`는 지금 채팅)
-- `/room`: 목록 보기
-- `/room 이름`: 이동 (앞 글자만 쳐도 됨)
-- `/room + 이름`: 현재 채팅 저장
+- Type a name in sidebar tab 2 and press Enter: save the current chat
+- Click `→ name` in the list: switch to that chat (`●` is the current chat)
+- `/room`: list rooms
+- `/room <name>`: switch (the first few letters are enough)
+- `/room + <name>`: save the current chat
 
-**다른 폴더 채팅방**: 목록 아래 "다른 폴더"에 폴더별로 묶여 있고, `▸ 폴더명 (개수)`를 누르면 펼쳐집니다. `↗ 이름`을 누르면 그 폴더에서 새 터미널 창이 열리며 해당 채팅이 이어집니다(Windows Terminal, 없으면 PowerShell 창). 실행 중인 Claude Code는 작업 폴더를 바꿀 수 없어서 새 창으로 엽니다. 창을 열 수 없는 환경에서는 `cd ... && claude --resume ...` 명령을 복사해 주니 새 터미널에 붙여넣으세요. `/room 이름`도 다른 폴더 채팅방까지 찾습니다.
+**Rooms in other folders**
+- They are grouped by folder under "Other folders". Click `▸ folder (count)` to expand.
+- Click `↗ name` to open a new terminal window in that folder that resumes the chat (Windows Terminal, or a PowerShell window if it's missing).
+  - A running Claude Code can't change its working folder, which is why it opens a new window.
+  - Where no window can be opened, it copies a `cd ... && claude --resume ...` command for you to paste into a new terminal.
+- `/room <name>` also finds rooms in other folders.
 
-같은 폴더 채팅방은 지금 창에서 바로 이동합니다. Claude가 작업 중일 때는 이동하지 않으니 끝난 뒤에 누르세요.
+Rooms in the same folder switch right in this window. It won't switch while Claude is working, so click again when it's done.
 
-**새 채팅방 만들기**: 폴더 이름 옆 `+`를 누르고 이름을 적으면 새 채팅방이 생깁니다. 지금 폴더면 이 창에서 새 채팅을 시작하고(`/clear`와 같음, 원래 채팅은 `/resume`에 남음) 그 이름으로 저장합니다. 다른 폴더면 채팅 ID를 미리 정해 저장해 두고 그 폴더에서 새 터미널 창으로 `claude --session-id <ID>`를 엽니다. 창을 열 수 없는 환경에서는 그 명령을 복사해 주니 새 터미널에 붙여넣으세요.
+**New room**
+- Click `+` next to a folder name and type a name.
+- For the current folder, it starts a new chat in this window and saves it under that name. This is the same as `/clear`; the old chat stays in `/resume`.
+- For another folder, it picks a chat ID up front, saves it, and opens `claude --session-id <ID>` in a new terminal window in that folder. Where no window can be opened, it copies that command for you to paste into a new terminal.
 
-**다른 폴더로 옮기기**: 채팅방 옆 `옮기기`를 누르면 옮길 폴더를 고르는 칸이 열립니다. 지금 폴더나 다른 채팅방 폴더를 누르거나, `경로` 칸에 폴더 경로를 붙여넣으세요. 대화 기록(`~/.claude/projects/` 아래)을 그 폴더 쪽으로 복사해서, 그 폴더에서 이어서 대화하고 `/resume` 목록에도 나옵니다. 원래 폴더의 기록은 지우지 않고 남겨 둡니다. 지금 열려 있는 채팅은 옮길 수 없고, 다른 창에서 열려 있는 채팅은 먼저 닫은 뒤 옮기세요.
+**Move to another folder**
+- Click `Move` next to a room to open a folder picker. Click the current folder or another room's folder, or paste a folder path into the `Path` box.
+- It copies the transcript (under `~/.claude/projects/`) to that folder's side, so you can continue there and it appears in that folder's `/resume` list. The transcript in the original folder is kept.
+- The chat that's open now can't be moved. If it's open in another window, close it there first.
 
-## 설정 바꾸기
+## Settings
 
-`hooks/register.tsx` 맨 위 "설정" 부분에서
-- `WARN_AT`, `DANGER_AT`: 컨텍스트 주황·빨강 기준(%), `ORANGE` 등: 색
-- `LIMIT_WARN_AT`, `LIMIT_DANGER_AT`: 한도 게이지 기준(%)
+In the "settings" part at the top of `hooks/register.tsx`:
+- `WARN_AT`, `DANGER_AT`: context orange/red thresholds (%); `ORANGE` etc.: colors
+- `LIMIT_WARN_AT`, `LIMIT_DANGER_AT`: limit gauge thresholds (%)
 
-저장하면 바로 다시 로드됩니다.
+Saving reloads it right away.
 
-## 토큰
+## Tokens
 
-사용량·채팅방·Git·파일 기능은 내 컴퓨터에서만 돌아 토큰을 쓰지 않습니다. `압축하기` 버튼만 Claude에게 요청을 보냅니다.
+Usage, rooms, Git and files all run on your own machine and use no tokens. Only the `Compact (/compact)` button sends a request to Claude.

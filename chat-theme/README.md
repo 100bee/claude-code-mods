@@ -1,102 +1,110 @@
+**English** | [한국어](README.ko.md)
+
 # chat-theme
 
-내 메시지와 Claude 답변을 **색 있는 제목 줄과 테두리**로 감싸서 채팅처럼 보이게 하는 mod입니다. 메시지 내용(마크다운, 코드 블록, 표)은 Claude Code가 원래 그리는 그대로 두고 바깥만 감쌉니다.
+A mod that wraps your messages and Claude's replies in a **colored title line and border** so the conversation reads like a chat. Message content (Markdown, code blocks, tables) is left exactly as Claude Code draws it; only the outside is wrapped.
 
-<img src="../docs/chat-theme.svg" alt="내 메시지는 하늘색 상자, Claude 답변은 주황 상자로 감싼 대화와 팔레트 5개" width="100%">
+<img src="../docs/chat-theme.en.svg" alt="A conversation with your messages in sky-blue boxes and Claude's replies in orange boxes, plus the five palettes" width="100%">
 
-터미널용입니다. 데스크톱 앱에서는 감싸지 않고 앱이 그리는 그대로 둡니다.
+CLI (terminal) only. In the desktop app, messages are not wrapped and stay as the app draws them.
 
-## 설치
+UI text (the `You` title, command replies) follows Claude Code's language setting (`/config` → Language): Korean when it is Korean, English otherwise.
 
-Claude Code 터미널의 프롬프트에서:
+## Install
+
+At the Claude Code prompt in your terminal:
 
 ```
 /plugin install chat-theme --marketplace 100bee/claude-code-mods
 ```
 
-`Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
+Answer `y` to `Add marketplace?`, and press Enter on the `user` install scope. It works right away, no restart needed. Requires Claude Code v2.1.287 or later.
 
-이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update chat-theme@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.md#이미-쓰고-있는-사람)).
+If you already use another mod, run `claude plugin marketplace update claude-code-mods` in your shell first. To update, run `claude plugin update chat-theme@claude-code-mods`, then `/reload-plugins` ([details](../README.md)).
 
-다른 mod(사이드바, 계절 스피너, 홋치 게이지, 오리)는 여기서 고른 팔레트 색을 따라갑니다.
+The other mods (sidebar, season spinner, hotchi gauge, duck) follow the palette you pick here.
 
-## 생김새
+## Look
 
-테두리는 흐린 색, 제목만 진한 색 + 굵게 그려서 상자는 차분하고 누가 말했는지는 바로 보입니다.
+The border is drawn in a muted color and only the title in a strong color + bold, so the box stays calm while who's speaking is obvious at a glance.
 
-기본값(box)은 둥근 상자이고, 제목은 상자 안 첫 줄에 들어갑니다.
+The default (box) is a rounded box with the title on the first line inside it.
 
 ```
-╭──────────────────────────────────╮    ← 나 (기본: 하늘색)
-│ 나                               │
-│ 로그인 API 에러 좀 봐줘          │
-╰──────────────────────────────────╯
-╭──────────────────────────────────╮    ← Claude (기본: 주황, Claude 색)
-│ Claude                           │
-│ AuthService.java 42번 줄에서 …   │
-╰──────────────────────────────────╯
+╭──────────────────────────────────────╮    ← You (default: sky blue)
+│ You                                  │
+│ Can you check the login API error?   │
+╰──────────────────────────────────────╯
+╭──────────────────────────────────────╮    ← Claude (default: orange, Claude's color)
+│ Claude                               │
+│ AuthService.java line 42 is …        │
+╰──────────────────────────────────────╯
 ```
 
-line 방식은 위아래 줄만 긋습니다.
+The line style only draws a rule above and below.
 
 ```
 ╭─ Claude ─────────────────────────
-AuthService.java 42번 줄에서 토큰 만료 체크가 빠져 있어요.
+AuthService.java line 42 is missing the token expiry check.
 ╰──────────────────────────────────
 ```
 
-## 명령
+## Commands
 
-`/theme`는 Claude Code에 이미 있는 명령이라 `/theme-chat`을 씁니다.
+`/theme` already exists in Claude Code, so this mod uses `/theme-chat`.
 
-- `/theme-chat default`: 나 하늘색 / Claude 주황 (기본값)
-- `/theme-chat spring | summer | autumn | winter`: 사계절 팔레트 (고르면 그 계절로 고정)
-- `/theme-chat auto`: 날짜에 맞춰 지금 계절 팔레트. 3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울
-- `/theme-chat box`: 둥근 상자로 감싸기 (기본값)
-- `/theme-chat line`: 위아래 색 줄로만 감싸기. 본문 폭이 줄지 않고, 복사할 때 테두리 문자가 섞이지 않음
-- `/theme-chat on | off`: 켜기/끄기
-- `/theme-chat`: 지금 설정 확인
+- `/theme-chat default`: you sky blue / Claude orange (default)
+- `/theme-chat spring | summer | autumn | winter`: seasonal palettes (picking one locks that season)
+- `/theme-chat auto`: the palette for the current season, by date. Spring Mar–May, summer Jun–Aug, autumn Sep–Nov, winter Dec–Feb
+- `/theme-chat box`: wrap in a rounded box (default)
+- `/theme-chat line`: wrap with colored rules above and below only. The message width doesn't shrink, and copied text doesn't pick up border characters
+- `/theme-chat on | off`: turn on/off
+- `/theme-chat`: show the current settings
 
-팔레트를 바꾸거나 켜고 끄면 입력칸 위아래 줄 색도 Claude Code의 `/color`로 같이 바꿉니다. `/color`는 정해진 이름 색만 받아서 팔레트마다 가까운 색으로 맞췄어요: default → `orange`, 봄 → `pink`, 여름 → `blue`, 가을·겨울 → 기본색, 끄면 기본색. `/color`는 지금 대화에만 적용되므로 새 대화를 시작할 때도 다시 맞춥니다(가을·겨울은 손대지 않음). 방식(box/line)을 바꿀 때는 줄 색을 건드리지 않습니다. 대화 중 직접 `/color`로 바꾼 색은 팔레트를 다시 고르거나 새 대화를 시작하면 팔레트 색으로 돌아갑니다.
+When you change the palette or turn the theme on/off, the color of the lines above and below the input box also changes, via Claude Code's `/color`. `/color` only accepts a fixed set of named colors, so each palette is mapped to the closest one: default → `orange`, spring → `pink`, summer → `blue`, autumn and winter → default color, off → default color. `/color` only applies to the current conversation, so it is set again when a new conversation starts (autumn and winter are left alone). Switching style (box/line) does not touch the line color. If you change the color yourself with `/color` mid-conversation, it goes back to the palette color when you pick a palette again or start a new conversation.
 
-| 팔레트 | 나 | Claude |
+| Palette | You | Claude |
 |---|---|---|
-| default (기본값) | 하늘색 `#5ec8f2` | 주황(Claude 색) `#d97757` |
-| spring (봄) | 새싹 연두 `#9fd67a` | 벚꽃 연분홍 `#f7a8c4` |
-| summer (여름) | 해바라기 노랑 `#ffd23f` | 바다 파랑 `#3fa7e0` |
-| autumn (가을) | 단풍 빨강 `#d9453b` | 낙엽 갈색 `#b5835a` |
-| winter (겨울) | 눈 흰색 `#e8eef2` | 얼음 하늘색 `#a8d8f0` |
+| default | sky blue `#5ec8f2` | orange (Claude's color) `#d97757` |
+| spring | sprout green `#9fd67a` | cherry-blossom pink `#f7a8c4` |
+| summer | sunflower yellow `#ffd23f` | ocean blue `#3fa7e0` |
+| autumn | maple red `#d9453b` | fallen-leaf brown `#b5835a` |
+| winter | snow white `#e8eef2` | ice blue `#a8d8f0` |
 
-사계절끼리는 색이 겹치지 않게 골랐습니다. 겨울의 눈 흰색은 밝은 배경 터미널에서 흐리게 보일 수 있습니다.
+The seasonal colors were chosen so they don't overlap. Winter's snow white can look faint in terminals with a light background.
 
-## 안 먹으면
+## If it doesn't show
 
-Claude Code는 Box·Text가 받지 않는 prop이 하나라도 있으면 그 훅을 통째로 건너뛰고 메시지를 원래 모양으로 그립니다. 이유는 debug 로그(`claude --debug`)에만 남는 경우가 많습니다. 0.2.0 초기 코드가 Box에 `borderTop={false}`를 넘겨서 테마가 전혀 안 보였던 것도, `width`·`paddingX`를 넣었을 때 상자가 안 쳐졌던 것도 이 때문입니다. 지금은 0.1에서 실제로 그려졌던 `flexDirection`, `borderStyle`, `borderColor`만 씁니다. 테스트(`claude plugin test`)는 이런 거절을 잡지 못하니 실제 화면에서 확인하세요.
+If Box or Text receives even one prop it doesn't accept, Claude Code skips that hook entirely and draws the message in its original form. The reason often only shows up in the debug log (`claude --debug`). This is why the early 0.2.0 code, which passed `borderTop={false}` to Box, showed no theme at all, and why the box wasn't drawn when `width` and `paddingX` were added. The mod now uses only `flexDirection`, `borderStyle` and `borderColor`, which were actually drawn in 0.1. Tests (`claude plugin test`) don't catch these rejections, so check on the real screen.
 
-- box가 안 되면 `/theme-chat line`으로 바꾸세요. Box에 `flexDirection`만 넘깁니다.
-- 줄 끝이 다음 줄로 넘어가 보이면 `hooks/register.tsx`의 `GUTTER`를 1~2 늘리세요.
+- If box doesn't work, switch to `/theme-chat line`. It passes only `flexDirection` to Box.
+- If line ends wrap onto the next line, increase `GUTTER` in `hooks/register.tsx` by 1–2.
 
-색은 `hooks/register.tsx`의 `PALETTES`에서 바꿀 수 있습니다.
+You can change the colors in `PALETTES` in `hooks/register.tsx`.
 
-## 바뀐 것
+## Changes
+
+### 0.3.0
+
+- Follows Claude Code's language setting (`/config` → Language): Korean or English (in English the message title `나` becomes `You`)
 
 ### 0.2.3
 
-- 팔레트에 맞춰 입력칸 위아래 줄 색도 바뀜 (`/color`)
+- The lines above and below the input box now change color with the palette (`/color`)
 
 ### 0.2.2
 
-- `/theme-chat` 뒤에 스페이스를 쳐도 적을 수 있는 값이 흐리게 보임
+- Typing a space after `/theme-chat` shows the accepted values as a dimmed hint
 
 ### 0.2.1
 
-- 데스크톱 앱에서는 감싸지 않음 (터미널에서만)
+- No wrapping in the desktop app (terminal only)
 
 ### 0.2.0
 
-- box 방식: 0.1과 같은 상자 (제목을 윗 테두리에 넣는 방식은 Box가 `borderTop`을 받지 않아 되돌림. 안쪽 여백 `paddingX`·폭 `width`도 실제 화면에서 상자가 안 그려져서 뺌)
-- 팔레트마다 제목 색과 테두리 색을 나눔 (테두리는 같은 색을 배경 쪽으로 흐리게)
-- 팔레트를 default(예전 ocean, 기본값) + 사계절(spring·summer·autumn·winter) + `auto`(지금 계절)로 정리. sunset·forest·mono·catppuccin·dracula·nord는 서로 색이 겹쳐서 지움. 쓰던 중이면 default로 바뀜
-- 다른 mod(사이드바 등)가 고른 팔레트 색을 읽을 수 있게 공개 (`chat-theme.colors`)
-- 한글 폭 버그 수정: "나"를 1칸으로 세서 line 방식 윗줄이 한 칸 길게 나오던 문제
-- line 방식 선 길이: 창 너비 − `GUTTER`(기본 2칸)까지 그리고, 사이드바 때문에 자리가 좁으면 잘라냄. 예전 line은 최대 60칸이었음
+- box style: the same box as 0.1 (putting the title in the top border was reverted because Box doesn't accept `borderTop`; inner padding `paddingX` and width `width` were also removed because the box wasn't drawn on the real screen)
+- Separate title and border colors per palette (the border is the same color muted toward the background)
+- Palettes reorganized into default (formerly ocean, the default) + the four seasons (spring, summer, autumn, winter) + `auto` (current season). sunset, forest, mono, catppuccin, dracula and nord were removed because their colors overlapped. If you were using one, it switches to default
+- The chosen palette colors are published so other mods (sidebar etc.) can read them (`chat-theme.colors`)
+- Fixed a Korean width bug: the Korean title "나" was counted as 1 column, so the top rule in line style came out one column too long
+- Line style rule length: drawn up to window width − `GUTTER` (2 columns by default), and cut off when the sidebar leaves less room. The old line style maxed out at 60 columns

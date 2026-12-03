@@ -51,7 +51,19 @@ const seasonOf = (ms: number): PaletteName => {
 type Style = 'line' | 'box'
 const isStyle = (v: unknown): v is Style => v === 'line' || v === 'box'
 
-const TITLE = { user: '나', claude: 'Claude' } as const
+// ── 언어 ──────────────────────────────────────────────────
+// Claude Code 설정(/config → Language)을 따라감: 한국어면 ko, 그 밖(비어 있음 포함)은 en
+type Lang = 'ko' | 'en'
+const langOf = (v: unknown): Lang => (typeof v === 'string' && /^\s*(ko|kor|korean|한국)/i.test(v) ? 'ko' : 'en')
+async function readLang($: EngineInterface): Promise<Lang> {
+  const rows = await $.config.list().catch(() => [])
+  return langOf(rows.find(r => r.key === 'language')?.value)
+}
+
+const TITLE: Record<Lang, { user: string; claude: string }> = {
+  ko: { user: '나', claude: 'Claude' },
+  en: { user: 'You', claude: 'Claude' },
+}
 // 창 너비에서 뺄 칸 수. Claude Code가 메시지 앞에 붙이는 여백만큼 둔다.
 // 줄 끝이 다음 줄로 넘어가 보이면 이 값을 1~2 늘리면 된다.
 const GUTTER = 2
@@ -102,21 +114,46 @@ export const register: Register = on => {
   let palette: PaletteName = 'default'
   let style: Style = 'box'
   let isOn = true
+  let lang: Lang = 'en'
 
-  const describe = () =>
-    isOn
-      ? `팔레트 ${palette}${choice === 'auto' ? '(지금 계절 자동)' : ''}, ${style === 'line' ? '줄(line)' : '상자(box)'} 방식`
-      : '꺼져 있음'
-  const OPTIONS = `팔레트: ${PALETTE_NAMES.join(', ')}, auto(지금 계절) / 방식: box, line / on, off`
+  const ARGS = `${PALETTE_NAMES.join('|')}|auto|box|line|on|off`
+  const TEXT = {
+    ko: {
+      description: `채팅 테마: /theme-chat <${ARGS}>`,
+      state: () =>
+        isOn
+          ? `팔레트 ${palette}${choice === 'auto' ? '(지금 계절 자동)' : ''}, ${style === 'line' ? '줄(line)' : '상자(box)'} 방식`
+          : '꺼져 있음',
+      options: `팔레트: ${PALETTE_NAMES.join(', ')}, auto(지금 계절) / 방식: box, line / on, off`,
+      now: (state: string, options: string) => `지금은 ${state}이에요. ${options}`,
+      unknown: (want: string, options: string) => `'${want}'는 없는 옵션이에요. ${options}`,
+      changed: (state: string) => `채팅 테마를 바꿨어요: ${state}`,
+    },
+    en: {
+      description: `Chat theme: /theme-chat <${ARGS}>`,
+      state: () =>
+        isOn
+          ? `palette ${palette}${choice === 'auto' ? ' (follows the season)' : ''}, ${style} style`
+          : 'off',
+      options: `Palettes: ${PALETTE_NAMES.join(', ')}, auto (current season) / style: box, line / on, off`,
+      now: (state: string, options: string) => `Now: ${state}. ${options}`,
+      unknown: (want: string, options: string) => `'${want}' isn't an option. ${options}`,
+      changed: (state: string) => `Chat theme changed: ${state}`,
+    },
+  }
+  const t = () => TEXT[lang]
+
+  const command = () => ({
+    name: 'theme-chat',
+    description: t().description,
+    // 스페이스를 친 뒤에도 무엇을 적을 수 있는지 흐리게 보여줌
+    argumentHint: `[${PALETTE_NAMES.join(' | ')} | auto | box | line | on | off]`,
+    immediate: true as const,
+  })
 
   on('session.start', async ($, e, next) => {
-    await $.command.register({
-      name: 'theme-chat',
-      description: `채팅 테마: /theme-chat <${PALETTE_NAMES.join('|')}|auto|box|line|on|off>`,
-      // 스페이스를 친 뒤에도 무엇을 적을 수 있는지 흐리게 보여줌
-      argumentHint: `[${PALETTE_NAMES.join(' | ')} | auto | box | line | on | off]`,
-      immediate: true,
-    })
+    lang = await readLang($)
+    await $.command.register(command())
     const savedPalette = await $.store.get('palette')
     if (isChoice(savedPalette)) choice = savedPalette
     // 지운 팔레트(sunset·forest·mono 등)나 예전 이름 ocean을 쓰던 중이면 default로 저장
@@ -139,7 +176,7 @@ export const register: Register = on => {
   on('command.run', { command: 'theme-chat' }, async ($, e) => {
     const want = e.args.trim().toLowerCase()
     if (!want) {
-      return { text: `지금은 ${describe()}이에요. ${OPTIONS}` }
+      return { text: t().now(t().state(), t().options) }
     }
     if (isChoice(want)) {
       choice = want
@@ -153,7 +190,7 @@ export const register: Register = on => {
     } else if (want === 'on' || want === 'off') {
       isOn = want === 'on'
     } else {
-      return { text: `'${want}'는 없는 옵션이에요. ${OPTIONS}` }
+      return { text: t().unknown(want, t().options) }
     }
     await $.store.set('isOn', isOn)
     await publishColors($, palette)
@@ -164,7 +201,18 @@ export const register: Register = on => {
       $.clock.after(0, () => void applyPromptColor($, color))
     }
     $.ui.invalidate('ui.render')
-    return { text: `채팅 테마를 바꿨어요: ${describe()}` }
+    return { text: t().changed(t().state()) }
+  })
+
+  // /config에서 언어를 바꾸면 바로 따라감 (제목 '나' ↔ 'You', 명령 안내)
+  on('config.set', async ($, e, next) => {
+    const r = await next(e)
+    if (e.key === 'language' && !r.deny) {
+      lang = langOf(e.value)
+      await $.command.register(command()).catch(() => {})
+      $.ui.invalidate('ui.render')
+    }
+    return r
   })
 
   // line 방식 윗줄: ╭─ 제목 ────────
@@ -190,7 +238,7 @@ export const register: Register = on => {
   const frame = (ui: any, columns: number | undefined, theirs: unknown, who: 'user' | 'claude') => {
     const { Box, Text } = ui
     const tone = PALETTES[palette][who]
-    const title = TITLE[who]
+    const title = TITLE[lang][who]
     // e.viewport.columns는 터미널 전체 폭이라, 사이드바가 붙으면 메시지 자리보다 넓다.
     // 그래서 line 방식의 선은 넉넉히 그린 뒤 자리에 맞게 잘라낸다.
     const ruleLen = Math.max(MIN_WIDTH, (columns ?? 80) - GUTTER)

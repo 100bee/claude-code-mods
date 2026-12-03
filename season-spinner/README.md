@@ -1,50 +1,53 @@
-# 계절 스피너 (season-spinner)
+**English** | [한국어](README.ko.md)
 
-Claude가 일하는 동안 나오는 스피너 줄(`✻ Enchanting… (14s · ↓ 620 tokens)`)에서, 별표와 단어 위로 계절 색 띠가 물결처럼 왼쪽에서 오른쪽으로 지나가게 하는 mod입니다.
+# Season Spinner (season-spinner)
 
-<img src="../docs/season-spinner.svg" alt="작업 중 스피너 줄: 계절 색 띠가 단어 위를 지나가고, 괄호 안 시간·토큰도 계절 색. 봄·여름·가을·겨울 비교" width="100%">
+A mod that sends a band of seasonal color rippling left to right across the asterisk and word of the spinner line shown while Claude works (`✻ Enchanting… (14s · ↓ 620 tokens)`).
+
+<img src="../docs/season-spinner.en.svg" alt="The spinner line while working: a seasonal color band passes over the word, and the time and tokens in parentheses are in seasonal colors too. Spring, summer, autumn and winter compared" width="100%">
 
 ```
 ✻ Enchanting… (14s · ↓ 620 tokens · thought for 3s)
-    ^^^ 계절 색 띠가 한 칸씩 지나감, 나머지 글자는 옅은 계절 색
+    ^^^ the seasonal color band moves one character at a time; the other characters are in a muted seasonal color
 ```
 
-- 원래 스피너 줄 대신 한 줄을 직접 그립니다. 별표·단어·괄호 안 `(5s · ↓ 369 tokens · thought for 3s)`까지 모두 계절 색이고, 숫자는 진하게 나머지는 옅게 칠합니다
-- 시간·생각한 시간은 직접 재고, 토큰은 끝난 응답은 실제 값, 받는 중인 응답은 글자 수로 어림잡아서 원래 스피너와 몇 개 차이 날 수 있습니다
-- 작업하는 동안만 0.1초마다 움직이고, 쉬는 동안은 아무것도 돌지 않습니다
-- 줄 수는 원래 스피너와 같은 1줄입니다
-- 터미널에서만 그립니다. 데스크톱 앱에서는 원래 스피너 그대로입니다
+- Draws its own single line in place of the original spinner line. The asterisk, the word and the parenthesized `(5s · ↓ 369 tokens · thought for 3s)` are all in seasonal colors, with numbers in the strong color and the rest muted
+- Time and thinking time are measured by the mod itself. Tokens are the real count for finished responses and an estimate from character count for the response being streamed, so they may differ from the original spinner by a few
+- It only animates (every 0.1s) while Claude is working; nothing runs while idle
+- It takes 1 line, same as the original spinner
+- CLI (terminal) only. The desktop app keeps the original spinner
 
-## 설치
+## Install
 
-Claude Code 터미널의 프롬프트에서:
+At the Claude Code prompt in your terminal:
 
 ```
 /plugin install season-spinner --marketplace 100bee/claude-code-mods
 ```
 
-`Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
+Answer `y` to `Add marketplace?`, and press Enter on the `user` install scope. It works right away, no restart needed. Requires Claude Code v2.1.287 or later.
 
-이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update season-spinner@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.md#이미-쓰고-있는-사람)).
+If you already use another mod, run `claude plugin marketplace update claude-code-mods` in your shell first. To update, run `claude plugin update season-spinner@claude-code-mods`, then `/reload-plugins` ([details](../README.md)).
 
-## 계절 색
+## Seasonal colors
 
-chat-theme에서 계절 팔레트를 골라 두었으면(`/theme-chat spring` 같은 고정이든 `auto`든) 그 계절을 따라가고, 바꾸면 스피너 색도 바로 바뀝니다. chat-theme이 없거나 `default` 팔레트면 날짜로 지금 계절을 고릅니다.
+If you've picked a seasonal palette in chat-theme (fixed like `/theme-chat spring`, or `auto`), the spinner follows that season, and changing it updates the spinner color right away. Without chat-theme, or with the `default` palette, the current season is picked by date.
 
-| 계절 | 띠 색 |
+| Season | Band color |
 |---|---|
-| 봄 (3~5월) | 벚꽃 연분홍 `#f7a8c4` |
-| 여름 (6~8월) | 바다 파랑 `#3fa7e0` |
-| 가을 (9~11월) | 낙엽 갈색 `#b5835a` |
-| 겨울 (12~2월) | 얼음 하늘색 `#a8d8f0` |
+| Spring (Mar–May) | cherry-blossom pink `#f7a8c4` |
+| Summer (Jun–Aug) | ocean blue `#3fa7e0` |
+| Autumn (Sep–Nov) | fallen-leaf brown `#b5835a` |
+| Winter (Dec–Feb) | ice blue `#a8d8f0` |
 
-## 명령
+## Commands
 
-- `/season-spinner on | off`: 켜기/끄기 (다음 세션에도 유지)
-- `/season-spinner`: 지금 설정과 계절 확인
+- `/season-spinner on | off`: turn on/off (kept for the next session)
+- `/season-spinner`: show the current setting and season, e.g. `Season spinner: on · autumn colors now. /season-spinner on · off`
 
-## 안 보이면
+Command replies follow Claude Code's language setting (`/config` → Language): Korean when it is Korean, English otherwise.
 
-- 색이 이상하면 터미널이 24비트 색(truecolor)을 지원하는지 확인하세요
-- 띠 속도는 `hooks/register.tsx`의 `FRAME_MS`, 띠 폭은 `BAND`, 색은 `SEASONS`에서 바꿀 수 있습니다
+## If it doesn't show
 
+- If the colors look off, check that your terminal supports 24-bit color (truecolor)
+- Change the band speed with `FRAME_MS`, the band width with `BAND`, and the colors with `SEASONS` in `hooks/register.tsx`

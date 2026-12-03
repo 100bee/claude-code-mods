@@ -21,6 +21,8 @@ const OK = { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isSt
 
 // files: 가짜 파일 시스템 (경로 → 내용). 폴더는 그 아래 파일이 있으면 있는 것으로 봄
 function engine(on: any, files: Record<string, string>, store: Record<string, unknown>, env: Record<string, string>, cwd: string) {
+  // 언어 설정은 한국어 (이 테스트들은 한국어 글자를 확인함)
+  on('config.list', () => ({ value: [{ key: 'language', label: 'Language', kind: 'text', value: '한국어' }] }))
   mock.clock(on, { now: 1_000_000 })
   mock.store(on, store)
   mock.env(on, env)

@@ -21,6 +21,8 @@ const OK = { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isSt
 // psExit: powershell 이 돌려줄 종료 코드 (3 = VS Code 가 없어 메모장으로 연 경우)
 // uname: 맥·리눅스 흉내 ('Darwin' 이면 맥)
 function engine(on: any, files: Record<string, string>, env: Record<string, string> = {}, psExit = 0, uname = 'Linux', commands: unknown[] = []) {
+  // 언어 설정은 한국어 (이 테스트들은 한국어 글자를 확인함)
+  on('config.list', () => ({ value: [{ key: 'language', label: 'Language', kind: 'text', value: '한국어' }] }))
   const clock = mock.clock(on, { now: 1_000_000 })
   const store: Record<string, unknown> = {}
   mock.store(on, store)

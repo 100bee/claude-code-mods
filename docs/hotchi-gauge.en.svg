@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="645" height="430" viewBox="0 0 644.8 430.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'D2Coding', 'Noto Sans Mono CJK KR', monospace" font-size="14">
+  <rect x="0.5" y="0.5" width="643.8" height="429.0" rx="10" fill="#16171a" stroke="#2c2e33"/>
+  <path d="M0.5 34 H644.3 V10.5 a10 10 0 0 0 -10 -10 H10.5 a10 10 0 0 0 -10 10 Z" fill="#222428"/>
+  <line x1="0" y1="34" x2="644.8" y2="34" stroke="#2c2e33"/>
+  <circle cx="18" cy="17.0" r="5.5" fill="#ff5f57"/>
+  <circle cx="36" cy="17.0" r="5.5" fill="#febc2e"/>
+  <circle cx="54" cy="17.0" r="5.5" fill="#28c840"/>
+  <text x="322.4" y="21.5" text-anchor="middle" fill="#6e737b" font-size="12">claude — hotchi-gauge</text>
+  <text x="20.0" y="70.4" fill="#6e737b" xml:space="preserve">&gt; </text>
+  <text x="36.8" y="70.4" fill="#d4d4d4" xml:space="preserve">Refactor the login API</text>
+  <text x="36.8" y="100.4" fill="#6e737b" xml:space="preserve">✓ </text>
+  <text x="53.6" y="100.4" fill="#6e737b" xml:space="preserve">Map the code structure</text>
+  <text x="36.8" y="120.4" fill="#6e737b" xml:space="preserve">✓ </text>
+  <text x="53.6" y="120.4" fill="#6e737b" xml:space="preserve">Split out token validation</text>
+  <text x="36.8" y="140.4" fill="#b5835a" font-weight="700" xml:space="preserve">▸ </text>
+  <text x="53.6" y="140.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">Updating service logic…</text>
+  <circle cx="41.0" cy="155.9" r="3.6" fill="none" stroke="#6e737b" stroke-width="1.2"/>
+  <text x="53.6" y="160.4" fill="#d4d4d4" xml:space="preserve">Write API tests</text>
+  <circle cx="41.0" cy="175.9" r="3.6" fill="none" stroke="#6e737b" stroke-width="1.2"/>
+  <text x="53.6" y="180.4" fill="#d4d4d4" xml:space="preserve">Tidy up the docs</text>
+  <line x1="20" y1="194.4" x2="624.8" y2="194.4" stroke="#2c2e33"/>
+  <text x="20.0" y="214.4" fill="#6e737b" xml:space="preserve">main · Opus 5.5  </text>
+  <rect x="162.8" y="201.4" width="100.8" height="17.0" fill="#6a513c"/>
+  <rect x="162.8" y="201.4" width="33.6" height="17.0" fill="#b5835a"/>
+  <rect x="196.4" y="201.4" width="6.30" height="17.0" fill="#b5835a"/>
+  <text x="263.6" y="214.4" fill="#d4d4d4" xml:space="preserve">  40%</text>
+  <text x="456.8" y="214.4" fill="#6e737b" xml:space="preserve">← status line</text>
+  <text x="20.0" y="260.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">Seasons </text>
+  <text x="87.2" y="260.4" fill="#6e737b" xml:space="preserve">follow the chat-theme palette, or the date · /hotchi on · off</text>
+  <text x="20.0" y="294.4" fill="#6e737b" xml:space="preserve">Spring</text>
+  <text x="78.8" y="294.4" fill="#6e737b" xml:space="preserve">Mar–May</text>
+  <rect x="146.0" y="281.4" width="100.8" height="17.0" fill="#8b6371"/>
+  <rect x="146.0" y="281.4" width="58.8" height="17.0" fill="#f7a8c4"/>
+  <rect x="204.8" y="281.4" width="2.10" height="17.0" fill="#f7a8c4"/>
+  <text x="246.8" y="294.4" fill="#6e737b" xml:space="preserve">  60%  →  </text>
+  <rect x="330.8" y="281.4" width="100.8" height="17.0" fill="#8b6371"/>
+  <rect x="330.8" y="281.4" width="100.8" height="17.0" fill="#9fd67a"/>
+  <text x="431.6" y="294.4" fill="#9fd67a" font-weight="700" xml:space="preserve">  ✓ Done</text>
+  <text x="20.0" y="326.4" fill="#6e737b" xml:space="preserve">Summer</text>
+  <text x="78.8" y="326.4" fill="#6e737b" xml:space="preserve">Jun–Aug</text>
+  <rect x="146.0" y="313.4" width="100.8" height="17.0" fill="#2f637f"/>
+  <rect x="146.0" y="313.4" width="58.8" height="17.0" fill="#3fa7e0"/>
+  <rect x="204.8" y="313.4" width="2.10" height="17.0" fill="#3fa7e0"/>
+  <text x="246.8" y="326.4" fill="#6e737b" xml:space="preserve">  60%  →  </text>
+  <rect x="330.8" y="313.4" width="100.8" height="17.0" fill="#2f637f"/>
+  <rect x="330.8" y="313.4" width="100.8" height="17.0" fill="#ffd23f"/>
+  <text x="431.6" y="326.4" fill="#ffd23f" font-weight="700" xml:space="preserve">  ✓ Done</text>
+  <text x="20.0" y="358.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">Autumn</text>
+  <text x="78.8" y="358.4" fill="#6e737b" xml:space="preserve">Sep–Nov</text>
+  <rect x="146.0" y="345.4" width="100.8" height="17.0" fill="#6a513c"/>
+  <rect x="146.0" y="345.4" width="58.8" height="17.0" fill="#b5835a"/>
+  <rect x="204.8" y="345.4" width="2.10" height="17.0" fill="#b5835a"/>
+  <text x="246.8" y="358.4" fill="#6e737b" xml:space="preserve">  60%  →  </text>
+  <rect x="330.8" y="345.4" width="100.8" height="17.0" fill="#6a513c"/>
+  <rect x="330.8" y="345.4" width="100.8" height="17.0" fill="#d9453b"/>
+  <text x="431.6" y="358.4" fill="#d9453b" font-weight="700" xml:space="preserve">  ✓ Done</text>
+  <text x="20.0" y="390.4" fill="#6e737b" xml:space="preserve">Winter</text>
+  <text x="78.8" y="390.4" fill="#6e737b" xml:space="preserve">Dec–Feb</text>
+  <rect x="146.0" y="377.4" width="100.8" height="17.0" fill="#637b87"/>
+  <rect x="146.0" y="377.4" width="58.8" height="17.0" fill="#a8d8f0"/>
+  <rect x="204.8" y="377.4" width="2.10" height="17.0" fill="#a8d8f0"/>
+  <text x="246.8" y="390.4" fill="#6e737b" xml:space="preserve">  60%  →  </text>
+  <rect x="330.8" y="377.4" width="100.8" height="17.0" fill="#637b87"/>
+  <rect x="330.8" y="377.4" width="100.8" height="17.0" fill="#e8eef2"/>
+  <text x="431.6" y="390.4" fill="#e8eef2" font-weight="700" xml:space="preserve">  ✓ Done</text>
+</svg>

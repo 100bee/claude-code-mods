@@ -40,6 +40,8 @@ const spawned: string[][] = []
 let surfaces: string[] = ['terminal']
 
 function engine(on: any, store: Record<string, unknown> = {}, commands = ['rename', 'resume'], cwd = '/repo', env: Record<string, string> = {}, live = false) {
+  // 언어 설정은 한국어 (이 테스트들은 한국어 글자를 확인함)
+  on('config.list', () => ({ value: [{ key: 'language', label: 'Language', kind: 'text', value: '한국어' }] }))
   const clock = mock.clock(on, { now: 1_000_000 })
   if (live) {
     // 테스트가 store 를 직접 바꾸면 그대로 읽힘 (다른 창이 저장소에 쓴 상황)

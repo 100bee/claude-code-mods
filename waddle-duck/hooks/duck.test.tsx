@@ -7,10 +7,12 @@ const ABOVE = {
   props: { isWorking: true, hasSurvey: false, bodyColumns: 80 },
 } as any
 
-function engine(on: any, store: Record<string, unknown> = {}) {
+function engine(on: any, store: Record<string, unknown> = {}, language = '한국어') {
   mock.store(on, store)
   mock.clock(on, { now: 1_000_000 })
   on('command.register', () => ({ value: {} }))
+  // Claude Code 설정의 언어 (/config → Language)
+  on('config.list', () => ({ value: [{ key: 'language', label: 'Language', kind: 'text', value: language }] }))
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
   on('turn.start', (_: unknown, e: any) => ({ turnId: e.turnId }))
   on('ui.render', () => ({ type: 'Text', props: {}, children: ['다른 mod'] }))
@@ -85,4 +87,17 @@ test('여름 튜브는 몸 밖으로 나온 만큼 넓어지고, 새끼 세 마�
 test('default는 맨몸 그대로', () => {
   const plain = dress('m', 'default')
   expect(plain.mom.frames[0]!.join('')).not.toMatch(/[PQDTHGRNSI]/)
+})
+
+test('언어가 한국어가 아니면 영어로 나온다', async ($, on) => {
+  engine(on, {}, 'English')
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true } as any)
+  await $.turn.start({ text: 'hi', turnId: 't1' } as any)
+  const ui = await $.ui.mount({ ...ABOVE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /Quack quack/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /꽥/ })).toBeFalsy()
+  await ui.unmount()
+  const r = JSON.stringify(await $.command.run({ command: 'duck', args: 'l' } as any))
+  expect(r).toContain('large duck (l)')
+  expect(/[가-힣]/.test(r)).toBe(false)
 })

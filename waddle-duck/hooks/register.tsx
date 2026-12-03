@@ -102,7 +102,37 @@ const L: Family = {
 }
 
 const FAMILIES: Record<Size, Family> = { m: M, l: L }
-const SIZE_NAMES: Record<Size, string> = { m: '중간', l: '큰' }
+// ── 언어 ──────────────────────────────────────────────────
+// Claude Code 설정(/config → Language)을 따라감: 한국어면 ko, 그 밖(비어 있음 포함)은 en
+type Lang = 'ko' | 'en'
+const langOf = (v: unknown): Lang => (typeof v === 'string' && /^\s*(ko|kor|korean|한국)/i.test(v) ? 'ko' : 'en')
+async function readLang($: EngineInterface): Promise<Lang> {
+  const rows = await $.config.list().catch(() => [])
+  return langOf(rows.find(r => r.key === 'language')?.value)
+}
+const TEXT = {
+  ko: {
+    description: '오리 설정: /duck on|off, /duck m|l 크기, /duck 0~3 새끼 수',
+    describe: (size: Size, babies: number) => `${size === 'm' ? '중간' : '큰'} 오리(${size}), 새끼 ${babies}마리`,
+    back: '오리가 돌아왔어요. 꽥!',
+    off: '오리를 껐어요. 다시 켜려면 /duck on',
+    offState: '꺼진 상태',
+    now: (state: string) => `지금은 ${state}예요. 켜기/끄기는 /duck on, off, 크기는 /duck m, l, 새끼 수는 /duck 0~3`,
+    changed: (state: string) => `${state}로 바꿨어요. 꽥!`,
+    caption: (seconds: number) => `꽥꽥… 작업 중 ${seconds}s`,
+  },
+  en: {
+    description: 'Duck settings: /duck on|off, /duck m|l size, /duck 0~3 ducklings',
+    describe: (size: Size, babies: number) =>
+      `${size === 'm' ? 'medium' : 'large'} duck (${size}), ${babies} duckling${babies === 1 ? '' : 's'}`,
+    back: 'The duck is back. Quack!',
+    off: 'Duck is off. Turn it back on with /duck on',
+    offState: 'off',
+    now: (state: string) => `Now: ${state}. On/off: /duck on, off · size: /duck m, l · ducklings: /duck 0~3`,
+    changed: (state: string) => `Changed to ${state}. Quack!`,
+    caption: (seconds: number) => `Quack quack… working ${seconds}s`,
+  },
+}
 const isSize = (v: unknown): v is Size => v === 'm' || v === 'l'
 const isBabies = (v: unknown): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 3
@@ -315,16 +345,15 @@ export const register: Register = on => {
   let size: Size = 'm'
   let babies = DEFAULT_BABIES
   let enabled = true
+  let lang: Lang = 'en'
+  const t = () => TEXT[lang]
+  const command = () => ({ name: 'duck', description: t().description, immediate: true as const })
 
-  const describe = () =>
-    `${SIZE_NAMES[size]} 오리(${size}), 새끼 ${babies}마리`
+  const describe = () => t().describe(size, babies)
 
   on('session.start', async ($, e, next) => {
-    await $.command.register({
-      name: 'duck',
-      description: '오리 설정: /duck on|off, /duck m|l 크기, /duck 0~3 새끼 수',
-      immediate: true,
-    })
+    lang = await readLang($)
+    await $.command.register(command())
     const savedSize = await $.store.get('size')
     if (isSize(savedSize)) size = savedSize
     const savedBabies = await $.store.get('babies')
@@ -340,7 +369,7 @@ export const register: Register = on => {
       await $.store.set('enabled', enabled)
       if (!enabled) { timer?.cancel(); timer = undefined }
       $.ui.invalidate('ui.render')
-      return { text: enabled ? '오리가 돌아왔어요. 꽥!' : '오리를 껐어요. 다시 켜려면 /duck on' }
+      return { text: enabled ? t().back : t().off }
     } else if (isSize(want)) {
       size = want
       await $.store.set('size', size)
@@ -348,10 +377,21 @@ export const register: Register = on => {
       babies = Number(want)
       await $.store.set('babies', babies)
     } else {
-      return { text: `지금은 ${enabled ? describe() : '꺼진 상태'}예요. 켜기/끄기는 /duck on, off, 크기는 /duck m, l, 새끼 수는 /duck 0~3` }
+      return { text: t().now(enabled ? describe() : t().offState) }
     }
     $.ui.invalidate('ui.render')
-    return { text: `${describe()}로 바꿨어요. 꽥!` }
+    return { text: t().changed(describe()) }
+  })
+
+  // /config에서 언어를 바꾸면 바로 따라감
+  on('config.set', async ($, e, next) => {
+    const r = await next(e)
+    if (e.key === 'language' && !r.deny) {
+      lang = langOf(e.value)
+      await $.command.register(command()).catch(() => {})
+      $.ui.invalidate('ui.render')
+    }
+    return r
   })
 
   on('turn.start', async ($, e, next) => {
@@ -418,7 +458,7 @@ export const register: Register = on => {
 
     const theirs = await next(e)
     const ui = $.ui.resolve(e)
-    const caption = `꽥꽥… 작업 중 ${seconds}s`
+    const caption = t().caption(seconds)
 
     if (e.surface === 'terminal' && 'Raster' in ui) {
       const { Box, Text, Raster } = ui

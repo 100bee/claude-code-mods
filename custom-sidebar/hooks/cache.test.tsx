@@ -13,6 +13,8 @@ const USAGE = {
 }
 
 function engine(on: any) {
+  // 언어 설정은 한국어 (이 테스트들은 한국어 글자를 확인함)
+  on('config.list', () => ({ value: [{ key: 'language', label: 'Language', kind: 'text', value: '한국어' }] }))
   const clock = mock.clock(on, { now: 1_000_000 })
   mock.store(on, {})
   mock.env(on, {})

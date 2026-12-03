@@ -9,10 +9,12 @@ const STATUS = {
 const NOV = Date.parse('2026-11-30T12:00:00Z')
 const JUL = Date.parse('2026-07-01T12:00:00Z')
 
-function engine(on: any, opts: { store?: Record<string, unknown>; now?: number; chatTheme?: string } = {}) {
+function engine(on: any, opts: { store?: Record<string, unknown>; now?: number; chatTheme?: string; language?: string } = {}) {
   mock.store(on, opts.store ?? {})
   mock.clock(on, { now: opts.now ?? NOV })
   on('command.register', () => ({ value: {} }))
+  // Claude Code 설정의 언어 (/config → Language)
+  on('config.list', () => ({ value: [{ key: 'language', label: 'Language', kind: 'text', value: opts.language ?? '한국어' }] }))
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
   on('turn.start', (_: unknown, e: any) => ({ turnId: e.turnId }))
   // chat-theme이 공개한 팔레트 (엔진 답은 { value: <$.state.get이 돌려줄 값> })
@@ -170,4 +172,17 @@ test('TaskCreate 결과가 글이든 객체든 작업 id를 읽는다', () => {
   expect(createdId({ result: { task: { id: '7', subject: 'x' } } })).toBe('7')
   expect(createdId({ result: { id: 9 } })).toBe('9')
   expect(createdId({ result: { ok: true } })).toBe(null)
+})
+
+test('언어가 한국어가 아니면 영어로 나온다', async ($, on) => {
+  engine(on, { language: 'English' })
+  await start($)
+  await todo($, 'completed', 'completed')
+  const ui = await mount($)
+  expect(await ui.find({ type: 'Text', text: /✓ Done/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /완료/ })).toBeFalsy()
+  await ui.unmount()
+  const r = JSON.stringify(await $.command.run({ command: 'hotchi', args: '' } as any))
+  expect(r).toContain('Hotchi gauge is on')
+  expect(/[가-힣]/.test(r)).toBe(false)
 })

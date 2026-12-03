@@ -75,7 +75,37 @@ export function createdId(result: unknown): string | null {
   return m ? m[1]! : null
 }
 
+// ── 언어 ──────────────────────────────────────────────────
+// Claude Code 설정(/config → Language)을 따라감: 한국어면 ko, 그 밖(비어 있음 포함)은 en
+type Lang = 'ko' | 'en'
+const langOf = (v: unknown): Lang => (typeof v === 'string' && /^\s*(ko|kor|korean|한국)/i.test(v) ? 'ko' : 'en')
+async function readLang($: EngineInterface): Promise<Lang> {
+  const rows = await $.config.list().catch(() => [])
+  return langOf(rows.find(r => r.key === 'language')?.value)
+}
+const TEXT = {
+  ko: {
+    description: '홋치 게이지: /hotchi on|off',
+    state: (on: boolean) => (on ? '켜져 있음' : '꺼져 있음'),
+    now: (state: string, options: string) => `홋치 게이지는 지금 ${state}이에요. ${options}`,
+    unknown: (want: string, options: string) => `'${want}'는 없는 옵션이에요. ${options}`,
+    changed: (on: boolean) => `홋치 게이지를 ${on ? '켰어요' : '껐어요'}`,
+    done: '  ✓ 완료',
+  },
+  en: {
+    description: 'Hotchi gauge: /hotchi on|off',
+    state: (on: boolean) => (on ? 'on' : 'off'),
+    now: (state: string, options: string) => `Hotchi gauge is ${state}. ${options}`,
+    unknown: (want: string, options: string) => `'${want}' isn't an option. ${options}`,
+    changed: (on: boolean) => `Hotchi gauge turned ${on ? 'on' : 'off'}`,
+    done: '  ✓ Done',
+  },
+}
+
 export const register: Register = on => {
+  let lang: Lang = 'en'
+  const t = () => TEXT[lang]
+  const command = () => ({ name: 'hotchi', description: t().description, immediate: true as const })
   let isOn = true
   let mode: 'todo' | 'task' | null = null
   let todos: Status[] = []
@@ -97,15 +127,11 @@ export const register: Register = on => {
     return p !== null && p.done === p.total
   }
 
-  const describe = () => (isOn ? '켜져 있음' : '꺼져 있음')
   const OPTIONS = '/hotchi on, /hotchi off'
 
   on('session.start', async ($, e, next) => {
-    await $.command.register({
-      name: 'hotchi',
-      description: '홋치 게이지: /hotchi on|off',
-      immediate: true,
-    })
+    lang = await readLang($)
+    await $.command.register(command())
     const savedOn = await $.store.get('isOn')
     if (typeof savedOn === 'boolean') isOn = savedOn
     reset()
@@ -130,12 +156,23 @@ export const register: Register = on => {
 
   on('command.run', { command: 'hotchi' }, async ($, e) => {
     const want = e.args.trim().toLowerCase()
-    if (!want) return { text: `홋치 게이지는 지금 ${describe()}이에요. ${OPTIONS}` }
-    if (want !== 'on' && want !== 'off') return { text: `'${want}'는 없는 옵션이에요. ${OPTIONS}` }
+    if (!want) return { text: t().now(t().state(isOn), OPTIONS) }
+    if (want !== 'on' && want !== 'off') return { text: t().unknown(want, OPTIONS) }
     isOn = want === 'on'
     await $.store.set('isOn', isOn)
     $.ui.invalidate('ui.render')
-    return { text: `홋치 게이지를 ${isOn ? '켰어요' : '껐어요'}` }
+    return { text: t().changed(isOn) }
+  })
+
+  // /config에서 언어를 바꾸면 바로 따라감
+  on('config.set', async ($, e, next) => {
+    const r = await next(e)
+    if (e.key === 'language' && !r.deny) {
+      lang = langOf(e.value)
+      await $.command.register(command()).catch(() => {})
+      $.ui.invalidate('ui.render')
+    }
+    return r
   })
 
   // 도구 실행은 절대 막지 않음: 셈하다 실패해도 결과는 그대로 돌려주고, 훅이 깨지면 .catch가 그냥 넘김
@@ -196,7 +233,7 @@ export const register: Register = on => {
     parts.push(
       isDone ? (
         <Text color={tone.done} bold>
-          {'  ✓ 완료'}
+          {t().done}
         </Text>
       ) : (
         <Text>{`  ${Math.round((p.done / p.total) * 100)}%`}</Text>

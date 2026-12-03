@@ -103,13 +103,41 @@ function endThinking(now: number) {
   }
 }
 
+// ── 언어 ──────────────────────────────────────────────────
+// Claude Code 설정(/config → Language)을 따라감: 한국어면 ko, 그 밖(비어 있음 포함)은 en
+type Lang = 'ko' | 'en'
+const langOf = (v: unknown): Lang => (typeof v === 'string' && /^\s*(ko|kor|korean|한국)/i.test(v) ? 'ko' : 'en')
+async function readLang($: EngineInterface): Promise<Lang> {
+  const rows = await $.config.list().catch(() => [])
+  return langOf(rows.find(r => r.key === 'language')?.value)
+}
+const TEXT = {
+  ko: {
+    description: '계절 스피너: /season-spinner on|off',
+    turnedOn: '계절 스피너를 켰어요.',
+    turnedOff: '계절 스피너를 껐어요. 원래 스피너로 돌아가요.',
+    seasons: { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' } as Record<Season, string>,
+    status: (on: boolean, season: string) => `계절 스피너: ${on ? '켜짐' : '꺼짐'} · 지금 ${season} 색. /season-spinner on · off`,
+  },
+  en: {
+    description: 'Season spinner: /season-spinner on|off',
+    turnedOn: 'Season spinner is on.',
+    turnedOff: 'Season spinner is off. Back to the original spinner.',
+    seasons: { spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter' } as Record<Season, string>,
+    status: (on: boolean, season: string) => `Season spinner: ${on ? 'on' : 'off'} · ${season} colors now. /season-spinner on · off`,
+  },
+}
+let lang: Lang = 'en'
+const command = () => ({
+  name: 'season-spinner',
+  description: TEXT[lang].description,
+  argumentHint: '[on | off]',
+})
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({
-      name: 'season-spinner',
-      description: '계절 스피너: /season-spinner on|off',
-      argumentHint: '[on | off]',
-    })
+    lang = await readLang($)
+    await $.command.register(command())
     const saved = await $.store.get('isOn')
     if (typeof saved === 'boolean') await update($, isOn, () => saved)
     return next(e)
@@ -165,13 +193,20 @@ export const register: Register = on => {
       const want = arg === 'on'
       await update($, isOn, () => want)
       await $.store.set('isOn', want)
-      return { text: want ? '계절 스피너를 켰어요.' : '계절 스피너를 껐어요. 원래 스피너로 돌아가요.' }
+      return { text: want ? TEXT[lang].turnedOn : TEXT[lang].turnedOff }
     }
     const season = await currentSeason($)
-    const names: Record<Season, string> = { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' }
-    return {
-      text: `계절 스피너: ${(await read($, isOn)) ? '켜짐' : '꺼짐'} · 지금 ${names[season]} 색. /season-spinner on · off`,
+    return { text: TEXT[lang].status(await read($, isOn), TEXT[lang].seasons[season]) }
+  })
+
+  // /config에서 언어를 바꾸면 명령 안내도 따라감
+  on('config.set', async ($, e, next) => {
+    const r = await next(e)
+    if (e.key === 'language' && !r.deny) {
+      lang = langOf(e.value)
+      await $.command.register(command()).catch(() => {})
     }
+    return r
   })
 
   // 엔진 스피너 줄 대신 한 줄을 통째로 직접 그림:

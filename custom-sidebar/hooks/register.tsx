@@ -93,26 +93,421 @@ const tick = atom({ plugin: 'custom-sidebar', key: 'tick' } as const, 0)
 // ctx 막대 길이 (/side ctx s|m|l). 저장소에도 둬서 다음 세션에도 유지
 const ctxSize = atom({ plugin: 'custom-sidebar', key: 'ctxSize' } as const, 'm' as CtxSize)
 
-// /context의 항목 이름을 한글로
-const CATEGORY_KO: Record<string, string> = {
-  'System prompt': '시스템 프롬프트',
-  'System tools': '시스템 툴',
-  'MCP tools': 'MCP 툴',
-  'Custom agents': '에이전트',
-  'Memory files': '메모리 파일',
-  Skills: '스킬',
-  Messages: '대화 메시지',
+// 언어: Claude Code 설정(/config → Language)을 따라감: 한국어면 ko, 그 밖(비어 있음 포함)은 en
+type Lang = 'ko' | 'en'
+const langOf = (v: unknown): Lang => (typeof v === 'string' && /^\s*(ko|kor|korean|한국)/i.test(v) ? 'ko' : 'en')
+async function readLang($: EngineInterface): Promise<Lang> {
+  const rows = await $.config.list().catch(() => [])
+  return langOf(rows.find(r => r.key === 'language')?.value)
 }
-const LIMIT_KO: Record<string, string> = { five_hour: '5시간', seven_day: '7일', spend_limit: '지출 한도' }
+// 지금 언어 (session.start 에서 읽고, /config 에서 바꾸면 config.set 훅이 고침)
+let lang: Lang = 'en'
 
-// 사이드바 탭: 번호(사이드바 안 단축키이자 /side 번호), 이름
-const TABS: { id: Tab; num: string; label: string }[] = [
-  { id: 'usage', num: '1', label: '사용량' },
-  { id: 'rooms', num: '2', label: '채팅방' },
-  { id: 'git', num: '3', label: '변경' },
-  { id: 'activity', num: '4', label: '활동' },
-  { id: 'edit', num: '5', label: '파일' },
+// 사이드바 탭: 번호(사이드바 안 단축키이자 /side 번호), 언어별 이름 (/side 탭이름 은 두 언어 다 받음)
+const TABS: { id: Tab; num: string; ko: string; en: string }[] = [
+  { id: 'usage', num: '1', ko: '사용량', en: 'Usage' },
+  { id: 'rooms', num: '2', ko: '채팅방', en: 'Rooms' },
+  { id: 'git', num: '3', ko: '변경', en: 'Changes' },
+  { id: 'activity', num: '4', ko: '활동', en: 'Activity' },
+  { id: 'edit', num: '5', ko: '파일', en: 'Files' },
 ]
+const tabLabel = (x: { ko: string; en: string }) => x[lang]
+
+// 화면에 보이는 글자 (한국어 · 영어). 인자가 있는 건 함수
+const KO = {
+  // /context의 항목 이름을 한글로
+  categories: {
+    'System prompt': '시스템 프롬프트',
+    'System tools': '시스템 툴',
+    'MCP tools': 'MCP 툴',
+    'Custom agents': '에이전트',
+    'Memory files': '메모리 파일',
+    Skills: '스킬',
+    Messages: '대화 메시지',
+  } as Record<string, string>,
+  limits: { five_hour: '5시간', seven_day: '7일', spend_limit: '지출 한도' } as Record<string, string>,
+  // 시간
+  resetSoon: '곧 리셋',
+  resetIn: (when: string) => `${when} 후 리셋`,
+  sec: (s: number) => `${s}초`,
+  min: (m: number) => `${m}분`,
+  hourMin: (h: number, m: number) => `${h}시간 ${m}분`,
+  day: (d: number) => `${d}일`,
+  underMin: '1분 미만',
+  cache: (d: string) => `캐시 ${d}`,
+  cacheExpired: '캐시 만료',
+  // 프롬프트 위 띠
+  sideOpen: '◧ 사이드바 닫기',
+  sideClosed: '◧ 사이드바',
+  paneTitle: '사이드바',
+  // 명령
+  sideDesc: '사이드바 열기/닫기 · /side 번호 (또는 탭 이름) 로 그 탭을 열고 키보드로 들어가기 · /side ctx s|m|l 로 ctx 막대 길이',
+  sideHint: (n: number) => `[1~${n} | 탭 이름 | ctx s|m|l]`,
+  roomDesc: '채팅방: /room 목록, /room 이름 이동, /room + 이름 현재 채팅 저장',
+  roomHint: '[이름 | + 이름]',
+  cliOnly: '사이드바는 Claude Code CLI(터미널) 전용이에요.',
+  ctxNames: { s: '짧게', m: '중간', l: '줄 폭만큼' } as Record<CtxSize, string>,
+  ctxNow: (cur: string, name: string) => `ctx 막대 길이: 지금 ${cur} (${name}). /side ctx s · m · l 로 바꿔요.`,
+  ctxSet: (want: string, name: string) => `ctx 막대 길이를 ${want} (${name})로 바꿨어요.`,
+  noTab: (arg: string, list: string) => `'${arg}' 탭이 없어요. ${list}`,
+  noSpace: '사이드바를 띄울 자리가 없어요. 터미널 창을 넓혀 주세요.',
+  tabOpened: (num: string, label: string) => `사이드바 ${num}번 ${label} 탭 (Tab 이동 · Enter 선택 · Esc 입력창으로)`,
+  closed: '사이드바를 닫았어요.',
+  opened: (n: number) => `사이드바를 열었어요. (Esc: 입력창으로, /side 1~${n} 로 그 탭에 바로 이동)`,
+  roomNeedName: '저장할 이름을 적어주세요. 예: /room + 로그인 버그',
+  roomSaved: (name: string) => `이 채팅을 '${name}'(으)로 저장했어요.`,
+  roomNone: '저장한 채팅방이 없어요. /room + 이름 으로 저장하세요.',
+  nowTag: '(지금)',
+  roomListTitle: '채팅방',
+  roomEmptyHere: '(이 폴더엔 없음)',
+  roomOtherFolders: '다른 폴더 (새 창에서 열림)',
+  roomGoHint: '/room 이름 으로 이동',
+  noSuchRoom: (arg: string) => `'${arg}' 채팅방이 없어요. /room 으로 목록을 보세요.`,
+  alreadyRoom: (name: string) => `지금 '${name}' 채팅이에요.`,
+  openingElsewhere: (name: string, folder: string) => `'${name}'은(는) ${folder} 폴더 채팅이라 새 창에서 엽니다…`,
+  switching: (name: string) => `'${name}'(으)로 이동합니다…`,
+  // Git
+  unknownBranch: '(알 수 없음)',
+  diffNewFile: '(새 파일: 아직 git이 추적하지 않음)',
+  diffMore: (n: number) => `… ${n}줄 더 있음`,
+  diffEmpty: '(변경 내용 없음)',
+  diffFail: '(diff를 읽지 못했어요)',
+  // 파일 탭 $ 칸
+  fileCmds: 'cd 폴더 · cd - · ls [*.java] · pwd · open [파일|.] · touch 파일 · mkdir 폴더',
+  onlyThese: (cmds: string) => `이 칸에선 이것만 돼요: ${cmds}`,
+  folderOpenFail: '폴더를 열지 못했어요',
+  copiedText: (s: string) => `복사했어요: ${s}`,
+  noPrev: '바로 전 폴더가 없어요',
+  needName: (cmd: string, eg: string) => `${cmd} 다음에 이름을 적어 주세요 (예: ${eg})`,
+  noHome: '홈 폴더를 찾지 못했어요. 전체 경로로 적어 주세요',
+  exists: (s: string) => `이미 있어요: ${s}`,
+  makeFail: (s: string) => `만들지 못했어요: ${s}`,
+  made: (isFile: boolean, s: string) => `${isFile ? '파일을' : '폴더를'} 만들었어요: ${s}`,
+  notFound: (isOpen: boolean, s: string) => `그런 ${isOpen ? '파일이나 폴더가' : '폴더가'} 없어요 (또는 권한이 없어요): ${s}`,
+  noFolderApp: '폴더를 열 프로그램을 찾지 못했어요',
+  notDir: (s: string) => `폴더가 아니에요: ${s} (파일은 open ${s} 또는 목록에서 누르면 열려요)`,
+  runFail: '실행하지 못했어요',
+  cmdPlaceholder: 'cd 폴더 · ls · help',
+  // 열 프로그램
+  openers: { code: 'VS Code', idea: 'IntelliJ', notepad: '메모장', ask: '매번 고르기', default: '기본 연결 프로그램' } as Record<Opener, string>,
+  progNotFound: (cmd: string) => `프로그램을 찾지 못했어요: ${cmd} (실행 파일 경로나 명령 이름을 확인하세요)`,
+  openerAdded: (label: string) => `열 프로그램에 추가했어요: ${label}`,
+  pickApp: (name: string) => `열 프로그램을 고르세요: ${name}`,
+  openedWith: (label: string, name: string) => `${label}(으)로 열었어요: ${name}`,
+  fellBack: (app: string, name: string) => `${app}를 찾지 못해 메모장으로 열었어요: ${name}`,
+  customMissing: (label: string) => `${label} 프로그램을 찾지 못했어요 (옮겼거나 지웠나요? 빼고 다시 추가하세요)`,
+  openFailNamed: (name: string) => `열지 못했어요: ${name}`,
+  openFail: '열지 못했어요',
+  // 채팅방 알림
+  roomSavedToast: (name: string) => `이 채팅을 '${name}'(으)로 저장했어요`,
+  alreadyHere: '지금 이 채팅이에요',
+  cantSwitch: '지금은 이동할 수 없어요. 작업이 끝난 뒤 다시 눌러주세요',
+  openedElsewhere: (name: string, folder: string) => `새 창에서 '${name}'(${folder})을 열었어요`,
+  pasteCopied: (cmd: string) => `새 터미널에 붙여넣으세요 (복사됨): ${cmd}`,
+  runInNew: (cmd: string) => `새 터미널에서 실행하세요: ${cmd}`,
+  cantNew: '지금은 새 채팅을 시작할 수 없어요. 작업이 끝난 뒤 다시 눌러주세요',
+  newOpened: (folder: string, name: string) => `${folder} 폴더에서 새 채팅 '${name}'을(를) 열었어요`,
+  newSavedPaste: (name: string, cmd: string) => `'${name}'을(를) 저장했어요. 새 터미널에 붙여넣으세요 (복사됨): ${cmd}`,
+  newSavedRun: (name: string, cmd: string) => `'${name}'을(를) 저장했어요. 새 터미널에서 실행하세요: ${cmd}`,
+  moveCurrent: '지금 열려 있는 채팅은 옮길 수 없어요. 다른 채팅에서 옮겨 주세요',
+  noSuchFolder: (p: string) => `그런 폴더가 없어요: ${p}`,
+  alreadyIn: (name: string, folder: string) => `'${name}'은(는) 이미 ${folder} 폴더 채팅이에요`,
+  noTranscript: (name: string) => `'${name}'의 대화 기록을 찾지 못했어요`,
+  pathTooLong: '폴더 경로가 너무 길어서 옮길 수 없어요',
+  copyFail: '대화 기록을 복사하지 못했어요',
+  moved: (name: string, folder: string) => `'${name}'을(를) ${folder} 폴더로 옮겼어요 (원래 폴더 기록은 남겨 둠)`,
+  // 활동·지금 상황
+  answerQuestion: '질문에 답해 주세요',
+  thinking: '생각 중',
+  needApproval: (tool: string) => `승인 필요: ${tool}`,
+  subagent: '서브에이전트',
+  ctxWarn: (p: number) => `컨텍스트 ${p}% — 압축을 고려하세요 (사이드바 › 사용량)`,
+  // 사용량 탭
+  loadingUsage: '사용량을 불러오는 중…',
+  context: '컨텍스트',
+  tokens: (a: string, b: string) => `${a} / ${b} 토큰`,
+  compactBtn: '압축하기 (/compact)',
+  compacting: '대화를 압축하는 중…',
+  cantCompact: '지금은 압축할 수 없어요. 작업이 끝난 뒤 다시 눌러주세요',
+  breakdown: '구성',
+  perTurn: (n: number) => `턴별 증가 (최근 ${n}턴)`,
+  lastTurn: (a: string, b: string) => `마지막 턴 +${a} · 최대 +${b}`,
+  promptCache: '프롬프트 캐시',
+  cacheBusy: '작업 중 · 끝나면 남은 시간이 줄어들기 시작',
+  cacheFirst: '첫 응답 뒤부터 표시',
+  cacheLeft: (d: string) => `${d} 남음`,
+  cacheExpiredLong: '만료됨 · 다음 요청은 대화를 처음부터 다시 읽어서 사용량이 조금 더 들어요',
+  cacheTtl: (n: number) => ` · 유지 시간 ${n}분`,
+  costLimits: '비용 · 한도',
+  sessionCost: (usd: string) => `세션 비용  $${usd}`,
+  noLimits: '한도 정보 없음 (구독 요금제에서 표시)',
+  refresh: '새로고침',
+  // 변경 탭
+  loadingGit: 'Git 상태를 불러오는 중…',
+  notRepo: '이 폴더는 Git 저장소가 아니에요.',
+  loading: '불러오는 중…',
+  more: (n: number) => `… ${n}개 더`,
+  changedCount: (n: number) => `바뀐 파일 ${n}개 · `,
+  byClaude: ' Claude가 수정',
+  clean: '깨끗해요. 바뀐 파일 없음 ✓',
+  // 채팅방 탭
+  newChat: '새 채팅',
+  newChatPh: '새 채팅방 이름',
+  create: '만들기',
+  cancel: '취소',
+  moveTo: (name: string) => `'${name}' 옮길 폴더 (다른 창에서 열려 있으면 먼저 닫기)`,
+  hereFolder: '(지금 폴더)',
+  pathLabel: '경로',
+  pathPh: '다른 폴더 경로',
+  move: '옮기기',
+  nameLabel: '이름',
+  namePh: '현재 채팅에 이름 붙여 저장',
+  save: '저장',
+  newHereHint: '이 창에서 새 채팅을 시작해요 (지금 채팅은 /resume 에 남아요)',
+  noRoomsHere: '저장한 채팅방이 없어요. 위에 이름을 입력해 저장하세요.',
+  roomCmdHint: '/room 이름 으로도 이동할 수 있어요',
+  otherFolders: '다른 폴더',
+  otherHint: '누르면 그 폴더에서 새 터미널 창으로 열려요',
+  newElsewhereHint: (folder: string) => `${folder} 폴더에서 새 터미널 창으로 열려요`,
+  roomsReloaded: '채팅방 목록을 새로 불러왔어요',
+  // 파일 탭
+  loadingFolder: '폴더를 불러오는 중…',
+  addHelp: {
+    win: { eg: 'C:\\Program Files\\Sublime Text\\sublime_text.exe 또는 subl', tip: "탐색기에서 파일을 Shift+우클릭 → '경로로 복사' 한 걸 붙여넣어도 돼요" },
+    mac: { eg: 'Zed · Sublime Text (앱 이름) 또는 subl', tip: "Finder에서 Option+우클릭 → '경로 이름 복사' 한 걸 붙여넣어도 돼요" },
+    linux: { eg: 'gedit · kate · subl (명령 이름)', tip: "터미널에서 'which 명령' 으로 경로를 확인할 수 있어요" },
+  },
+  openWith: '열 프로그램',
+  addApp: '+ 프로그램 추가…',
+  add: '추가',
+  addPh: (eg: string) => `실행 파일 경로나 명령 (예: ${eg})`,
+  addFail: '추가하지 못했어요',
+  removeApp: (label: string) => `− ${label} 목록에서 빼기`,
+  removed: (label: string) => `목록에서 뺐어요: ${label}`,
+  filterInfo: (f: string, n: number) => `${f} 만 보는 중 · ${n}개 · ls 로 전부`,
+  noMatch: '맞는 이름이 없어요',
+  emptyFolder: '빈 폴더예요',
+  moreAbove: (n: number) => `▲ 위에 ${n}개 더 (휠·↑ 로 올리기)`,
+  moreBelow: (n: number) => `… ${n}개 더 (ls *.java 처럼 걸러 보기)`,
+  // 활동 탭
+  timeline: (min: number) => `타임라인 · 최근 ${min}분`,
+  runningN: (n: number) => ` · ${n}개 실행 중`,
+  noRecord: '아직 기록이 없어요. Claude가 일하면 여기에 막대로 쌓여요',
+  mainLane: '메인',
+  axisFrom: (min: number) => `-${min}분`,
+  axisNow: '지금',
+  legendRunning: ' 실행 중 ',
+  legendDone: ' 끝남 ',
+  legendRest: ' 실패 · ◆ 서브에이전트 $ 백그라운드 셸',
+  requests: (n: number) => `요청별 기록 (${n})`,
+  noRequests: '아직 보낸 요청이 없어요',
+  inProgress: '진행 중',
+  toolsN: (n: number) => `도구 ${n}`,
+  filesN: (n: number) => `파일 ${n}`,
+  failsN: (n: number) => `실패 ${n}`,
+  continued: '(이어서 진행)',
+  copied: '복사했어요',
+  noTools: '도구를 쓰지 않았어요',
+  collapse: '▴ 접기',
+  showMore: (n: number) => `▾ 더 보기 (${n}개)`,
+  reqHint: '요청을 누르면 쓴 도구가 펼쳐져요 · 명령·파일은 눌러서 복사',
+  // 맨 위 헤더·지금 상황
+  ask: '요청',
+  now: '지금',
+  todo: '할 일',
+  idle: '대기 중',
+  checkingFolder: '폴더 확인 중…',
+  copyPath: '경로 복사',
+  pathCopied: '경로를 복사했어요',
+}
+
+const EN: typeof KO = {
+  // /context 이름 그대로
+  categories: {},
+  limits: { five_hour: '5-hour', seven_day: '7-day', spend_limit: 'Spend' },
+  resetSoon: 'resets soon',
+  resetIn: (when: string) => `resets in ${when}`,
+  sec: (s: number) => `${s}s`,
+  min: (m: number) => `${m}m`,
+  hourMin: (h: number, m: number) => `${h}h ${m}m`,
+  day: (d: number) => `${d}d`,
+  underMin: '<1m',
+  cache: (d: string) => `cache ${d}`,
+  cacheExpired: 'cache expired',
+  sideOpen: '◧ Close sidebar',
+  sideClosed: '◧ Sidebar',
+  paneTitle: 'Sidebar',
+  sideDesc: 'Open/close the sidebar · /side <number> (or tab name) opens that tab with keyboard focus · /side ctx s|m|l sets the ctx bar length',
+  sideHint: (n: number) => `[1-${n} | tab name | ctx s|m|l]`,
+  roomDesc: 'Chat rooms: /room lists them, /room <name> switches, /room + <name> saves this chat',
+  roomHint: '[name | + name]',
+  cliOnly: 'The sidebar only works in the Claude Code CLI (terminal).',
+  ctxNames: { s: 'short', m: 'medium', l: 'full width' },
+  ctxNow: (cur: string, name: string) => `ctx bar length: ${cur} (${name}). Change it with /side ctx s · m · l.`,
+  ctxSet: (want: string, name: string) => `ctx bar length set to ${want} (${name}).`,
+  noTab: (arg: string, list: string) => `No tab named '${arg}'. ${list}`,
+  noSpace: 'No room to show the sidebar. Make the terminal window wider.',
+  tabOpened: (num: string, label: string) => `Sidebar tab ${num} ${label} (Tab to move · Enter to select · Esc back to the prompt)`,
+  closed: 'Sidebar closed.',
+  opened: (n: number) => `Sidebar opened. (Esc: back to the prompt, /side 1-${n} jumps to a tab)`,
+  roomNeedName: 'Type a name to save. e.g. /room + login bug',
+  roomSaved: (name: string) => `Saved this chat as '${name}'.`,
+  roomNone: 'No saved rooms yet. Save one with /room + <name>.',
+  nowTag: '(current)',
+  roomListTitle: 'Rooms',
+  roomEmptyHere: '(none in this folder)',
+  roomOtherFolders: 'Other folders (open in a new window)',
+  roomGoHint: 'Switch with /room <name>',
+  noSuchRoom: (arg: string) => `No room named '${arg}'. See the list with /room.`,
+  alreadyRoom: (name: string) => `You're already in '${name}'.`,
+  openingElsewhere: (name: string, folder: string) => `'${name}' is in ${folder}, opening it in a new window…`,
+  switching: (name: string) => `Switching to '${name}'…`,
+  unknownBranch: '(unknown)',
+  diffNewFile: '(new file: not tracked by git yet)',
+  diffMore: (n: number) => `… ${n} more lines`,
+  diffEmpty: '(no changes)',
+  diffFail: "(couldn't read the diff)",
+  fileCmds: 'cd folder · cd - · ls [*.java] · pwd · open [file|.] · touch file · mkdir folder',
+  onlyThese: (cmds: string) => `Only these work here: ${cmds}`,
+  folderOpenFail: "Couldn't open the folder",
+  copiedText: (s: string) => `Copied: ${s}`,
+  noPrev: 'No previous folder',
+  needName: (cmd: string, eg: string) => `Type a name after ${cmd} (e.g. ${eg})`,
+  noHome: "Couldn't find your home folder. Type the full path",
+  exists: (s: string) => `Already exists: ${s}`,
+  makeFail: (s: string) => `Couldn't create: ${s}`,
+  made: (isFile: boolean, s: string) => `Created ${isFile ? 'file' : 'folder'}: ${s}`,
+  notFound: (isOpen: boolean, s: string) => `No such ${isOpen ? 'file or folder' : 'folder'} (or no permission): ${s}`,
+  noFolderApp: "Couldn't find an app to open the folder",
+  notDir: (s: string) => `Not a folder: ${s} (open a file with open ${s} or by clicking it in the list)`,
+  runFail: "Couldn't run it",
+  cmdPlaceholder: 'cd folder · ls · help',
+  openers: { code: 'VS Code', idea: 'IntelliJ', notepad: 'Notepad', ask: 'Ask every time', default: 'Default app' },
+  progNotFound: (cmd: string) => `Program not found: ${cmd} (check the executable path or command name)`,
+  openerAdded: (label: string) => `Added to Open with: ${label}`,
+  pickApp: (name: string) => `Choose an app to open: ${name}`,
+  openedWith: (label: string, name: string) => `Opened in ${label}: ${name}`,
+  fellBack: (app: string, name: string) => `${app} not found, opened in a text editor: ${name}`,
+  customMissing: (label: string) => `Couldn't find ${label} (moved or deleted? Remove it and add it again)`,
+  openFailNamed: (name: string) => `Couldn't open: ${name}`,
+  openFail: "Couldn't open it",
+  roomSavedToast: (name: string) => `Saved this chat as '${name}'`,
+  alreadyHere: "You're already in this chat",
+  cantSwitch: "Can't switch right now. Try again when the current task is done",
+  openedElsewhere: (name: string, folder: string) => `Opened '${name}' (${folder}) in a new window`,
+  pasteCopied: (cmd: string) => `Paste this in a new terminal (copied): ${cmd}`,
+  runInNew: (cmd: string) => `Run this in a new terminal: ${cmd}`,
+  cantNew: "Can't start a new chat right now. Try again when the current task is done",
+  newOpened: (folder: string, name: string) => `Opened new chat '${name}' in ${folder}`,
+  newSavedPaste: (name: string, cmd: string) => `Saved '${name}'. Paste this in a new terminal (copied): ${cmd}`,
+  newSavedRun: (name: string, cmd: string) => `Saved '${name}'. Run this in a new terminal: ${cmd}`,
+  moveCurrent: "Can't move the chat that's open now. Move it from another chat",
+  noSuchFolder: (p: string) => `No such folder: ${p}`,
+  alreadyIn: (name: string, folder: string) => `'${name}' is already in ${folder}`,
+  noTranscript: (name: string) => `Couldn't find the transcript for '${name}'`,
+  pathTooLong: 'The folder path is too long to move to',
+  copyFail: "Couldn't copy the transcript",
+  moved: (name: string, folder: string) => `Moved '${name}' to ${folder} (the original folder keeps its copy)`,
+  answerQuestion: 'Answer the question',
+  thinking: 'Thinking',
+  needApproval: (tool: string) => `Needs approval: ${tool}`,
+  subagent: 'Subagent',
+  ctxWarn: (p: number) => `Context ${p}% — consider compacting (Sidebar › Usage)`,
+  loadingUsage: 'Loading usage…',
+  context: 'Context',
+  tokens: (a: string, b: string) => `${a} / ${b} tokens`,
+  compactBtn: 'Compact (/compact)',
+  compacting: 'Compacting the conversation…',
+  cantCompact: "Can't compact right now. Try again when the current task is done",
+  breakdown: 'Breakdown',
+  perTurn: (n: number) => `Growth per turn (last ${n})`,
+  lastTurn: (a: string, b: string) => `Last turn +${a} · max +${b}`,
+  promptCache: 'Prompt cache',
+  cacheBusy: 'Working · countdown starts when done',
+  cacheFirst: 'Shown after the first reply',
+  cacheLeft: (d: string) => `${d} left`,
+  cacheExpiredLong: 'Expired · the next request re-reads the whole conversation, so it uses a bit more',
+  cacheTtl: (n: number) => ` · TTL ${n}m`,
+  costLimits: 'Cost · limits',
+  sessionCost: (usd: string) => `Session cost  $${usd}`,
+  noLimits: 'No limit info (shown on subscription plans)',
+  refresh: 'Refresh',
+  loadingGit: 'Loading Git status…',
+  notRepo: 'This folder is not a Git repository.',
+  loading: 'Loading…',
+  more: (n: number) => `… ${n} more`,
+  changedCount: (n: number) => `${n} changed · `,
+  byClaude: ' edited by Claude',
+  clean: 'Clean. No changed files ✓',
+  newChat: 'New chat',
+  newChatPh: 'New room name',
+  create: 'Create',
+  cancel: 'Cancel',
+  moveTo: (name: string) => `Move '${name}' to (close it first if it's open in another window)`,
+  hereFolder: '(current folder)',
+  pathLabel: 'Path',
+  pathPh: 'Another folder path',
+  move: 'Move',
+  nameLabel: 'Name',
+  namePh: 'Name and save this chat',
+  save: 'Save',
+  newHereHint: 'Starts a new chat in this window (this one stays in /resume)',
+  noRoomsHere: 'No saved rooms. Type a name above to save this chat.',
+  roomCmdHint: 'You can also switch with /room <name>',
+  otherFolders: 'Other folders',
+  otherHint: 'Opens in a new terminal window in that folder',
+  newElsewhereHint: (folder: string) => `Opens in a new terminal window in ${folder}`,
+  roomsReloaded: 'Room list reloaded',
+  loadingFolder: 'Loading folder…',
+  addHelp: {
+    win: { eg: 'C:\\Program Files\\Sublime Text\\sublime_text.exe or subl', tip: "You can also paste a path from Explorer: Shift+right-click a file → 'Copy as path'" },
+    mac: { eg: 'Zed · Sublime Text (app name) or subl', tip: "You can also paste a path from Finder: Option+right-click → 'Copy as Pathname'" },
+    linux: { eg: 'gedit · kate · subl (command name)', tip: "Run 'which <command>' in a terminal to find the path" },
+  },
+  openWith: 'Open with',
+  addApp: '+ Add program…',
+  add: 'Add',
+  addPh: (eg: string) => `Executable path or command (e.g. ${eg})`,
+  addFail: "Couldn't add it",
+  removeApp: (label: string) => `− Remove ${label} from the list`,
+  removed: (label: string) => `Removed from the list: ${label}`,
+  filterInfo: (f: string, n: number) => `Showing ${f} only · ${n} · ls for all`,
+  noMatch: 'No matching names',
+  emptyFolder: 'Empty folder',
+  moreAbove: (n: number) => `▲ ${n} more above (scroll or ↑)`,
+  moreBelow: (n: number) => `… ${n} more (filter like ls *.java)`,
+  timeline: (min: number) => `Timeline · last ${min}m`,
+  runningN: (n: number) => ` · ${n} running`,
+  noRecord: 'Nothing yet. Bars stack up here as Claude works',
+  mainLane: 'Main',
+  axisFrom: (min: number) => `-${min}m`,
+  axisNow: 'now',
+  legendRunning: ' running ',
+  legendDone: ' done ',
+  legendRest: ' failed · ◆ subagent $ background shell',
+  requests: (n: number) => `Requests (${n})`,
+  noRequests: 'No requests yet',
+  inProgress: 'in progress',
+  toolsN: (n: number) => `tools ${n}`,
+  filesN: (n: number) => `files ${n}`,
+  failsN: (n: number) => `failed ${n}`,
+  continued: '(continued)',
+  copied: 'Copied',
+  noTools: 'No tools used',
+  collapse: '▴ Collapse',
+  showMore: (n: number) => `▾ Show more (${n})`,
+  reqHint: 'Click a request to see its tools · click a command or file to copy it',
+  ask: 'Ask',
+  now: 'Now',
+  todo: 'Todo',
+  idle: 'Idle',
+  checkingFolder: 'Checking folder…',
+  copyPath: 'Copy path',
+  pathCopied: 'Path copied',
+}
+
+const TEXT: Record<Lang, typeof KO> = { ko: KO, en: EN }
+const T = () => TEXT[lang]
 
 // ── 작은 도우미들 ──────────────────────────────────────────
 
@@ -133,12 +528,12 @@ const spark = (values: number[]) => {
 const untilText = (iso: string | null, now: number) => {
   if (!iso) return ''
   const ms = Date.parse(iso) - now
-  if (!Number.isFinite(ms) || ms <= 0) return '곧 리셋'
+  if (!Number.isFinite(ms) || ms <= 0) return T().resetSoon
   const min = Math.round(ms / 60000)
-  if (min < 60) return `${min}분 후 리셋`
+  if (min < 60) return T().resetIn(T().min(min))
   const hours = Math.floor(min / 60)
-  if (hours < 48) return `${hours}시간 ${min % 60}분 후 리셋`
-  return `${Math.floor(hours / 24)}일 후 리셋`
+  if (hours < 48) return T().resetIn(T().hourMin(hours, min % 60))
+  return T().resetIn(T().day(Math.floor(hours / 24)))
 }
 const normPath = (p: string) => p.replace(/\\/g, '/')
 
@@ -184,10 +579,10 @@ function describeTool(e: Record<string, unknown>): { label: string; copy?: strin
 // 12초, 3분, 1시간 5분
 const ago = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000))
-  if (s < 60) return `${s}초`
+  if (s < 60) return T().sec(s)
   const m = Math.floor(s / 60)
-  if (m < 60) return `${m}분`
-  return `${Math.floor(m / 60)}시간 ${m % 60}분`
+  if (m < 60) return T().min(m)
+  return T().hourMin(Math.floor(m / 60), m % 60)
 }
 
 // 캐시: 마지막 응답 후 남은 시간. null이면 표시 안 함(작업 중이거나 아직 응답 없음)
@@ -195,10 +590,11 @@ const cacheLeft = (n: Now, ttlMin: number, at: number) => {
   if (n.isBusy || n.lastReplyAt === null) return null
   return ttlMin * 60_000 - (at - n.lastReplyAt)
 }
-const cacheText = (leftMs: number) =>
-  leftMs > 0 ? `캐시 ${leftMs >= 60_000 ? Math.ceil(leftMs / 60_000) + '분' : '1분 미만'}` : '캐시 만료'
+// 남은 시간만 (5분, 1분 미만)
+const cacheDur = (leftMs: number) => (leftMs >= 60_000 ? T().min(Math.ceil(leftMs / 60_000)) : T().underMin)
+const cacheText = (leftMs: number) => (leftMs > 0 ? T().cache(cacheDur(leftMs)) : T().cacheExpired)
 // 지금도 흘러가는 시간(작업 경과 등): 화면이 1분마다 바뀌어서 분 단위로만
-const agoLive = (ms: number) => (ms < 60_000 ? '1분 미만' : ago(ms))
+const agoLive = (ms: number) => (ms < 60_000 ? T().underMin : ago(ms))
 
 // 터미널에서 차지하는 칸 수 (한글·한자·전각·이모지는 2칸)
 const cellWidth = (str: string) => {
@@ -283,11 +679,9 @@ const CTX_BAR_TEXT = 11
 // 버튼 테두리·단축키 표시 몫 + 여유 (터미널 폭을 넘으면 줄이 꺾임)
 const CTX_BUTTON_EXTRA = 6
 const CTX_ROW_GAP = 2
-const SIDE_LABEL_OPEN = '◧ 사이드바 닫기'
-const SIDE_LABEL_CLOSED = '◧ 사이드바'
 function ctxBarWidth(bodyColumns: number, size: CtxSize) {
-  // 버튼 글자가 바뀌어도 막대가 들썩이지 않게 긴 쪽 기준
-  const button = Math.max(cellWidth(SIDE_LABEL_OPEN), cellWidth(SIDE_LABEL_CLOSED)) + CTX_BUTTON_EXTRA
+  // 버튼 글자가 바뀌어도 막대가 들썩이지 않게 긴 쪽 기준 (지금 언어로 그리는 글자로 잼)
+  const button = Math.max(cellWidth(T().sideOpen), cellWidth(T().sideClosed)) + CTX_BUTTON_EXTRA
   const room = bodyColumns - button - CTX_ROW_GAP - CTX_BAR_TEXT
   return Math.max(CTX_BAR_MIN, Math.min(CTX_SIZES[size], room))
 }
@@ -344,7 +738,7 @@ async function refreshGit($: EngineInterface) {
   const st = await $.process.run(['git', 'status', '--porcelain=v1', '-b'], { cwd: root })
   const lines = st.stdout.split(/\r?\n/).filter(Boolean)
   const head = lines[0]?.startsWith('## ') ? lines.shift()!.slice(3) : ''
-  const branch = head.split('...')[0]?.replace(/^No commits yet on /, '') || '(알 수 없음)'
+  const branch = head.split('...')[0]?.replace(/^No commits yet on /, '') || T().unknownBranch
   const ahead = Number(/ahead (\d+)/.exec(head)?.[1] ?? 0)
   const behind = Number(/behind (\d+)/.exec(head)?.[1] ?? 0)
   const files: GitFile[] = lines.map(l => ({
@@ -359,7 +753,7 @@ async function loadDiff($: EngineInterface, path: string) {
   if (!info || !info.isRepo) return
   const file = info.files.find(f => f.path === path)
   if (file?.code === '??') {
-    await update($, diff, () => '(새 파일: 아직 git이 추적하지 않음)')
+    await update($, diff, () => T().diffNewFile)
     return
   }
   const run = (args: string[]) =>
@@ -369,9 +763,9 @@ async function loadDiff($: EngineInterface, path: string) {
   const all = out.split(/\r?\n/)
   const text =
     all.length > MAX_DIFF_LINES
-      ? all.slice(0, MAX_DIFF_LINES).join('\n') + `\n… ${all.length - MAX_DIFF_LINES}줄 더 있음`
+      ? all.slice(0, MAX_DIFF_LINES).join('\n') + '\n' + T().diffMore(all.length - MAX_DIFF_LINES)
       : out
-  await update($, diff, () => text || '(변경 내용 없음)')
+  await update($, diff, () => text || T().diffEmpty)
 }
 
 // ── 파일 탭: 폴더 목록. 파일을 누르면 확장자에 연결된 프로그램으로 엶 ────────
@@ -428,8 +822,7 @@ function resolveTyped(typed: string, dir: string, home: string) {
   return (m[1] ?? '') + '/' + parts.join('/')
 }
 
-// $ 칸에서 쓸 수 있는 명령 (help 로 보여 줌). 지우기(rm)처럼 되돌릴 수 없는 건 넣지 않음
-const FILE_CMDS = 'cd 폴더 · cd - · ls [*.java] · pwd · open [파일|.] · touch 파일 · mkdir 폴더'
+// $ 칸에서 쓸 수 있는 명령 (help 로 보여 줌, 글자는 T().fileCmds). 지우기(rm)처럼 되돌릴 수 없는 건 넣지 않음
 
 // 폴더를 탐색기·Finder·파일 관리자로 엶
 async function openFolder($: EngineInterface, p: string, isWin: boolean) {
@@ -461,7 +854,7 @@ async function runFileCmd($: EngineInterface, typed: string, surface?: RenderSur
   if (!t) return
   const m = t.match(/^(cd|ls|dir|pwd|open|touch|mkdir|help|\?)(?=$|\s|\.)\s*(.*)$/i)
   if (!m) {
-    $.ui.toast(`이 칸에선 이것만 돼요: ${FILE_CMDS}`)
+    $.ui.toast(T().onlyThese(T().fileCmds))
     return
   }
   const cmd = m[1]!.toLowerCase()
@@ -470,16 +863,16 @@ async function runFileCmd($: EngineInterface, typed: string, surface?: RenderSur
   if (isList) arg = arg.replace(/^(-\S*\s*)+/, '').trim() // ls -la 같은 옵션은 무시
   const dir = (await read($, edDir)) ?? normPath(await $.session.cwd())
   const isWin = (await $.env.get('OS')) === 'Windows_NT'
-  const failed = () => $.ui.toast('폴더를 열지 못했어요')
+  const failed = () => $.ui.toast(T().folderOpenFail)
 
   if (cmd === 'help' || cmd === '?') {
-    $.ui.toast(FILE_CMDS)
+    $.ui.toast(T().fileCmds)
     return
   }
   if (cmd === 'pwd') {
     const shown = isWin ? dir.replace(/\//g, '\\') : dir
     await $.ui.copy({ text: shown, surface }).catch(() => {})
-    $.ui.toast(`복사했어요: ${shown}`)
+    $.ui.toast(T().copiedText(shown))
     return
   }
   if (cmd === 'cd' && !arg) {
@@ -488,7 +881,7 @@ async function runFileCmd($: EngineInterface, typed: string, surface?: RenderSur
   }
   if (cmd === 'cd' && arg === '-') {
     const prev = await read($, edPrev)
-    if (!prev) $.ui.toast('바로 전 폴더가 없어요')
+    if (!prev) $.ui.toast(T().noPrev)
     else await refreshDir($, prev).catch(failed)
     return
   }
@@ -505,14 +898,14 @@ async function runFileCmd($: EngineInterface, typed: string, surface?: RenderSur
     return
   }
   if ((cmd === 'touch' || cmd === 'mkdir') && !arg) {
-    $.ui.toast(`${cmd} 다음에 이름을 적어 주세요 (예: ${cmd === 'touch' ? 'touch memo.txt' : 'mkdir docs'})`)
+    $.ui.toast(T().needName(cmd, cmd === 'touch' ? 'touch memo.txt' : 'mkdir docs'))
     return
   }
 
   const home = (isWin ? await $.env.get('USERPROFILE') : undefined) ?? (await $.env.get('HOME')) ?? ''
   const target = arg || '.'
   if (target.startsWith('~') && !home) {
-    $.ui.toast('홈 폴더를 찾지 못했어요. 전체 경로로 적어 주세요')
+    $.ui.toast(T().noHome)
     return
   }
   const p = resolveTyped(target, dir, home)
@@ -521,7 +914,7 @@ async function runFileCmd($: EngineInterface, typed: string, surface?: RenderSur
 
   if (cmd === 'touch' || cmd === 'mkdir') {
     if (has) {
-      $.ui.toast(`이미 있어요: ${arg}`)
+      $.ui.toast(T().exists(arg))
       return
     }
     const ok =
@@ -532,41 +925,33 @@ async function runFileCmd($: EngineInterface, typed: string, surface?: RenderSur
           )
         : await makeDir($, p, isWin)
     if (!ok) {
-      $.ui.toast(`만들지 못했어요: ${arg}`)
+      $.ui.toast(T().makeFail(arg))
       return
     }
     await refreshDir($, dir).catch(() => {})
-    $.ui.toast(`${cmd === 'touch' ? '파일을' : '폴더를'} 만들었어요: ${arg}`)
+    $.ui.toast(T().made(cmd === 'touch', arg))
     return
   }
   if (!has) {
-    $.ui.toast(`그런 ${cmd === 'open' ? '파일이나 폴더가' : '폴더가'} 없어요 (또는 권한이 없어요): ${target}`)
+    $.ui.toast(T().notFound(cmd === 'open', target))
     return
   }
   if (cmd === 'open') {
     if (st!.kind === 'file') await openExternal($, p)
-    else if (!(await openFolder($, p, isWin))) $.ui.toast('폴더를 열 프로그램을 찾지 못했어요')
+    else if (!(await openFolder($, p, isWin))) $.ui.toast(T().noFolderApp)
     return
   }
   if (st!.kind !== 'dir') {
-    $.ui.toast(`폴더가 아니에요: ${arg} (파일은 open ${arg} 또는 목록에서 누르면 열려요)`)
+    $.ui.toast(T().notDir(arg))
     return
   }
   await refreshDir($, p).catch(failed)
 }
 
-// 파일을 누르면 어떤 프로그램으로 열지 (파일 탭 위에서 고름, $.store에 기억)
-const OPENER_LABEL: Record<Opener, string> = {
-  code: 'VS Code',
-  idea: 'IntelliJ',
-  notepad: '메모장',
-  ask: '매번 고르기',
-  default: '기본 연결 프로그램',
-}
+// 파일을 누르면 어떤 프로그램으로 열지 (파일 탭 위에서 고름, $.store에 기억). 이름은 T().openers
+const OPENERS: Opener[] = ['code', 'idea', 'notepad', 'ask', 'default']
 
-const isBuiltinOpener = (o: string): o is Opener => Object.prototype.hasOwnProperty.call(OPENER_LABEL, o)
-const openerLabel = (o: string, custom: CustomOpener[]) =>
-  isBuiltinOpener(o) ? OPENER_LABEL[o] : custom.find(c => c.id === o)?.label ?? OPENER_LABEL.code
+const isBuiltinOpener = (o: string): o is Opener => (OPENERS as string[]).includes(o)
 const psQuote = (s: string) => s.replace(/'/g, "''")
 
 // 직접 추가하려는 프로그램이 이 컴퓨터에 있는지 (실행 파일 경로이거나 PATH의 명령, 맥은 앱 이름도)
@@ -591,7 +976,7 @@ async function addOpener($: EngineInterface, typed: string) {
   const list = await read($, edCustom)
   const same = list.find(c => c.cmd.toLowerCase() === cmd.toLowerCase())
   if (!same && !(await programExists($, cmd))) {
-    $.ui.toast(`프로그램을 찾지 못했어요: ${cmd} (실행 파일 경로나 명령 이름을 확인하세요)`)
+    $.ui.toast(T().progNotFound(cmd))
     return false
   }
   const entry = same ?? {
@@ -606,7 +991,7 @@ async function addOpener($: EngineInterface, typed: string) {
   await update($, edOpener, () => entry.id)
   await $.store.set('edOpener', entry.id)
   await update($, edAdding, () => false)
-  $.ui.toast(same ? `이미 있어요: ${entry.label}` : `열 프로그램에 추가했어요: ${entry.label}`)
+  $.ui.toast(same ? T().exists(entry.label) : T().openerAdded(entry.label))
   return true
 }
 
@@ -628,7 +1013,7 @@ async function openExternal($: EngineInterface, path: string) {
   const mine = custom.find(c => c.id === picked)
   // 지워진 프로그램을 가리키고 있으면 VS Code 로
   const opener: Opener | 'custom' = mine ? 'custom' : isBuiltinOpener(picked) ? picked : 'code'
-  const label = mine ? mine.label : OPENER_LABEL[opener as Opener]
+  const label = mine ? mine.label : T().openers[opener as Opener]
   const isWin = (await $.env.get('OS')) === 'Windows_NT'
   let code: number | null = null
   if (isWin) {
@@ -685,13 +1070,13 @@ async function openExternal($: EngineInterface, path: string) {
   $.ui.toast(
     code === 0
       ? opener === 'ask'
-        ? `열 프로그램을 고르세요: ${name}`
-        : `${label}(으)로 열었어요: ${name}`
+        ? T().pickApp(name)
+        : T().openedWith(label, name)
       : code === 3 || code === 4
-        ? `${code === 3 ? 'VS Code' : 'IntelliJ'}를 찾지 못해 메모장으로 열었어요: ${name}`
+        ? T().fellBack(code === 3 ? 'VS Code' : 'IntelliJ', name)
         : code === 5
-          ? `${label} 프로그램을 찾지 못했어요 (옮겼거나 지웠나요? 빼고 다시 추가하세요)`
-          : `열지 못했어요: ${name}`,
+          ? T().customMissing(label)
+          : T().openFailNamed(name),
   )
 }
 
@@ -737,7 +1122,7 @@ async function nameThisRoom($: EngineInterface, name: string) {
   ])
   // 입력창 옆 채팅 이름과 /resume 목록도 같은 이름으로 바꾸기
   setTitle($, name)
-  $.ui.toast(`이 채팅을 '${name}'(으)로 저장했어요`)
+  $.ui.toast(T().roomSavedToast(name))
 }
 
 // /rename이 안 먹었을 때 다음 프롬프트에서 제목을 대신 넣을 이름
@@ -770,7 +1155,7 @@ async function roomNameOf($: EngineInterface, sessionId: string) {
 async function goToRoom($: EngineInterface, room: Room) {
   const cur = await read($, here)
   if (cur && cur.id === room.id) {
-    $.ui.toast('지금 이 채팅이에요')
+    $.ui.toast(T().alreadyHere)
     return
   }
   if (cur && !samePath(cur.cwd, room.cwd)) {
@@ -778,12 +1163,12 @@ async function goToRoom($: EngineInterface, room: Room) {
     return
   }
   try {
-    $.ui.toast(`'${room.name}'(으)로 이동합니다…`)
+    $.ui.toast(T().switching(room.name))
     await $.command.run({ command: 'resume', args: room.id })
     // 이동했으니 '지금' 표시를 바로 옮김
     await update($, here, () => ({ id: room.id, cwd: room.cwd }))
   } catch {
-    $.ui.toast('지금은 이동할 수 없어요. 작업이 끝난 뒤 다시 눌러주세요')
+    $.ui.toast(T().cantSwitch)
   }
 }
 
@@ -874,9 +1259,9 @@ async function launchIn($: EngineInterface, cwd: string, flag: LaunchFlag, id: s
 
 async function openElsewhere($: EngineInterface, room: Room) {
   const r = await launchIn($, room.cwd, '--resume', room.id)
-  if (r.how === 'opened') $.ui.toast(`새 창에서 '${room.name}'(${folderName(room.cwd)})을 열었어요`)
-  else if (r.how === 'copied') $.ui.toast(`새 터미널에 붙여넣으세요 (복사됨): ${r.command}`)
-  else $.ui.toast(`새 터미널에서 실행하세요: ${r.command}`)
+  if (r.how === 'opened') $.ui.toast(T().openedElsewhere(room.name, folderName(room.cwd)))
+  else if (r.how === 'copied') $.ui.toast(T().pasteCopied(r.command))
+  else $.ui.toast(T().runInNew(r.command))
 }
 
 // ── 새 채팅방 만들기 ──────────────────────────────────────
@@ -906,7 +1291,7 @@ async function newRoomHere($: EngineInterface, name: string) {
     await $.command.run({ command: 'clear', args: '' })
   } catch {
     pendingNewRoom = null
-    $.ui.toast('지금은 새 채팅을 시작할 수 없어요. 작업이 끝난 뒤 다시 눌러주세요')
+    $.ui.toast(T().cantNew)
   }
 }
 
@@ -925,9 +1310,9 @@ async function newRoomElsewhere($: EngineInterface, cwd: string, name: string) {
   const savedAt = await $.clock.now()
   await saveRooms($, list => [...list.filter(r => r.name !== name), { name, id, cwd, savedAt }])
   const r = await launchIn($, cwd, '--session-id', id)
-  if (r.how === 'opened') $.ui.toast(`${folderName(cwd)} 폴더에서 새 채팅 '${name}'을(를) 열었어요`)
-  else if (r.how === 'copied') $.ui.toast(`'${name}'을(를) 저장했어요. 새 터미널에 붙여넣으세요 (복사됨): ${r.command}`)
-  else $.ui.toast(`'${name}'을(를) 저장했어요. 새 터미널에서 실행하세요: ${r.command}`)
+  if (r.how === 'opened') $.ui.toast(T().newOpened(folderName(cwd), name))
+  else if (r.how === 'copied') $.ui.toast(T().newSavedPaste(name, r.command))
+  else $.ui.toast(T().newSavedRun(name, r.command))
 }
 
 // ── 채팅방을 다른 폴더로 옮기기 ──────────────────────────
@@ -995,7 +1380,7 @@ async function copyTranscript($: EngineInterface, from: string, to: string, id: 
 async function moveRoom($: EngineInterface, room: Room, typed: string) {
   const cur = await read($, here)
   if (cur?.id === room.id) {
-    $.ui.toast('지금 열려 있는 채팅은 옮길 수 없어요. 다른 채팅에서 옮겨 주세요')
+    $.ui.toast(T().moveCurrent)
     return false
   }
   const isWin = (await $.env.get('OS')) === 'Windows_NT'
@@ -1003,34 +1388,34 @@ async function moveRoom($: EngineInterface, room: Room, typed: string) {
   const p = resolveTyped(typed, normPath(cur?.cwd ?? (await $.session.cwd())), home)
   const st = p ? await $.fs.stat(p, { resolve: true }).catch(() => null) : null
   if (!st || st.kind !== 'dir') {
-    $.ui.toast(`그런 폴더가 없어요: ${typed.trim()}`)
+    $.ui.toast(T().noSuchFolder(typed.trim()))
     return false
   }
   // 대소문자·링크를 실제 경로로 맞춰야 Claude Code가 쓰는 폴더 이름과 같아짐
   const real = normPath(st.realPath ?? p).replace(/(.)\/+$/, '$1')
   const dest = isWin ? real.replace(/\//g, '\\') : real
   if (samePath(dest, room.cwd)) {
-    $.ui.toast(`'${room.name}'은(는) 이미 ${folderName(dest)} 폴더 채팅이에요`)
+    $.ui.toast(T().alreadyIn(room.name, folderName(dest)))
     return false
   }
   const base = await projectsDir($, isWin)
   const from = base ? await findTranscript($, base, room) : null
   if (!from) {
-    $.ui.toast(`'${room.name}'의 대화 기록을 찾지 못했어요`)
+    $.ui.toast(T().noTranscript(room.name))
     return false
   }
   const to = await projectFolder($, base, dest)
   if (!to) {
-    $.ui.toast('폴더 경로가 너무 길어서 옮길 수 없어요')
+    $.ui.toast(T().pathTooLong)
     return false
   }
   // 그 폴더에 이미 기록이 있으면(예전에 옮겼던 채팅) 덮어쓰지 않고 목록만 옮김
   if (!(await hasFile($, `${to}/${room.id}.jsonl`)) && !(await copyTranscript($, from, to, room.id, isWin))) {
-    $.ui.toast('대화 기록을 복사하지 못했어요')
+    $.ui.toast(T().copyFail)
     return false
   }
   await saveRooms($, l => l.map(x => (x.id === room.id ? { ...x, cwd: dest } : x)))
-  $.ui.toast(`'${room.name}'을(를) ${folderName(dest)} 폴더로 옮겼어요 (원래 폴더 기록은 남겨 둠)`)
+  $.ui.toast(T().moved(room.name, folderName(dest)))
   return true
 }
 
@@ -1054,7 +1439,7 @@ async function startup($: EngineInterface, at?: Here) {
 }
 
 async function openPane($: EngineInterface, byPerson: boolean) {
-  const args = { id: PANE, title: '사이드바' }
+  const args = { id: PANE, title: T().paneTitle }
   const r = await $.ui.open(byPerson ? { ...args, focus: true } : args)
   await update($, isOpen, () => r.isPlaced)
   return r
@@ -1087,18 +1472,23 @@ export const register: Register = on => {
   // 이번 턴 전에 얼마나 쉬었는지 (캐시 유지 시간 배우기용)
   let idleBeforeTurn = 0
 
+  // 명령 정보 (지금 언어로). $ 는 넘기지 않고 객체만 만들어서 $.command.register 에 바로 넣음
+  const sideSpec = () => ({
+    name: 'side',
+    description: T().sideDesc,
+    argumentHint: T().sideHint(TABS.length),
+    immediate: true as const,
+  })
+  const roomSpec = () => ({
+    name: 'room',
+    description: T().roomDesc,
+    argumentHint: T().roomHint,
+  })
+
   on('session.start', async ($, e, next) => {
-    await $.command.register({
-      name: 'side',
-      description: '사이드바 열기/닫기 · /side 번호 (또는 탭 이름) 로 그 탭을 열고 키보드로 들어가기 · /side ctx s|m|l 로 ctx 막대 길이',
-      argumentHint: `[1~${TABS.length} | 탭 이름 | ctx s|m|l]`,
-      immediate: true,
-    })
-    await $.command.register({
-      name: 'room',
-      description: '채팅방: /room 목록, /room 이름 이동, /room + 이름 현재 채팅 저장',
-      argumentHint: '[이름 | + 이름]',
-    })
+    lang = await readLang($)
+    await $.command.register(sideSpec())
+    await $.command.register(roomSpec())
     await startup($)
     const savedCtx = await $.store.get('ctxSize')
     if (isCtxSize(savedCtx)) await update($, ctxSize, () => savedCtx)
@@ -1117,6 +1507,18 @@ export const register: Register = on => {
     // CLI(터미널) 전용: 데스크톱 앱 등에서는 저절로 열지 않음
     if (e.surface === 'terminal') void openPane($, false)
     return next(e)
+  })
+
+  // /config에서 언어를 바꾸면 바로 따라감 (명령 안내, 사이드바·프롬프트 위 띠 글자)
+  on('config.set', async ($, e, next) => {
+    const r = await next(e)
+    if (e.key === 'language' && !r.deny) {
+      lang = langOf(e.value)
+      await $.command.register(sideSpec()).catch(() => {})
+      await $.command.register(roomSpec()).catch(() => {})
+      $.ui.invalidate('ui.render')
+    }
+    return r
   })
 
   // /clear, /resume, /branch 뒤에도 데이터 다시 불러오기
@@ -1186,41 +1588,42 @@ export const register: Register = on => {
   on('command.run', { command: 'side' }, async ($, e) => {
     // CLI(터미널) 전용: 터미널이 붙어 있지 않으면 열지 않음
     const surfaces = await $.session.surfaces().catch(() => [] as readonly string[])
-    if (!surfaces.includes('terminal')) return { text: '사이드바는 Claude Code CLI(터미널) 전용이에요.' }
+    if (!surfaces.includes('terminal')) return { text: T().cliOnly }
     const arg = (e.args ?? '').trim()
     // /side 번호, /side 탭이름: 그 탭으로 바꾸고 사이드바를 열어 키보드를 넘김 (Esc 로 입력창)
     // /side ctx s|m|l: 프롬프트 위 ctx 막대 길이
     const ctxArg = /^ctx(?:\s+(\S+))?$/i.exec(arg)
     if (ctxArg) {
       const want = (ctxArg[1] ?? '').toLowerCase()
-      const names = { s: '짧게', m: '중간', l: '줄 폭만큼' } as const
+      const names = T().ctxNames
       if (!isCtxSize(want)) {
         const cur = await read($, ctxSize)
-        return { text: `ctx 막대 길이: 지금 ${cur} (${names[cur]}). /side ctx s · m · l 로 바꿔요.` }
+        return { text: T().ctxNow(cur, names[cur]) }
       }
       await update($, ctxSize, () => want)
       await $.store.set('ctxSize', want)
-      return { text: `ctx 막대 길이를 ${want} (${names[want]})로 바꿨어요.` }
+      return { text: T().ctxSet(want, names[want]) }
     }
     if (arg) {
       const want = arg.toLowerCase()
-      const t = TABS.find(x => x.num === want || x.label === arg || x.id === want)
-      if (!t) return { text: `'${arg}' 탭이 없어요. ${TABS.map(x => `${x.num} ${x.label}`).join(' · ')}` }
+      // 번호, 내부 id, 한국어 이름, 영어 이름 (어느 언어로 써도 받음)
+      const t = TABS.find(x => x.num === want || x.id === want || x.ko === arg || x.en.toLowerCase() === want)
+      if (!t) return { text: T().noTab(arg, TABS.map(x => `${x.num} ${tabLabel(x)}`).join(' · ')) }
       await update($, tab, () => t.id)
       if (t.id === 'rooms') await loadRooms($).catch(() => {})
       if (t.id === 'edit') await refreshDir($).catch(() => {})
       const r = await openPane($, true)
-      if (!r.isPlaced) return { text: '사이드바를 띄울 자리가 없어요. 터미널 창을 넓혀 주세요.' }
-      return { text: `사이드바 ${t.num}번 ${t.label} 탭 (Tab 이동 · Enter 선택 · Esc 입력창으로)` }
+      if (!r.isPlaced) return { text: T().noSpace }
+      return { text: T().tabOpened(t.num, tabLabel(t)) }
     }
     const panes = await $.ui.panes()
     const shown = panes.some(p => p.id === PANE && p.isShown)
     if (shown) {
       await closePane($)
-      return { text: '사이드바를 닫았어요.' }
+      return { text: T().closed }
     }
     await openPane($, true)
-    return { text: `사이드바를 열었어요. (Esc: 입력창으로, /side 1~${TABS.length} 로 그 탭에 바로 이동)` }
+    return { text: T().opened(TABS.length) }
   })
 
   on('command.run', { command: 'room' }, async ($, e) => {
@@ -1232,21 +1635,23 @@ export const register: Register = on => {
 
     if (arg.startsWith('+')) {
       const name = arg.slice(1).trim()
-      if (!name) return { text: '저장할 이름을 적어주세요. 예: /room + 로그인 버그' }
+      if (!name) return { text: T().roomNeedName }
       await nameThisRoom($, name)
-      return { text: `이 채팅을 '${name}'(으)로 저장했어요.` }
+      return { text: T().roomSaved(name) }
     }
     if (!arg) {
-      if ((await read($, rooms)).length === 0) return { text: '저장한 채팅방이 없어요. /room + 이름 으로 저장하세요.' }
-      const lines = local.map(r => (cur?.id === r.id ? `● ${r.name} (지금)` : `→ ${r.name}`))
+      if ((await read($, rooms)).length === 0) return { text: T().roomNone }
+      const lines = local.map(r => (cur?.id === r.id ? `● ${r.name} ${T().nowTag}` : `→ ${r.name}`))
       const others = (await read($, rooms)).filter(r => !local.includes(r))
       const otherLines = others.map(r => `↗ ${r.name}  (${folderName(r.cwd)})`)
       return {
         text:
-          '채팅방\n' +
-          (lines.length ? lines.join('\n') : '(이 폴더엔 없음)') +
-          (otherLines.length ? '\n\n다른 폴더 (새 창에서 열림)\n' + otherLines.join('\n') : '') +
-          '\n\n/room 이름 으로 이동',
+          T().roomListTitle +
+          '\n' +
+          (lines.length ? lines.join('\n') : T().roomEmptyHere) +
+          (otherLines.length ? '\n\n' + T().roomOtherFolders + '\n' + otherLines.join('\n') : '') +
+          '\n\n' +
+          T().roomGoHint,
       }
     }
     const all = await read($, rooms)
@@ -1257,12 +1662,12 @@ export const register: Register = on => {
       others.find(r => r.name === arg) ??
       local.find(r => r.name.toLowerCase().startsWith(lower)) ??
       others.find(r => r.name.toLowerCase().startsWith(lower))
-    if (!room) return { text: `'${arg}' 채팅방이 없어요. /room 으로 목록을 보세요.` }
-    if (cur?.id === room.id) return { text: `지금 '${room.name}' 채팅이에요.` }
+    if (!room) return { text: T().noSuchRoom(arg) }
+    if (cur?.id === room.id) return { text: T().alreadyRoom(room.name) }
     void goToRoom($, room)
     return cur && !samePath(cur.cwd, room.cwd)
-      ? { text: `'${room.name}'은(는) ${folderName(room.cwd)} 폴더 채팅이라 새 창에서 엽니다…` }
-      : { text: `'${room.name}'(으)로 이동합니다…` }
+      ? { text: T().openingElsewhere(room.name, folderName(room.cwd)) }
+      : { text: T().switching(room.name) }
   })
 
   // 파일 탭에서 $ 칸을 맨 아래에 고정했을 때: 사이드바 전체 대신 파일 목록만 움직임
@@ -1298,7 +1703,7 @@ export const register: Register = on => {
         ...n,
         doing: tool + (label ? ': ' + label : ''),
         doingSince: startedAt,
-        waiting: tool === 'AskUserQuestion' ? '질문에 답해 주세요' : n.waiting,
+        waiting: tool === 'AskUserQuestion' ? T().answerQuestion : n.waiting,
         todo: todos
           ? {
               done: todos.filter(t => t.status === 'completed').length,
@@ -1319,7 +1724,7 @@ export const register: Register = on => {
       const status: Activity['status'] =
         'deny' in result && typeof result.deny === 'string' ? 'denied' : result.isError ? 'fail' : 'ok'
       await update($, activity, list => list.map(a => (a.id === id ? { ...a, status, ms: endedAt - startedAt } : a)))
-      await update($, now$, n => ({ ...n, waiting: null, doing: n.isBusy ? '생각 중' : null, doingSince: endedAt }))
+      await update($, now$, n => ({ ...n, waiting: null, doing: n.isBusy ? T().thinking : null, doingSince: endedAt }))
       // 백그라운드로 돌린 셸: 끝났다는 알림이 올 때까지 활동 탭 위쪽에 보임
       const bgId = (result.result as { backgroundTaskId?: unknown } | undefined)?.backgroundTaskId
       if (status === 'ok' && typeof bgId === 'string') {
@@ -1340,7 +1745,7 @@ export const register: Register = on => {
 
   // 권한 승인 창이 뜰 때 (조직 보안 가드로 classic 훅이 막히면 이 표시만 빠짐)
   on('classic.PermissionRequest', async ($, e, next) => {
-    await update($, now$, n => ({ ...n, waiting: `승인 필요: ${e.tool_name}` }))
+    await update($, now$, n => ({ ...n, waiting: T().needApproval(e.tool_name) }))
     return next(e)
   }).catch(($, e, next) => next(e))
 
@@ -1351,7 +1756,7 @@ export const register: Register = on => {
       const agentId = e.agentId
       if (agentId) {
         const info = (await $.agent.list().catch(() => [])).find(a => a.id === agentId)
-        const label = info?.description || info?.type || '서브에이전트'
+        const label = info?.description || info?.type || T().subagent
         await update($, workers, ws =>
           ws.some(w => w.id === agentId)
             ? ws.map(w => (w.id === agentId ? { ...w, status: 'running' as const } : w))
@@ -1360,7 +1765,7 @@ export const register: Register = on => {
       } else {
         const prev = await read($, now$)
         idleBeforeTurn = prev.lastReplyAt === null ? 0 : t - prev.lastReplyAt
-        await update($, now$, n => ({ ...n, isBusy: true, doing: '생각 중', doingSince: t, waiting: null }))
+        await update($, now$, n => ({ ...n, isBusy: true, doing: T().thinking, doingSince: t, waiting: null }))
         const text = e.text.trim() ? cut(e.text, 80) : prev.ask ?? ''
         await update($, turns, list => [...list, { start: t, text }].slice(-TURN_MAX))
       }
@@ -1411,7 +1816,7 @@ export const register: Register = on => {
       const snap = await refreshUsage($)
       await update($, history, list => [...list, Math.max(0, snap.tokens - before)].slice(-12))
       if (snap.percent >= DANGER_AT && warnedAt < DANGER_AT) {
-        $.ui.toast(`컨텍스트 ${snap.percent}% — 압축을 고려하세요 (사이드바 › 사용량)`)
+        $.ui.toast(T().ctxWarn(snap.percent))
         warnedAt = DANGER_AT
       } else if (snap.percent < DANGER_AT) {
         // 주황(50~70%)은 색으로만 알리고, 빨강 넘을 때만 알림
@@ -1438,7 +1843,7 @@ export const register: Register = on => {
         <Box flexDirection="row" columnGap={CTX_ROW_GAP}>
           <Button
             key="toggle-side"
-            label={open ? SIDE_LABEL_OPEN : SIDE_LABEL_CLOSED}
+            label={open ? T().sideOpen : T().sideClosed}
             onPress={() => (open ? closePane($) : openPane($, true))}
           />
           {u && ctxBar(Text, u.percent, accent, ctxBarWidth(e.props.bodyColumns ?? 80, await read($, ctxSize)))}
@@ -1511,35 +1916,33 @@ export const register: Register = on => {
     const usageTab = async () => {
       const u = await read($, usage)
       const hist = await read($, history)
-      if (!u) return <Text dimColor>사용량을 불러오는 중…</Text>
+      if (!u) return <Text dimColor>{T().loadingUsage}</Text>
       // 막대 길이는 칸 폭에 맞춰 늘어남 (너무 길면 읽기 힘들어서 상한을 둠)
       const fit = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
       const barW = fit(colW - 6, 8, 60) // "████ 42%"
       const catW = fit(colW - 14 - 9, 6, 40) // 이름 14칸 · 막대 · "140.0k"
-      const limitW = fit(colW - 8 - 7, 6, 40) // "5시간" 8칸 · 막대 · "42%"
+      const limitW = fit(colW - 8 - 7, 6, 40) // "5시간"·"5-hour" 8칸 · 막대 · "42%"
       const maxCat = Math.max(1, ...u.categories.map(c => c.tokens))
       const leftCol = (
         <Box flexDirection="column" rowGap={1} {...(wide ? { width: colW } : {})}>
           <Box flexDirection="column">
-            {heading('컨텍스트', colW)}
+            {heading(T().context, colW)}
             <Text color={levelColor(u.percent)}>
               {bar(u.percent / 100, barW)} {u.percent}%
             </Text>
-            <Text dimColor>
-              {k(u.tokens)} / {k(u.window)} 토큰
-            </Text>
+            <Text dimColor>{T().tokens(k(u.tokens), k(u.window))}</Text>
             {u.percent >= DANGER_AT && (
               <Button
                 key="compact"
-                label="압축하기 (/compact)"
+                label={T().compactBtn}
                 onPress={async () => {
                   try {
-                    $.ui.toast('대화를 압축하는 중…')
+                    $.ui.toast(T().compacting)
                     await $.session.compact()
                     warnedAt = 0
                     await refreshUsage($)
                   } catch {
-                    $.ui.toast('지금은 압축할 수 없어요. 작업이 끝난 뒤 다시 눌러주세요')
+                    $.ui.toast(T().cantCompact)
                   }
                 }}
               />
@@ -1548,11 +1951,11 @@ export const register: Register = on => {
 
           {u.categories.length > 0 && (
             <Box flexDirection="column">
-              {heading('구성', colW)}
+              {heading(T().breakdown, colW)}
               {u.categories.map(c => (
                 <Box flexDirection="row" columnGap={1}>
                   <Box width={14}>
-                    <Text wrap="truncate-end">{CATEGORY_KO[c.name] ?? c.name}</Text>
+                    <Text wrap="truncate-end">{T().categories[c.name] ?? c.name}</Text>
                   </Box>
                   <Text color={accent.soft}>{bar(c.tokens / maxCat, catW)}</Text>
                   <Text dimColor>{k(c.tokens)}</Text>
@@ -1566,16 +1969,14 @@ export const register: Register = on => {
         <Box flexDirection="column" rowGap={1} {...(wide ? { width: colW } : {})}>
           {hist.length > 0 && (
             <Box flexDirection="column">
-              {heading(`턴별 증가 (최근 ${hist.length}턴)`, colW)}
+              {heading(T().perTurn(hist.length), colW)}
               <Text color={accent.main}>{spark(hist)}</Text>
-              <Text dimColor>
-                마지막 턴 +{k(hist[hist.length - 1] ?? 0)} · 최대 +{k(Math.max(...hist))}
-              </Text>
+              <Text dimColor>{T().lastTurn(k(hist[hist.length - 1] ?? 0), k(Math.max(...hist)))}</Text>
             </Box>
           )}
 
           <Box flexDirection="column">
-            {heading('프롬프트 캐시', colW)}
+            {heading(T().promptCache, colW)}
             {/* 컨텍스트 막대처럼 항상 막대 + % (남은 시간 비율). 작업 중이면 꽉 참, 응답 전·만료면 빔 */}
             {(() => {
               const ratio = st.isBusy ? 1 : left === null || left <= 0 ? 0 : left / (ttl * 60_000)
@@ -1589,25 +1990,25 @@ export const register: Register = on => {
             })()}
             <Text dimColor>
               {st.isBusy
-                ? '작업 중 · 끝나면 남은 시간이 줄어들기 시작'
+                ? T().cacheBusy
                 : left === null
-                  ? '첫 응답 뒤부터 표시'
+                  ? T().cacheFirst
                   : left > 0
-                    ? `${cacheText(left).replace('캐시 ', '')} 남음`
-                    : '만료됨 · 다음 요청은 대화를 처음부터 다시 읽어서 사용량이 조금 더 들어요'}
-              {` · 유지 시간 ${ttl}분`}
+                    ? T().cacheLeft(cacheDur(left))
+                    : T().cacheExpiredLong}
+              {T().cacheTtl(ttl)}
             </Text>
           </Box>
 
           <Box flexDirection="column">
-            {heading('비용 · 한도', colW)}
-            {u.costUsd !== null && <Text>세션 비용  ${u.costUsd.toFixed(2)}</Text>}
-            {u.limits.length === 0 && <Text dimColor>한도 정보 없음 (구독 요금제에서 표시)</Text>}
+            {heading(T().costLimits, colW)}
+            {u.costUsd !== null && <Text>{T().sessionCost(u.costUsd.toFixed(2))}</Text>}
+            {u.limits.length === 0 && <Text dimColor>{T().noLimits}</Text>}
             {u.limits.map(l => (
               <Box flexDirection="column">
                 <Box flexDirection="row" columnGap={1}>
                   <Box width={8}>
-                    <Text>{LIMIT_KO[l.kind] ?? l.kind}</Text>
+                    <Text>{T().limits[l.kind] ?? l.kind}</Text>
                   </Box>
                   <Text color={limitColor(l.percentUsed)}>{bar(l.percentUsed / 100, limitW)}</Text>
                   <Text>{Math.round(l.percentUsed)}%</Text>
@@ -1634,7 +2035,7 @@ export const register: Register = on => {
           )}
           <Button
             key="refresh-usage"
-            label="새로고침"
+            label={T().refresh}
             onPress={() => refreshUsage($).catch(() => {})}
           />
         </Box>
@@ -1648,13 +2049,13 @@ export const register: Register = on => {
       const sel = await read($, selected)
       const d = await read($, diff)
       const refresh = (
-        <Button key="refresh-git" label="새로고침" onPress={() => refreshGit($).catch(() => {})} />
+        <Button key="refresh-git" label={T().refresh} onPress={() => refreshGit($).catch(() => {})} />
       )
-      if (!info) return <Text dimColor>Git 상태를 불러오는 중…</Text>
+      if (!info) return <Text dimColor>{T().loadingGit}</Text>
       if (!info.isRepo)
         return (
           <Box flexDirection="column">
-            <Text dimColor>이 폴더는 Git 저장소가 아니에요.</Text>
+            <Text dimColor>{T().notRepo}</Text>
             {refresh}
           </Box>
         )
@@ -1677,15 +2078,15 @@ export const register: Register = on => {
                     return
                   }
                   await update($, selected, () => f.path)
-                  await update($, diff, () => '불러오는 중…')
-                  await loadDiff($, f.path).catch(() => update($, diff, () => '(diff를 읽지 못했어요)'))
+                  await update($, diff, () => T().loading)
+                  await loadDiff($, f.path).catch(() => update($, diff, () => T().diffFail))
                 }}
               />
               {byClaude(f.path) && <Text color={accent.main}>●</Text>}
             </Box>
           ))}
           {info.files.length > (wide ? 60 : 30) && (
-            <Text dimColor>… {info.files.length - (wide ? 60 : 30)}개 더</Text>
+            <Text dimColor>{T().more(info.files.length - (wide ? 60 : 30))}</Text>
           )}
         </Box>
       )
@@ -1704,10 +2105,12 @@ export const register: Register = on => {
               {info.behind > 0 ? `  ↓${info.behind}` : ''}
             </Text>
             <Text dimColor>
-              바뀐 파일 {info.files.length}개 · <Text color={accent.main}>●</Text> Claude가 수정
+              {T().changedCount(info.files.length)}
+              <Text color={accent.main}>●</Text>
+              {T().byClaude}
             </Text>
           </Box>
-          {info.files.length === 0 && <Text dimColor>깨끗해요. 바뀐 파일 없음 ✓</Text>}
+          {info.files.length === 0 && <Text dimColor>{T().clean}</Text>}
           {/* 넓으면 파일 목록 | diff 나란히, 좁으면 위아래로 */}
           {wide && diffView ? (
             <Box flexDirection="row" columnGap={COL_GAP}>
@@ -1759,10 +2162,10 @@ export const register: Register = on => {
             <Text dimColor>{'   ' + hint}</Text>
             <ui.Input
               key={keyBase}
-              label="새 채팅"
-              placeholder="새 채팅방 이름"
+              label={T().newChat}
+              placeholder={T().newChatPh}
               value=""
-              submitLabel="만들기"
+              submitLabel={T().create}
               onSubmit={async (value: string) => {
                 const name = value.trim()
                 if (!name) return
@@ -1770,7 +2173,7 @@ export const register: Register = on => {
                 await make(name)
               }}
             />
-            <Button key={keyBase + '-cancel'} label="   취소" plain dimColor onPress={() => update($, creating, () => null)} />
+            <Button key={keyBase + '-cancel'} label={'   ' + T().cancel} plain dimColor onPress={() => update($, creating, () => null)} />
           </Box>
         ) : null
       // 옮기기를 누른 채팅방 아래에 뜨는 칸: 지금 폴더·다른 채팅방 폴더 중 고르거나 경로 입력
@@ -1784,11 +2187,11 @@ export const register: Register = on => {
         }
         return (
           <Box flexDirection="column">
-            <Text dimColor>{`   '${r.name}' 옮길 폴더 (다른 창에서 열려 있으면 먼저 닫기)`}</Text>
+            <Text dimColor>{'   ' + T().moveTo(r.name)}</Text>
             {choices.map((c, ci) => (
               <Button
                 key={`${k}-to-${ci}`}
-                label={`   → ${folderName(c)}${cur && samePath(c, cur.cwd) ? ' (지금 폴더)' : ''}`}
+                label={`   → ${folderName(c)}${cur && samePath(c, cur.cwd) ? ' ' + T().hereFolder : ''}`}
                 plain
                 onPress={() => go(c)}
               />
@@ -1796,23 +2199,23 @@ export const register: Register = on => {
             {'Input' in ui && (
               <ui.Input
                 key={`${k}-path`}
-                label="경로"
-                placeholder="다른 폴더 경로"
+                label={T().pathLabel}
+                placeholder={T().pathPh}
                 value=""
-                submitLabel="옮기기"
+                submitLabel={T().move}
                 onSubmit={async (value: string) => {
                   if (value.trim()) await go(value)
                 }}
               />
             )}
-            <Button key={`${k}-cancel`} label="   취소" plain dimColor onPress={() => update($, moving, () => null)} />
+            <Button key={`${k}-cancel`} label={'   ' + T().cancel} plain dimColor onPress={() => update($, moving, () => null)} />
           </Box>
         )
       }
       const moveButton = (r: Room, k: string) => (
         <Button
           key={k}
-          label="옮기기"
+          label={T().move}
           plain
           dimColor
           onPress={() => update($, moving, id => (id === r.id ? null : r.id))}
@@ -1824,10 +2227,10 @@ export const register: Register = on => {
             {'Input' in ui && (
               <ui.Input
                 key="room-name"
-                label="이름"
-                placeholder="현재 채팅에 이름 붙여 저장"
+                label={T().nameLabel}
+                placeholder={T().namePh}
                 value=""
-                submitLabel="저장"
+                submitLabel={T().save}
                 onSubmit={async (value: string) => {
                   const name = value.trim()
                   if (name) await nameThisRoom($, name)
@@ -1837,14 +2240,12 @@ export const register: Register = on => {
             {cur && (
               <Box flexDirection="row" columnGap={1}>
                 <Text weight="semibold">{folderName(cur.cwd)}</Text>
-                <Text dimColor>(지금 폴더)</Text>
+                <Text dimColor>{T().hereFolder}</Text>
                 {plusButton('here', 'new-room-here-open')}
               </Box>
             )}
-            {newRoomPanel('here', 'new-room-here', '이 창에서 새 채팅을 시작해요 (지금 채팅은 /resume 에 남아요)', name => newRoomHere($, name))}
-            {localRooms.length === 0 && (
-              <Text dimColor>저장한 채팅방이 없어요. 위에 이름을 입력해 저장하세요.</Text>
-            )}
+            {newRoomPanel('here', 'new-room-here', T().newHereHint, name => newRoomHere($, name))}
+            {localRooms.length === 0 && <Text dimColor>{T().noRoomsHere}</Text>}
             {localRooms.map((r, i) => {
               const isHere = cur?.id === r.id
               return (
@@ -1857,7 +2258,7 @@ export const register: Register = on => {
                     dimColor={isHere}
                     onPress={() => goToRoom($, r)}
                   />
-                  {isHere && <Text dimColor>(지금)</Text>}
+                  {isHere && <Text dimColor>{T().nowTag}</Text>}
                   {!isHere && moveButton(r, 'room-move-' + i)}
                   <Button
                     key={'room-del-' + i}
@@ -1871,13 +2272,13 @@ export const register: Register = on => {
                 </Box>
               )
             })}
-            <Text dimColor>/room 이름 으로도 이동할 수 있어요</Text>
+            <Text dimColor>{T().roomCmdHint}</Text>
           </Box>
 
           {groups.length > 0 && (
             <Box flexDirection="column">
-              {heading('다른 폴더')}
-              <Text dimColor>누르면 그 폴더에서 새 터미널 창으로 열려요</Text>
+              {heading(T().otherFolders)}
+              <Text dimColor>{T().otherHint}</Text>
               {groups.map((g, gi) => {
                 const isOpen = opened.includes(g.key)
                 return (
@@ -1893,7 +2294,7 @@ export const register: Register = on => {
                       />
                       {plusButton(g.key, `new-room-open-${gi}`)}
                     </Box>
-                    {newRoomPanel(g.key, `new-room-${gi}`, `${folderName(g.cwd)} 폴더에서 새 터미널 창으로 열려요`, name =>
+                    {newRoomPanel(g.key, `new-room-${gi}`, T().newElsewhereHint(folderName(g.cwd)), name =>
                       newRoomElsewhere($, g.cwd, name),
                     )}
                     {isOpen && (
@@ -1932,10 +2333,10 @@ export const register: Register = on => {
           {/* 맨 아래: 다른 창·다른 폴더에서 저장·삭제한 채팅방까지 다시 불러옴 */}
           <Button
             key="refresh-rooms"
-            label="새로고침"
+            label={T().refresh}
             onPress={async () => {
               await loadRooms($).catch(() => {})
-              $.ui.toast('채팅방 목록을 새로 불러왔어요')
+              $.ui.toast(T().roomsReloaded)
             }}
           />
         </Box>
@@ -1949,8 +2350,8 @@ export const register: Register = on => {
       if (!dir) {
         return (
           <Box flexDirection="column">
-            <Text dimColor>폴더를 불러오는 중…</Text>
-            <Button key="ed-refresh" label="새로고침" plain dimColor onPress={() => refreshDir($).catch(() => {})} />
+            <Text dimColor>{T().loadingFolder}</Text>
+            <Button key="ed-refresh" label={T().refresh} plain dimColor onPress={() => refreshDir($).catch(() => {})} />
           </Box>
         )
       }
@@ -1978,21 +2379,17 @@ export const register: Register = on => {
             ? 'mac'
             : 'linux'
         : 'win'
-      const addHelp = {
-        win: { eg: 'C:\\Program Files\\Sublime Text\\sublime_text.exe 또는 subl', tip: "탐색기에서 파일을 Shift+우클릭 → '경로로 복사' 한 걸 붙여넣어도 돼요" },
-        mac: { eg: 'Zed · Sublime Text (앱 이름) 또는 subl', tip: "Finder에서 Option+우클릭 → '경로 이름 복사' 한 걸 붙여넣어도 돼요" },
-        linux: { eg: 'gedit · kate · subl (명령 이름)', tip: "터미널에서 'which 명령' 으로 경로를 확인할 수 있어요" },
-      }[os]
+      const addHelp = T().addHelp[os]
       const openerUi = 'Select' in ui && (
         <Box flexDirection="column">
           <ui.Select
             key="ed-opener"
-            label="열 프로그램"
+            label={T().openWith}
             value={pickedCustom || isBuiltinOpener(picked) ? picked : 'code'}
             options={[
-              ...(Object.keys(OPENER_LABEL) as Opener[]).map(o => ({ value: o, label: OPENER_LABEL[o] })),
+              ...OPENERS.map(o => ({ value: o, label: T().openers[o] })),
               ...custom.map(c => ({ value: c.id, label: c.label })),
-              { value: ADD, label: '+ 프로그램 추가…' },
+              { value: ADD, label: T().addApp },
             ]}
             onSelect={async (value: string) => {
               if (value === ADD) {
@@ -2009,26 +2406,26 @@ export const register: Register = on => {
             <Box flexDirection="column">
               <ui.Input
                 key="ed-add"
-                label="추가"
-                placeholder={`실행 파일 경로나 명령 (예: ${addHelp.eg})`}
+                label={T().add}
+                placeholder={T().addPh(addHelp.eg)}
                 value=""
-                submitLabel="추가"
+                submitLabel={T().add}
                 autoFocus
-                onSubmit={(value: string) => addOpener($, value).catch(() => $.ui.toast('추가하지 못했어요'))}
+                onSubmit={(value: string) => addOpener($, value).catch(() => $.ui.toast(T().addFail))}
               />
               <Text dimColor>{addHelp.tip}</Text>
-              <Button key="ed-add-cancel" label="취소" plain dimColor onPress={() => update($, edAdding, () => false)} />
+              <Button key="ed-add-cancel" label={T().cancel} plain dimColor onPress={() => update($, edAdding, () => false)} />
             </Box>
           )}
           {pickedCustom && !adding && (
             <Button
               key="ed-remove"
-              label={`− ${pickedCustom.label} 목록에서 빼기`}
+              label={T().removeApp(pickedCustom.label)}
               plain
               dimColor
               onPress={async () => {
                 await removeOpener($, pickedCustom.id)
-                $.ui.toast(`목록에서 뺐어요: ${pickedCustom.label}`)
+                $.ui.toast(T().removed(pickedCustom.label))
               }}
             />
           )}
@@ -2040,14 +2437,14 @@ export const register: Register = on => {
           {heading(fitCells(shortOf(dir) || dir, width - 3))}
           {filter && (
             <Text dimColor wrap="truncate-end">
-              {`${filter} 만 보는 중 · ${visible.length}개 · ls 로 전부`}
+              {T().filterInfo(filter, visible.length)}
             </Text>
           )}
           {!isRootDir(dir) && (
             <Button key="ed-up" label="▴ .." hotkey="u" plain dimColor onPress={() => refreshDir($, parentOf(dir)).catch(() => {})} />
           )}
-          {visible.length === 0 && <Text dimColor>{filter ? '맞는 이름이 없어요' : '빈 폴더예요'}</Text>}
-          {offset > 0 && <Text dimColor>{`▲ 위에 ${offset}개 더 (휠·↑ 로 올리기)`}</Text>}
+          {visible.length === 0 && <Text dimColor>{filter ? T().noMatch : T().emptyFolder}</Text>}
+          {offset > 0 && <Text dimColor>{T().moreAbove(offset)}</Text>}
           {shown.map((x, i) => {
             const full = joinPath(dir, x.name)
             return x.kind === 'dir' ? (
@@ -2055,7 +2452,7 @@ export const register: Register = on => {
                 key={'ed-e-' + i}
                 label={fitCells('▸ ' + x.name + '/', width)}
                 plain
-                onPress={() => refreshDir($, full).catch(() => $.ui.toast('폴더를 열지 못했어요'))}
+                onPress={() => refreshDir($, full).catch(() => $.ui.toast(T().folderOpenFail))}
               />
             ) : (
               <Box flexDirection="row" columnGap={1}>
@@ -2064,16 +2461,16 @@ export const register: Register = on => {
                   label={'  ' + fitCells(x.name, nameW)}
                   plain
                   dimColor={x.name.startsWith('.')}
-                  onPress={() => openExternal($, full).catch(() => $.ui.toast('열지 못했어요'))}
+                  onPress={() => openExternal($, full).catch(() => $.ui.toast(T().openFail))}
                 />
                 <Text dimColor>{sizeText(x.size).padStart(5)}</Text>
               </Box>
             )
           })}
           {visible.length > offset + ED_LIST_MAX && (
-            <Text dimColor>… {visible.length - offset - ED_LIST_MAX}개 더 (ls *.java 처럼 걸러 보기)</Text>
+            <Text dimColor>{T().moreBelow(visible.length - offset - ED_LIST_MAX)}</Text>
           )}
-          <Button key="ed-refresh" label="새로고침" plain dimColor onPress={() => refreshDir($).catch(() => {})} />
+          <Button key="ed-refresh" label={T().refresh} plain dimColor onPress={() => refreshDir($).catch(() => {})} />
         </Box>
       )
     }
@@ -2139,12 +2536,12 @@ export const register: Register = on => {
       return (
         <Box flexDirection="column" rowGap={1}>
           <Box flexDirection="column">
-            {heading(`타임라인 · 최근 ${windowMin}분` + (running ? ` · ${running}개 실행 중` : ''))}
+            {heading(T().timeline(windowMin) + (running ? T().runningN(running) : ''))}
             {mainSpans.length === 0 && lanesW.length === 0 ? (
-              <Text dimColor>아직 기록이 없어요. Claude가 일하면 여기에 막대로 쌓여요</Text>
+              <Text dimColor>{T().noRecord}</Text>
             ) : (
               <Box flexDirection="column">
-                {lane('메인', mainSpans, st.isBusy ? agoLive(Math.max(0, busyMs)) : ago(Math.max(0, busyMs)), st.isBusy)}
+                {lane(T().mainLane, mainSpans, st.isBusy ? agoLive(Math.max(0, busyMs)) : ago(Math.max(0, busyMs)), st.isBusy)}
                 {lanesW.map(w =>
                   lane(
                     (w.kind === 'agent' ? '◆ ' : '$ ') + w.label,
@@ -2157,26 +2554,38 @@ export const register: Register = on => {
                   <Box width={labelW} flexShrink={0}>
                     <Text> </Text>
                   </Box>
-                  <Text dimColor>{('-' + windowMin + '분').padEnd(cells - 2) + '지금'}</Text>
+                  <Text dimColor>
+                    {(() => {
+                      // 왼쪽 '-5분' · 오른쪽 '지금'을 막대 폭(cells)에 맞춤 (한글 2칸 계산)
+                      const a = T().axisFrom(windowMin)
+                      const b = T().axisNow
+                      return a + ' '.repeat(Math.max(1, cells - cellWidth(a) - cellWidth(b))) + b
+                    })()}
+                  </Text>
                 </Box>
               </Box>
             )}
             <Text dimColor>
-              <Text color={accent.main}>█</Text> 실행 중 <Text color={accent.soft}>█</Text> 끝남 <Text color={RED}>█</Text> 실패 · ◆ 서브에이전트 $ 백그라운드 셸
+              <Text color={accent.main}>█</Text>
+              {T().legendRunning}
+              <Text color={accent.soft}>█</Text>
+              {T().legendDone}
+              <Text color={RED}>█</Text>
+              {T().legendRest}
             </Text>
           </Box>
 
           <Box flexDirection="column">
-            {heading(`요청별 기록 (${reqs.length})`)}
-            {reqs.length === 0 && <Text dimColor>아직 보낸 요청이 없어요</Text>}
+            {heading(T().requests(reqs.length))}
+            {reqs.length === 0 && <Text dimColor>{T().noRequests}</Text>}
             {shownReqs.map(r => {
               const isOpen = opened.includes(r.t.start)
               const isRunning = r.t.end === undefined
               const meta = [
-                isRunning ? '진행 중' : ago(r.t.end! - r.t.start),
-                `도구 ${r.tools.length}`,
-                r.files ? `파일 ${r.files}` : '',
-                r.fails ? `실패 ${r.fails}` : '',
+                isRunning ? T().inProgress : ago(r.t.end! - r.t.start),
+                T().toolsN(r.tools.length),
+                r.files ? T().filesN(r.files) : '',
+                r.fails ? T().failsN(r.fails) : '',
               ]
                 .filter(Boolean)
                 .join(' · ')
@@ -2186,7 +2595,7 @@ export const register: Register = on => {
                     {isRunning ? <Text color={accent.main}>▸</Text> : r.t.isFailed ? <Text color={RED}>✗</Text> : <Text color={GREEN}>✓</Text>}
                     <Button
                       key={'turn-' + r.i}
-                      label={(isOpen ? '▾ ' : '▸ ') + (r.t.text || '(이어서 진행)')}
+                      label={(isOpen ? '▾ ' : '▸ ') + (r.t.text || T().continued)}
                       plain
                       dimColor={!isRunning && !isOpen}
                       onPress={() =>
@@ -2218,7 +2627,7 @@ export const register: Register = on => {
                             dimColor={a.status !== 'run'}
                             onPress={async press => {
                               await $.ui.copy({ text: a.copy!, surface: press.surface })
-                              $.ui.toast('복사했어요')
+                              $.ui.toast(T().copied)
                             }}
                           />
                         ) : (
@@ -2229,21 +2638,21 @@ export const register: Register = on => {
                         <Text dimColor>{a.status === 'run' ? agoLive(now - a.at) : a.ms !== undefined ? ago(a.ms) : ''}</Text>
                       </Box>
                     ))}
-                  {isOpen && r.tools.length > 15 && <Text dimColor>{`      … ${r.tools.length - 15}개 더`}</Text>}
-                  {isOpen && r.tools.length === 0 && <Text dimColor>{'      도구를 쓰지 않았어요'}</Text>}
+                  {isOpen && r.tools.length > 15 && <Text dimColor>{'      ' + T().more(r.tools.length - 15)}</Text>}
+                  {isOpen && r.tools.length === 0 && <Text dimColor>{'      ' + T().noTools}</Text>}
                 </Box>
               )
             })}
             {reqs.length > 5 && (
               <Button
                 key="turns-more"
-                label={showAll ? '▴ 접기' : `▾ 더 보기 (${reqs.length - 5}개)`}
+                label={showAll ? T().collapse : T().showMore(reqs.length - 5)}
                 plain
                 dimColor
                 onPress={() => update($, showAllTurns, v => !v)}
               />
             )}
-            {reqs.length > 0 && <Text dimColor>요청을 누르면 쓴 도구가 펼쳐져요 · 명령·파일은 눌러서 복사</Text>}
+            {reqs.length > 0 && <Text dimColor>{T().reqHint}</Text>}
           </Box>
         </Box>
       )
@@ -2258,9 +2667,9 @@ export const register: Register = on => {
             key="ed-cmd"
             label="$"
             value=""
-            placeholder="cd 폴더 · ls · help"
+            placeholder={T().cmdPlaceholder}
             onSubmit={async (value: string, ev) => {
-              await runFileCmd($, value, ev?.surface).catch(() => $.ui.toast('실행하지 못했어요'))
+              await runFileCmd($, value, ev?.surface).catch(() => $.ui.toast(T().runFail))
               keepCmdFocus($)
             }}
           />
@@ -2299,25 +2708,25 @@ export const register: Register = on => {
         )}
         {st.ask && (
           <Box flexDirection="row">
-            {label('요청')}
+            {label(T().ask)}
             <Text wrap="truncate-end">{st.ask}</Text>
           </Box>
         )}
         <Box flexDirection="row">
-          {label('지금')}
+          {label(T().now)}
           {st.isBusy ? (
             <Text wrap="truncate-end">
               <Text color={accent.main}>{'▸ '}</Text>
-              {st.doing ?? '생각 중'}
+              {st.doing ?? T().thinking}
               <Text dimColor>{st.doingSince ? '  ' + agoLive(now - st.doingSince) : ''}</Text>
             </Text>
           ) : (
-            <Text dimColor>대기 중</Text>
+            <Text dimColor>{T().idle}</Text>
           )}
         </Box>
         {st.todo && st.todo.total > 0 && (
           <Box flexDirection="row">
-            {label('할 일')}
+            {label(T().todo)}
             <Text wrap="truncate-end">
               <Text color={accent.main}>{bar(st.todo.done / st.todo.total, Math.min(10, st.todo.total))}</Text>
               {` ${st.todo.done}/${st.todo.total}`}
@@ -2334,7 +2743,7 @@ export const register: Register = on => {
         <Box flexShrink={1}>
           <Text wrap="truncate-end">
             <Text color={accent.main}>▣ </Text>
-            <Text weight="semibold">{folder || '폴더 확인 중…'}</Text>
+            <Text weight="semibold">{folder || T().checkingFolder}</Text>
           </Text>
         </Box>
         {ctx && <Text color={levelColor(ctx.percent)}>ctx {ctx.percent}%</Text>}
@@ -2346,12 +2755,12 @@ export const register: Register = on => {
         {cwd && (
           <Button
             key="copy-path"
-            label="경로 복사"
+            label={T().copyPath}
             plain
             dimColor
             onPress={async press => {
               await $.ui.copy({ text: cwd, surface: press.surface })
-              $.ui.toast('경로를 복사했어요')
+              $.ui.toast(T().pathCopied)
             }}
           />
         )}
@@ -2369,7 +2778,7 @@ export const register: Register = on => {
         {header}
         {status}
         <Box flexDirection="row" columnGap={2} flexWrap="wrap">
-          {TABS.map(t => tabButton(t.id, t.label, t.num))}
+          {TABS.map(t => tabButton(t.id, tabLabel(t), t.num))}
         </Box>
         <Text color={accent.soft}>{'─'.repeat(width)}</Text>
         {body}

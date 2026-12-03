@@ -7,6 +7,8 @@ const THEME = { palette: 'winter', user: { title: '#111111', border: '#222222' }
 const BAND = { plugin: 'custom-sidebar', component: 'AbovePrompt', props: { hasSurvey: false, bodyColumns: 120 } } as const
 
 function engine(on: any, percent: number, theme: unknown = THEME, open = false, store: Record<string, unknown> = {}) {
+  // 언어 설정은 한국어 (이 테스트들은 한국어 글자를 확인함)
+  on('config.list', () => ({ value: [{ key: 'language', label: 'Language', kind: 'text', value: '한국어' }] }))
   // chat-theme이 공개하는 팔레트 (없으면 안 씀)
   on('state.get', { plugin: 'chat-theme' }, () => ({ value: { value: theme, version: theme ? 1 : 0 } }))
   mock.clock(on, { now: 1_000_000 })

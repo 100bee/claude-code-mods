@@ -13,10 +13,12 @@ const CLAUDE = {
   viewport: { columns: 80, rows: 40 },
 } as any
 
-function engine(on: any, store: Record<string, unknown> = {}, now = Date.parse('2026-11-11T12:00:00Z')) {
+function engine(on: any, store: Record<string, unknown> = {}, now = Date.parse('2026-11-11T12:00:00Z'), language = '한국어') {
   mock.store(on, store)
   const clock = mock.clock(on, { now })
   on('command.register', () => ({ value: {} }))
+  // Claude Code 설정의 언어 (/config → Language)
+  on('config.list', () => ({ value: [{ key: 'language', label: 'Language', kind: 'text', value: language }] }))
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
   // 엔진이 원래 그리는 메시지 대신 본문 한 줄
   on('ui.render', (_: unknown, e: any) => ({ type: 'Text', props: {}, children: [e.props.text] }))
@@ -114,3 +116,35 @@ for (const palette of ['autumn', 'winter']) {
     expect(colors).toEqual([])
   })
 }
+
+for (const language of ['', 'English', 'Japanese']) {
+  test(`언어 '${language}': 영어로 나온다`, async ($, on) => {
+    engine(on, { palette: 'spring', style: 'box', isOn: true }, undefined, language)
+    await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+    const ui = await $.ui.mount({ ...USER, surface: 'terminal' })
+    expect(await ui.find({ type: 'Text', text: /You/ })).toBeTruthy()
+    expect(await ui.find({ type: 'Text', text: /나/ })).toBeFalsy()
+    await ui.unmount()
+    const r = JSON.stringify(await $.command.run({ command: 'theme-chat', args: '' } as any))
+    expect(r).toContain('palette spring, box style')
+    expect(/[가-힣]/.test(r)).toBe(false)
+  })
+}
+
+for (const language of ['한국어', 'korean', 'ko']) {
+  test(`언어 '${language}': 한국어로 나온다`, async ($, on) => {
+    engine(on, { palette: 'spring', style: 'box', isOn: true }, undefined, language)
+    await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+    const r = JSON.stringify(await $.command.run({ command: 'theme-chat', args: '' } as any))
+    expect(r).toContain('팔레트 spring')
+  })
+}
+
+test('/config에서 언어를 바꾸면 바로 영어로 바뀐다', async ($, on) => {
+  engine(on, { palette: 'default', style: 'box', isOn: true })
+  on('config.set', (_: unknown, e: any) => ({ value: e.value }))
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  expect(JSON.stringify(await $.command.run({ command: 'theme-chat', args: '' } as any))).toContain('팔레트 default')
+  await $.config.set({ key: 'language', value: 'English' } as any)
+  expect(JSON.stringify(await $.command.run({ command: 'theme-chat', args: '' } as any))).toContain('palette default')
+})
