@@ -12,7 +12,7 @@ import { PANE, ACTIVITY_MAX, WORKER_MAX, TURN_MAX, EMPTY_NOW } from './state'
 import { langOf, readLang, TABS, tabLabel, T, setLang } from './i18n'
 import { k, bar, levelColor, limitColor, spark, untilText, normPath, baseName, cut, describeTool, ago, cacheLeft, cacheDur, cacheText, agoLive, cellWidth, fitCells, laneCells, runsOf, readAccent, isCtxSize, CTX_ROW_GAP, ctxBarWidth, ctxBar, refreshUsage, refreshGit, loadDiff } from './common'
 import type { LaneSpan } from './common'
-import { isRootDir, joinPath, parentOf, sizeText, refreshDir, globRe, runFileCmd, OPENERS, isBuiltinOpener, addOpener, removeOpener, openExternal, openFolder } from './files'
+import { isRootDir, joinPath, parentOf, sizeText, refreshDir, globRe, runFileCmd, OPENERS, isBuiltinOpener, openerFor, addOpener, removeOpener, openExternal, openFolder } from './files'
 import { samePath, refreshHere, loadRooms, saveRooms, nameThisRoom, pendingTitle, roomNameOf, goToRoom, ensureLoaded, folderKey, folderName, openElsewhere, newRoomHere, finishNewRoom, newRoomElsewhere, moveRoom, startup, clearPendingTitle } from './rooms'
 
 // ── $.state 값 (여러 파일에 같은 줄로 선언: state.ts 설명 참고) ──
@@ -1079,9 +1079,10 @@ export const register: Register = on => {
         : 'win'
       const addHelp = T().addHelp[os]
       // 열 프로그램: 터미널의 선택 상자(Select)는 키보드로만 바뀌어서, 마우스로 누를 수 있는 버튼 줄로
-      const current = pickedCustom || isBuiltinOpener(picked) ? picked : 'code'
+      const isWinOS = (await $.env.get('OS')) === 'Windows_NT'
+      const current = pickedCustom ? picked : openerFor(picked, isWinOS)
       const choices = [
-        ...OPENERS.map(o => ({ value: o as string, label: T().openers[o] })),
+        ...OPENERS.filter(o => o !== 'ask' || isWinOS).map(o => ({ value: o as string, label: T().openers[o] })),
         ...custom.map(c => ({ value: c.id, label: c.label })),
         { value: ADD, label: T().addApp },
       ]

@@ -93,6 +93,7 @@ chat-theme이 **색 기준**입니다. `/theme-chat`으로 팔레트를 고르�
 
 - **Claude Code CLI v2.1.287 이상**. 셸에서 `claude --version`으로 확인하고, 낮으면 `claude update`
 - 터미널: Windows Terminal, iTerm2, Ghostty, WezTerm, VS Code 터미널 등 **24비트 색(truecolor)** 을 지원하는 터미널을 추천합니다. 맥 기본 터미널(Terminal.app)은 색이 다르게 보일 수 있습니다
+- 운영체제: **Windows · macOS**. Linux에서도 쓸 수 있지만 실제 리눅스 데스크톱에서는 충분히 확인하지 못했습니다(사이드바의 새 창 열기 등). 안 되는 게 있으면 Issue로 알려 주세요
 
 ### 1. 마켓플레이스 등록 (최초 1회)
 
@@ -206,7 +207,7 @@ claude plugin marketplace update claude-code-mods
 
 - 입력칸에 이름을 적고 Enter: 지금 채팅을 그 이름으로 저장 (`/room + 이름`과 같음)
 - `→ 이름`을 누르면 그 채팅으로 이동, `●`가 지금 채팅
-- 다른 폴더의 채팅방은 폴더별로 묶이고, 누르면 그 폴더에서 새 터미널 창으로 이어서 엽니다
+- 다른 폴더의 채팅방은 폴더별로 묶이고, 누르면 그 폴더에서 새 터미널 창으로 이어서 엽니다 (윈도우 · 맥 · 리눅스. 창을 열 수 없으면 실행할 명령을 복사)
 - `옮기기`로 채팅을 다른 폴더로 옮길 수 있고, `+`로 새 채팅방을 만듭니다
 
 </details>

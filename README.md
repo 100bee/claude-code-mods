@@ -93,6 +93,7 @@ To make a new palette, add it to chat-theme only. See [Make your own](#make-your
 
 - **Claude Code CLI v2.1.287 or later**. Check with `claude --version` in your shell; if it's older, run `claude update`
 - A terminal with **24-bit color (truecolor)** is recommended: Windows Terminal, iTerm2, Ghostty, WezTerm, the VS Code terminal. The built-in macOS Terminal.app may show the colors differently
+- OS: **Windows and macOS**. Linux works too, but hasn't been fully checked on a real Linux desktop (for example the sidebar opening a new terminal window). If something doesn't work, please open an Issue
 
 ### 1. Add the marketplace (once)
 
@@ -206,7 +207,7 @@ Click a tab to see what it looks like and what it does.
 
 - Type a name and press Enter to save the current chat under it (same as `/room + name`)
 - Click `→ name` to switch to that chat; `●` is the current one
-- Rooms in other folders are grouped by folder; click one to resume it in a new terminal window there
+- Rooms in other folders are grouped by folder; click one to resume it in a new terminal window there (Windows, macOS, Linux; where no window can be opened, it copies the command to run)
 - `Move` moves a chat to another folder, `+` starts a new room
 
 </details>

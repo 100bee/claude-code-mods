@@ -8,7 +8,7 @@ import type { CustomOpener, Here, Room } from '../types'
 
 import { T } from './i18n'
 import { normPath, refreshUsage, refreshGit } from './common'
-import { refreshDir, resolveTyped, makeDir, psQuote } from './files'
+import { refreshDir, resolveTyped, makeDir, psQuote, isMacOS } from './files'
 
 // ── $.state 값 (여러 파일에 같은 줄로 선언: state.ts 설명 참고) ──
 // 파일 탭: 보고 있는 폴더와 그 폴더의 목록
@@ -24,8 +24,13 @@ const here = atom({ plugin: 'custom-sidebar', key: 'here' } as const, null as He
 
 // ── 채팅방 (이름 붙인 세션 사이 이동) ─────────────────────
 
-export const samePath = (a: string, b: string) =>
-  normPath(a).replace(/\/+$/, '').toLowerCase() === normPath(b).replace(/\/+$/, '').toLowerCase()
+// 리눅스는 경로의 대소문자를 구분함 (윈도우·맥은 기본이 구분 안 함). startup에서 운영체제를 보고 정함
+let foldCase = true
+const pathKey = (p: string) => {
+  const s = normPath(p).replace(/\/+$/, '')
+  return foldCase ? s.toLowerCase() : s
+}
+export const samePath = (a: string, b: string) => pathKey(a) === pathKey(b)
 
 export async function refreshHere($: EngineInterface) {
   const id = await $.session.id()
@@ -134,7 +139,7 @@ export function ensureLoaded($: EngineInterface, cur: Here | null) {
 // ── 다른 폴더 채팅방: 그 폴더에서 새 터미널 창으로 열기 ──────────
 // 실행 중인 Claude Code는 작업 폴더를 바꿀 수 없어서, 새 창에서 그 폴더로 이어서 엶
 
-export const folderKey = (cwd: string) => normPath(cwd).replace(/\/+$/, '').toLowerCase()
+export const folderKey = pathKey
 export const folderName = (cwd: string) => normPath(cwd).replace(/\/+$/, '').split('/').pop() || cwd
 
 // flag: '--resume'(저장한 채팅 이어서) 또는 '--session-id'(그 ID로 새 채팅 시작)
@@ -147,6 +152,28 @@ export function claudeCommand(cwd: string, flag: LaunchFlag, id: string, isWin: 
 export function resumeCommand(room: Room, isWin: boolean) {
   return claudeCommand(room.cwd, '--resume', room.id, isWin)
 }
+
+// 리눅스 새 터미널 창. $1 = 실행할 셸 명령. 흔한 터미널 중 처음 찾은 것으로 띄우고 기다리지 않고 끝냄
+// (process.run은 끝날 때까지 기다림. setsid로 떼어 놓아야 이 창을 닫을 때 같이 닫히지 않음)
+// claude가 끝나도 창이 닫히지 않게 셸을 이어서 띄움. x-terminal-emulator는 데비안·우분투에서 고른 기본 터미널
+// shortcut: 터미널을 띄운 뒤 실제로 창이 떴는지는 모름, 목록에 없는 터미널은 명령 복사로 넘어감
+export const LINUX_TERMINAL = [
+  `c="$1"'; exec "\${SHELL:-sh}"'`,
+  'for t in x-terminal-emulator gnome-terminal konsole xfce4-terminal kitty alacritty wezterm ghostty xterm; do',
+  '  command -v "$t" >/dev/null 2>&1 || continue',
+  '  case $t in',
+  '    gnome-terminal) set -- "$t" -- sh -c "$c" ;;',
+  '    xfce4-terminal) set -- "$t" -x sh -c "$c" ;;',
+  '    kitty) set -- "$t" sh -c "$c" ;;',
+  '    wezterm) set -- "$t" start -- sh -c "$c" ;;',
+  '    *) set -- "$t" -e sh -c "$c" ;;',
+  '  esac',
+  '  command -v setsid >/dev/null 2>&1 && set -- setsid "$@"',
+  '  "$@" >/dev/null 2>&1 </dev/null &',
+  '  exit 0',
+  'done',
+  'exit 1',
+].join('\n')
 
 // PowerShell 스크립트를 따옴표 문제 없이 넘기려고 UTF-16LE base64로 인코딩
 export function encodePowerShell(script: string) {
@@ -190,13 +217,23 @@ export async function launchIn($: EngineInterface, cwd: string, flag: LaunchFlag
       if (r.exitCode === 0) return { how: 'opened' as const, command: '' }
     } catch {}
   }
-  const command = claudeCommand(cwd, flag, id, isWin)
-  try {
-    await $.ui.copy({ text: command })
-    return { how: 'copied' as const, command }
-  } catch {
-    return { how: 'shown' as const, command }
+  // 맥: Terminal.app 새 창 (AppleScript 문자열이라 \ 와 " 만 이스케이프)
+  // shortcut: iTerm·Ghostty를 써도 Terminal.app으로 열림, 원하는 사람이 생기면 TERM_PROGRAM 따라 고르기
+  // 리눅스: 화면(X11·Wayland)이 있을 때만 (SSH 등 화면이 없으면 명령 복사)
+  if (!isWin && /^[0-9a-zA-Z-]+$/.test(id)) {
+    const line = claudeCommand(cwd, flag, id, false)
+    const argv = (await isMacOS($))
+      ? ['osascript', '-e', `tell application "Terminal" to do script "${line.replace(/[\\"]/g, '\\$&')}"`, '-e', 'tell application "Terminal" to activate']
+      : (await $.env.get('DISPLAY')) || (await $.env.get('WAYLAND_DISPLAY'))
+        ? ['sh', '-c', LINUX_TERMINAL, 'sh', line]
+        : null
+    const r = argv && (await $.process.run(argv, { timeoutMs: 15_000 }).catch(() => null))
+    if (r?.exitCode === 0) return { how: 'opened' as const, command: '' }
   }
+  const command = claudeCommand(cwd, flag, id, isWin)
+  // ui.copy는 실패해도 던지지 않고 isCopied: false로 알려 줌 (클립보드 도구가 없는 리눅스 등)
+  const copied = await $.ui.copy({ text: command }).catch(() => null)
+  return copied?.isCopied ? { how: 'copied' as const, command } : { how: 'shown' as const, command }
 }
 
 export async function openElsewhere($: EngineInterface, room: Room) {
@@ -364,6 +401,7 @@ export async function moveRoom($: EngineInterface, room: Room, typed: string) {
 }
 
 export async function startup($: EngineInterface, at?: Here) {
+  foldCase = (await $.env.get('OS')) === 'Windows_NT' || (await isMacOS($))
   await loadRooms($)
   if (at) await update($, here, () => at)
   else await refreshHere($).catch(() => {})

@@ -132,7 +132,7 @@ The files in the current folder. Click a file to open it.
     - Failing that, it looks in the JetBrains, Toolbox and `Program Files (Portable)` install folders.
     - If none is found, it opens in Notepad and tells you (macOS: `open -a "IntelliJ IDEA"`)
   - `Notepad` (TextEdit on macOS)
-  - `Ask every time`: Windows' "Open with" dialog lets you pick each time
+  - `Ask every time`: Windows' "Open with" dialog lets you pick each time (Windows only; not shown on macOS or Linux)
   - `Default app`: whatever app is associated with the extension (e.g. .html → Chrome)
   - `+ Add program…`: enter an executable path or command name (or an app name on macOS) to add it to the list.
     - It checks that it exists first and names it after the executable.
@@ -153,9 +153,9 @@ Save the current chat under a name, then jump straight back to it with a button 
 
 **Rooms in other folders**
 - They are grouped by folder under "Other folders". Click `▸ folder (count)` to expand.
-- Click `↗ name` to open a new terminal window in that folder that resumes the chat (Windows Terminal, or a PowerShell window if it's missing).
+- Click `↗ name` to open a new terminal window in that folder that resumes the chat (Windows: Windows Terminal, or a PowerShell window if it's missing · macOS: Terminal.app · Linux: the first one found of the default terminal (x-terminal-emulator), gnome-terminal, konsole, xfce4-terminal, kitty, alacritty, wezterm, ghostty, xterm. Linux hasn't been fully checked on a real desktop, so if no window opens, please open an Issue).
   - A running Claude Code can't change its working folder, which is why it opens a new window.
-  - Where no window can be opened, it copies a `cd ... && claude --resume ...` command for you to paste into a new terminal.
+  - Where no window can be opened (for example Linux over SSH, with no display), it copies a `cd ... && claude --resume ...` command for you to paste into a new terminal.
 - `/room <name>` also finds rooms in other folders.
 
 Rooms in the same folder switch right in this window. It won't switch while Claude is working, so click again when it's done.

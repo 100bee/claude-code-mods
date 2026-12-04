@@ -20,11 +20,11 @@ const OK = { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isSt
 
 // psExit: powershell 이 돌려줄 종료 코드 (3 = VS Code 가 없어 메모장으로 연 경우)
 // uname: 맥·리눅스 흉내 ('Darwin' 이면 맥)
-function engine(on: any, files: Record<string, string>, env: Record<string, string> = {}, psExit = 0, uname = 'Linux', commands: unknown[] = []) {
+function engine(on: any, files: Record<string, string>, env: Record<string, string> = {}, psExit = 0, uname = 'Linux', commands: unknown[] = [], seed: Record<string, unknown> = {}) {
   // 언어 설정은 한국어 (이 테스트들은 한국어 글자를 확인함)
   on('config.list', () => ({ value: [{ key: 'language', label: 'Language', kind: 'text', value: '한국어' }] }))
   const clock = mock.clock(on, { now: 1_000_000 })
-  const store: Record<string, unknown> = {}
+  const store: Record<string, unknown> = { ...seed }
   mock.store(on, store)
   mock.env(on, env)
   on('command.register', () => ({ value: {} }) as any)
@@ -424,5 +424,18 @@ test('파일 탭: 폴더 열기 버튼은 지금 폴더를 파일 관리자로 �
   await ui.press({ key: 'ed-open-folder' })
   expect(runs.at(-1)).toMatch(/^xdg-open .*repo$/)
   expect(toasts.at(-1)).toBe('repo 폴더를 열었어요')
+  await ui.unmount()
+})
+
+test('맥·리눅스: 매번 고르기(윈도우 연결 프로그램 창)는 없고, 예전에 골라 둔 건 기본 연결 프로그램으로 엶', async ($, on) => {
+  const { runs, toasts } = engine(on, { '/repo/a.txt': 'x' }, {}, 0, 'Darwin', [], { edOpener: 'ask' })
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-edit' })
+  expect(await ui.find({ type: 'Button', key: 'ed-op-ask' })).toBeFalsy()
+  expect(await currentOpener(ui)).toBe('default')
+  await ui.press({ key: 'ed-e-0' })
+  expect(runs.at(-1)).toBe('open /repo/a.txt')
+  expect(toasts.at(-1)).toBe('기본 연결 프로그램(으)로 열었어요: a.txt')
   await ui.unmount()
 })
