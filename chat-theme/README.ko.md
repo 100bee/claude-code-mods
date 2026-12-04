@@ -13,12 +13,15 @@
 Claude Code 터미널의 프롬프트에서:
 
 ```
-/plugin install chat-theme --marketplace 100bee/claude-code-mods
+/plugin marketplace add 100bee/claude-code-mods
+/plugin install chat-theme@claude-code-mods
 ```
 
-`Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
+첫 줄(마켓플레이스 등록)은 컴퓨터마다 처음 한 번만 하면 됩니다. 이미 등록했다면 둘째 줄만 하세요.
 
-이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update chat-theme@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.ko.md#이미-쓰고-있는-사람)).
+설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
+
+이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update chat-theme@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.ko.md#업데이트-이미-쓰고-있다면)).
 
 다른 mod(사이드바, 계절 스피너, 홋치 게이지, 오리)는 여기서 고른 팔레트 색을 따라갑니다.
 
@@ -83,6 +86,10 @@ Claude Code는 Box·Text가 받지 않는 prop이 하나라도 있으면 그 훅
 색은 `hooks/register.tsx`의 `PALETTES`에서 바꿀 수 있습니다.
 
 ## 바뀐 것
+
+### 0.5.0
+
+- 다른 mod가 쓸 대표색(`signature`)도 공개 (가을은 단풍 빨강, 나머지는 Claude 색). 스피너 · 게이지가 팔레트 이름 대신 공개한 색을 따라가서, 새 팔레트는 chat-theme만 고치면 됨
 
 ### 0.4.0
 

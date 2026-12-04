@@ -3,33 +3,29 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { Season } from '../types'
 
-// ── 설정 ─────────────────────────────────────────────────
+// ── Settings · 설정 ──────────────────────────────────────
+// How often the band moves one cell (ms); the star changes on the same beat
 // 띠가 한 칸 움직이는 간격(ms). 별표도 같은 박자로 바뀜
 const FRAME_MS = 100
+// Band width (characters): strong color in the middle, soft color on each edge
 // 띠 폭(글자 수): 가운데는 진한 계절 색, 양 끝 한 칸은 옅은 계절 색
 const BAND = 3
+// Star frames. ✳ (U+2733) draws as a green emoji on Windows terminals, so * is used instead
 // 별표 프레임: 커졌다 작아졌다. ✳(U+2733)는 Windows 터미널에서 초록 이모지(✳️)로 그려져서 * 로 씀
 const GLYPHS = ['·', '✢', '*', '✶', '✻', '✽', '✻', '✶', '*', '✢']
 
-// 계절 색: chat-theme 팔레트의 Claude 색과 같음, 가을만 단풍 빨강(내 색) (main 띠 가운데, soft 띠 가장자리)
+// 계절 색: chat-theme이 없을 때만 씀 (main 띠 가운데, soft 띠 가장자리)
 type Tone = { main: string; soft: string }
 const SEASONS: Record<Season, Tone> = {
   // 벚꽃 연분홍
   spring: { main: '#f7a8c4', soft: '#8b6371' },
   // 바다 파랑
   summer: { main: '#3fa7e0', soft: '#2f637f' },
-  // 단풍 빨강 (낙엽 갈색은 default 주황과 너무 비슷해서)
+  // 단풍 빨강
   autumn: { main: '#d9453b', soft: '#7c322d' },
   // 얼음 하늘색
   winter: { main: '#a8d8f0', soft: '#637b87' },
 }
-// chat-theme default 팔레트: Claude 주황 (Claude 제목 색 · 상자 테두리 색). 입력칸 /color orange 와 맞춤
-const DEFAULT_TONE: Tone = { main: '#d97757', soft: '#7b4a3a' }
-// chat-theme mono(무채색) 팔레트: 흰색 띠, 가장자리 회색
-const MONO_TONE: Tone = { main: '#f2f2f2', soft: '#5a5e66' }
-type Look = Season | 'default' | 'mono'
-const toneOf = (look: Look): Tone => (look === 'default' ? DEFAULT_TONE : look === 'mono' ? MONO_TONE : SEASONS[look])
-const isSeason = (v: unknown): v is Season => typeof v === 'string' && v in SEASONS
 // 3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울 (chat-theme auto와 같은 기준)
 const seasonOf = (ms: number): Season => {
   const m = new Date(ms).getMonth() + 1
@@ -39,18 +35,22 @@ const seasonOf = (ms: number): Season => {
 const isOn = atom({ plugin: 'season-spinner', key: 'isOn' } as const, true)
 const tick = atom({ plugin: 'season-spinner', key: 'tick' } as const, 0)
 
-// chat-theme에서 계절 팔레트(고정이든 auto든)를 골랐으면 그 계절, default면 Claude 주황, 없으면 날짜로 고름.
+// chat-theme이 있으면 그 팔레트가 공개한 대표색(signature, 예전 chat-theme이면 Claude 색)을 그대로 쓰고,
+// 없으면 날짜로 지금 계절 색. 팔레트 이름으로 색을 고르지 않으므로 chat-theme에 팔레트가 늘어도 여기는 안 고쳐도 됨.
 // 그리는 중에 읽으므로 /theme-chat 으로 바꾸면 스피너 색도 바로 바뀜.
 // chat-theme이 없어도 스피너는 떠야 해서 의존성으로 묶지 않고 직접 읽음
-async function currentLook($: EngineInterface): Promise<Look> {
+type ChatTone = { title?: unknown; border?: unknown }
+async function currentLook($: EngineInterface): Promise<{ name: string; tone: Tone }> {
   try {
     const { value } = (await $.state.get({ plugin: 'chat-theme', key: 'colors' } as any)) as {
-      value?: { palette?: unknown }
+      value?: { palette?: unknown; claude?: ChatTone; signature?: ChatTone }
     }
-    if (isSeason(value?.palette)) return value.palette
-    if (value?.palette === 'default' || value?.palette === 'mono') return value.palette
+    const t = value?.signature ?? value?.claude
+    if (typeof t?.title === 'string' && typeof t?.border === 'string')
+      return { name: typeof value?.palette === 'string' ? value.palette : '', tone: { main: t.title, soft: t.border } }
   } catch {}
-  return seasonOf(await $.clock.now())
+  const season = seasonOf(await $.clock.now())
+  return { name: season, tone: SEASONS[season] }
 }
 
 // 띠 안에 있는 글자인지: 0 = 밖, 1 = 가장자리, 2 = 가운데
@@ -123,14 +123,14 @@ const TEXT = {
     description: '계절 스피너: /season-spinner on|off',
     turnedOn: '계절 스피너를 켰어요.',
     turnedOff: '계절 스피너를 껐어요. 원래 스피너로 돌아가요.',
-    seasons: { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울', default: 'Claude 주황', mono: '무채색' } as Record<Look, string>,
+    seasons: { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울', default: 'Claude 주황', mono: '무채색' } as Record<string, string>,
     status: (on: boolean, season: string) => `계절 스피너: ${on ? '켜짐' : '꺼짐'} · 지금 ${season} 색. /season-spinner on · off`,
   },
   en: {
     description: 'Season spinner: /season-spinner on|off',
     turnedOn: 'Season spinner is on.',
     turnedOff: 'Season spinner is off. Back to the original spinner.',
-    seasons: { spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter', default: 'Claude orange', mono: 'mono' } as Record<Look, string>,
+    seasons: { spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter', default: 'Claude orange', mono: 'mono' } as Record<string, string>,
     status: (on: boolean, season: string) => `Season spinner: ${on ? 'on' : 'off'} · ${season} colors now. /season-spinner on · off`,
   },
 }
@@ -202,8 +202,8 @@ export const register: Register = on => {
       await $.store.set('isOn', want)
       return { text: want ? TEXT[lang].turnedOn : TEXT[lang].turnedOff }
     }
-    const look = await currentLook($)
-    return { text: TEXT[lang].status(await read($, isOn), TEXT[lang].seasons[look]) }
+    const { name } = await currentLook($)
+    return { text: TEXT[lang].status(await read($, isOn), TEXT[lang].seasons[name] ?? name) }
   })
 
   // /config에서 언어를 바꾸면 명령 안내도 따라감
@@ -222,7 +222,7 @@ export const register: Register = on => {
     if (e.surface !== 'terminal' || !(await read($, isOn))) return next(e)
     const { Text } = $.ui.resolve(e)
     const t = await read($, tick)
-    const tone = toneOf(await currentLook($))
+    const { tone } = await currentLook($)
     const now = await $.clock.now()
     // 턴 밖에서 스피너가 뜨는 경우(압축 등)에도 시간이 흐르게
     if (live.startedAt === null || !live.ticker) await startTicker($)

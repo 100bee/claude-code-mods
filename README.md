@@ -1,103 +1,122 @@
-<div align="center">
+# claude-code-mods — mods that reshape Claude Code to fit your hands
 
-# claude-code-mods
-
-**Mods that reshape Claude Code to fit your hands**
-
-Sidebar · chat theme · seasonal spinner · progress gauge · a duck family that walks while Claude works
+> Two commands to install. Make Claude Code in your terminal nicer to look at and easier to work with.
 
 **English** | [한국어](README.ko.md)
 
-[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-D97757?style=flat-square&logo=anthropic&logoColor=white)](#install)
-[![mods](https://img.shields.io/badge/mods-6-2563EB?style=flat-square)](#at-a-glance)
-[![GitHub stars](https://img.shields.io/github/stars/100bee/claude-code-mods?style=flat-square&color=111827)](https://github.com/100bee/claude-code-mods/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/100bee/claude-code-mods?style=flat-square&color=111827)](https://github.com/100bee/claude-code-mods/commits/main)
+<img src="docs/hero.png" alt="claude-code-mods: a Claude Code terminal with chat boxes, the seasonal spinner, a to-do progress gauge and the sidebar on the right" width="100%">
 
-</div>
+Five mods for the Claude Code CLI (terminal). Install only the ones you want; each one works right away, no restart needed.
 
-## At a glance
+- **Status at a glance**: how full the context is, when the prompt cache runs out, and what Claude is doing right now, all in a sidebar
+- **Easier-to-read chats**: your messages and Claude's replies sit in colored boxes, so even long chats show who said what
+- **One place for colors**: change the chat-theme palette and the sidebar, spinner, gauge and ducks follow
+- **No tokens spent**: every mod runs on your own machine and sends nothing to Claude
+- **English and Korean**: the text follows Claude Code's language setting
 
-| mod | What it does | Command | Follows chat-theme |
-|---|---|---|:---:|
-| [**chat-theme**](#chat-theme) | Wraps your messages and Claude's replies in colored boxes, like a chat app | `/theme-chat` | source |
-| [**custom-sidebar**](#custom-sidebar) | A right-hand sidebar: context, limits and cost, cache, chat rooms, Git changes, activity, files | `/side` `/room` | ✓ |
-| [**season-spinner**](#season-spinner) | A band of seasonal color sweeps across the "working…" spinner | `/season-spinner` | ✓ |
-| [**hotchi-gauge**](#hotchi-gauge) | Shows to-do progress as a seasonal gauge in the status line | `/hotchi` | ✓ |
-| [**waddle-duck**](#waddle-duck) | A pixel duck family waddles above the prompt while Claude works (separate macOS and Windows builds) | `/duck` | ✓ |
+---
 
-All mods are **Claude Code CLI (terminal) only**. In the desktop app, VS Code and mobile they draw nothing and leave the screen as it is.
+## What is claude-code-mods?
 
-**Language:** the mods' text (command replies, buttons, labels) follows Claude Code's language setting (`/config` → Language): Korean when it is set to Korean, English otherwise.
+Claude Code can change its screen and behavior through plugins. This repository is a **marketplace** that collects such plugins (called **mods** here). Add the marketplace once, and you can install and update its mods by name.
 
-## Install
+### Why
 
-You need Claude Code **CLI v2.1.287 or later**. Pick your case:
+- In a long chat it's hard to tell how full the context is, or when to `/compact`
+- The screen fills up with text and your questions blend into Claude's answers
+- Moving between projects, it's easy to lose track of which chat was for what
+- During long waits you wonder what Claude is doing and how much is left
 
-| I'm… | Go to |
+### Highlights
+
+| Feature | What it means |
 |---|---|
-| installing for the first time | [First-time install](#first-time-install) |
-| already using some mods (update · add a new mod) | [Already using mods](#already-using-mods) |
+| Pick and choose | Each mod installs on its own. Use one, or all of them |
+| Instant | After installing or updating, one `/reload-plugins` is enough, no restart |
+| Matching colors | The chat-theme palettes (default · spring · summer · autumn · winter · mono) carry over to the other mods |
+| Respects the original | Message content, Markdown and code blocks are left exactly as Claude Code draws them |
+| Terminal only | Nothing changes in the desktop app, VS Code or mobile |
 
-### First-time install
+---
 
-Paste only the ones you want into the **Claude Code prompt**:
+## The mods
+
+| mod | What it does | Command |
+|---|---|---|
+| [**chat-theme**](#chat-theme) | Wraps your messages and Claude's replies in colored boxes, like a chat. The **color source** for the other mods | `/theme-chat` |
+| [**custom-sidebar**](#custom-sidebar) | A sidebar on the right: context · limits · cost, cache, rooms, Git changes, activity, files | `/side` `/room` |
+| [**season-spinner**](#season-spinner) | A band of color sweeps across the working spinner | `/season-spinner` |
+| [**hotchi-gauge**](#hotchi-gauge) | To-do progress as a gauge in the status line | `/hotchi` |
+| [**waddle-duck**](#waddle-duck) | A pixel duck family waddles above the prompt while Claude works (separate macOS and Windows versions) | `/duck` |
+
+New here? Start with **chat-theme + custom-sidebar**.
+
+---
+
+## Getting started
+
+### 0. What you need
+
+- **Claude Code CLI v2.1.287 or later**. Check with `claude --version` in your shell; if it's older, run `claude update`
+- A terminal with **24-bit color (truecolor)** is recommended: Windows Terminal, iTerm2, Ghostty, WezTerm, the VS Code terminal. The built-in macOS Terminal.app may show the colors differently
+
+### 1. Add the marketplace (once)
+
+Start Claude Code and paste this at the **prompt**:
 
 ```
-/plugin install chat-theme --marketplace 100bee/claude-code-mods
-/plugin install custom-sidebar --marketplace 100bee/claude-code-mods
-/plugin install season-spinner --marketplace 100bee/claude-code-mods
-/plugin install hotchi-gauge --marketplace 100bee/claude-code-mods
+/plugin marketplace add 100bee/claude-code-mods
 ```
 
-For the duck, install **only one**, matching your OS:
+When it says the `claude-code-mods` marketplace was added, you're done. You only do this **once per computer**.
+
+> From the shell instead, without starting Claude Code: `claude plugin marketplace add 100bee/claude-code-mods`
+
+### 2. Install mods
+
+Paste the ones you want at the prompt:
 
 ```
-/plugin install waddle-duck --marketplace 100bee/claude-code-mods          # macOS
-/plugin install waddle-duck-windows --marketplace 100bee/claude-code-mods  # Windows
+/plugin install chat-theme@claude-code-mods
+/plugin install custom-sidebar@claude-code-mods
+/plugin install season-spinner@claude-code-mods
+/plugin install hotchi-gauge@claude-code-mods
 ```
 
-1. The first time, answer `y` to `Add marketplace?`
-2. For the install scope, press Enter on `user` at the top (enabled in every project)
-3. Done when you see `Installed … Plugin is now active.` It works right away, no restart needed
+For the ducks, install **only the one** for your operating system:
+
+```
+/plugin install waddle-duck@claude-code-mods            # macOS
+/plugin install waddle-duck-windows@claude-code-mods    # Windows
+```
+
+When asked for the install scope, press Enter on **`user`** at the top (on in every project). Once you see `Installed … Plugin is now active.` it works right away.
+
+> In the shell, drop the `/` and add `claude`: `claude plugin install chat-theme@claude-code-mods`
+
+### 3. Try it
+
+```
+/theme-chat spring
+```
+
+The message boxes, sidebar and spinner switch to the spring palette. The sidebar opens by itself on a wide terminal (about 144 columns or more); otherwise open it with `/side`. To go back: `/theme-chat default`.
+
+### Updating (if you already use them)
+
+The marketplace list you downloaded doesn't refresh by itself. In your shell, in order:
+
+```sh
+claude plugin marketplace update claude-code-mods      # 1. refresh the list
+claude plugin update custom-sidebar@claude-code-mods   # 2. update each mod you use
+```
+
+3. In Claude Code, run `/reload-plugins` (or restart)
+
+To add a newly released mod, do step 1 first, then `/plugin install`.
 
 <details>
-<summary>Install from the shell</summary>
-
-You can also install straight from a shell without opening Claude Code:
-
-```sh
-claude plugin install chat-theme --marketplace 100bee/claude-code-mods
-```
-
-</details>
-
-### Already using mods
-
-Your local copy of the mod list does not refresh by itself. Whatever you want to do, **start with step 1**.
-
-**1. Refresh the mod list** (in a shell)
-
-```sh
-claude plugin marketplace update claude-code-mods
-```
-
-**2-A. Update mods you already have** (in a shell, only the ones you installed)
-
-```sh
-claude plugin update chat-theme@claude-code-mods
-claude plugin update custom-sidebar@claude-code-mods
-```
-
-**2-B. Add a newly released mod** (in the Claude Code prompt)
-
-```
-/plugin install season-spinner --marketplace 100bee/claude-code-mods
-```
-
-**3. Apply:** run `/reload-plugins` in Claude Code, or restart it.
-
-<details>
-<summary>Update every installed mod at once</summary>
+<summary>Update all installed mods at once</summary>
 
 macOS (Terminal):
 
@@ -113,22 +132,17 @@ claude plugin marketplace update claude-code-mods
 "chat-theme","custom-sidebar","season-spinner","hotchi-gauge","waddle-duck-windows" | % { claude plugin update "$_@claude-code-mods" }
 ```
 
-Remove the mods you haven't installed from the list.
+Leave out the mods you didn't install.
 
 </details>
 
-## One chat-theme recolors everything
+---
 
-chat-theme is the **color source** for the other mods. Pick a palette such as `/theme-chat spring` and every mod you installed alongside it switches to those colors immediately. With `/theme-chat auto` it changes by itself when the season changes.
+## How it works
 
-| mod | What follows chat-theme | Without chat-theme, or on `default` |
-|---|---|---|
-| custom-sidebar | Accent color (tabs, bars, graphs), context and limit gauges (a lighter tint of it), the ctx bar above the prompt | Claude orange |
-| season-spinner | Spinner star · word band · numbers in the parentheses | Claude orange on `default`; current season by date without chat-theme |
-| hotchi-gauge | Gauge colors (Claude's color while filling, yours when done) | Current season by date |
-| waddle-duck | The ducks' outfits, ground and weather (spring blossoms, summer swim ring, autumn scarf, winter beanie) | No outfit + grass |
+chat-theme is the **color source**. When you pick a palette with `/theme-chat`, chat-theme publishes its colors, and the other mods you installed read them and redraw right away. With `/theme-chat auto` it follows the season by date.
 
-| Palette | You | Claude | Prompt rules (`/color`) |
+| Palette | You | Claude | Prompt lines (`/color`) |
 |---|---|---|---|
 | `default` | Sky blue | Orange (Claude's color) | `orange` |
 | `spring` | Fresh green | Cherry-blossom pink | `pink` |
@@ -137,17 +151,22 @@ chat-theme is the **color source** for the other mods. Pick a palette such as `/
 | `winter` | Snow white | Ice blue | default |
 | `mono` | Gray | White | default |
 
-The lines above and below the prompt are recolored through Claude Code's own `/color` command, which only takes named colors, so each palette uses the closest one.
+| mod | What follows chat-theme | Without chat-theme |
+|---|---|---|
+| custom-sidebar | Accent color (tabs, bars, graphs), context and limit gauges (a lighter tint), the ctx bar above the prompt | Claude orange |
+| season-spinner | Spinner star · word band · numbers in the parentheses (the palette's signature color) | Current season by date |
+| hotchi-gauge | Gauge (Claude's color while filling, yours when done) | Current season by date |
+| waddle-duck | The ducks' outfits, ground and weather (spring blossoms, summer swim ring, autumn scarf, winter beanie) | No outfit + grass |
 
-Every mod also works on its own without chat-theme; it just uses the colors in the right-hand column above.
+> The lines above and below the prompt are recolored through Claude Code's own `/color`, which only takes named colors, so each palette uses the closest one.
 
 ---
 
-## The mods
+## The mods in detail
 
 ### chat-theme
 
-<img src="docs/chat-theme.en.svg" alt="Your messages in a sky-blue box, Claude's replies in an orange box, and the five palettes" width="100%">
+<img src="docs/chat-theme.en.svg" alt="Your messages in a sky-blue box, Claude's replies in an orange box, and the six palettes" width="100%">
 
 The message content (Markdown, code blocks, tables) is left exactly as Claude Code draws it; only the outside is wrapped. `/theme` already exists in Claude Code, so the command is `/theme-chat`.
 
@@ -175,26 +194,26 @@ On a wide terminal (about 144 columns or more) it docks on the right by itself w
 | Save the current chat under a name | `/room + login bug`, or type it in the Rooms tab |
 | Jump to a saved chat | `/room login` (the first few letters are enough) |
 
-It replaces the token-weather plugin, so if you were using token-weather, turn it off in `/plugin` › Installed. The Git tab needs git installed.
+It replaces the token-weather plugin, so if you were using token-weather, turn it off in `/plugin` › Installed. The Changes tab needs git installed.
 
 More: [custom-sidebar/README.md](custom-sidebar/README.md)
 
 ### season-spinner
 
-<img src="docs/season-spinner.en.svg" alt="The working spinner line: a band of seasonal color sweeps over the star and the word, with time and tokens in seasonal colors too; spring, summer, autumn and winter compared" width="100%">
+<img src="docs/season-spinner.en.svg" alt="The working spinner line: a band of color sweeps over the star and the word, with time and tokens colored too; the palettes compared" width="100%">
 
-Redraws the working spinner line (`✻ Enchanting… (14s · ↓ 620 tokens · thought for 3s)`) in seasonal colors. A band of seasonal color moves left to right across the word; the numbers in the parentheses are bold and the rest is soft. It takes one line, same as the original spinner.
+Redraws the working spinner line (`✻ Enchanting… (14s · ↓ 620 tokens · thought for 3s)`) in the palette's color. A band of color moves left to right across the word; the numbers in the parentheses are bold and the rest is soft. It takes one line, same as the original spinner.
 
 | Command | What it does |
 |---|---|
 | `/season-spinner on` · `off` | Turn on · off (off brings back the original spinner) |
-| `/season-spinner` | Show the current setting and season |
+| `/season-spinner` | Show the current setting and color |
 
 More: [season-spinner/README.md](season-spinner/README.md)
 
 ### hotchi-gauge
 
-<img src="docs/hotchi-gauge.en.svg" alt="A 40% autumn-colored gauge in the status line under a to-do list, and the gauge colors while filling and when done for each season" width="100%">
+<img src="docs/hotchi-gauge.en.svg" alt="A 40% gauge in the status line under a to-do list, and the gauge colors while filling and when done for each season" width="100%">
 
 While Claude works through a to-do list, the status line shows how much is done. Each cell fills in 8 steps so it rises smoothly; when everything is done, `✓ Done` stays until your next request. Nothing is drawn when there is no to-do list.
 
@@ -227,39 +246,79 @@ More: [waddle-duck/README.md](waddle-duck/README.md) · [waddle-duck-windows/REA
 
 ---
 
-## Turn off · remove
+## FAQ
+
+**Q. Does it use tokens?**
+No. Usage, rooms, Git and the file list are all read on your machine. Only the sidebar's `Compact (/compact)` button sends a request to Claude.
+
+**Q. Can I install just one?**
+Yes. Every mod works on its own. Without chat-theme, each uses its own default colors (Claude orange for the sidebar, the current season by date for the spinner and gauge).
+
+**Q. Nothing shows in the desktop app or VS Code.**
+All mods are for the Claude Code **CLI (terminal) only**. Everywhere else the original screen is left alone.
+
+**Q. I installed it but nothing changed.**
+Run `/reload-plugins` in Claude Code, or restart it. Check that `claude --version` is v2.1.287 or later.
+
+**Q. I get `Marketplace 'claude-code-mods' not found`.**
+The marketplace isn't added yet. Run `/plugin marketplace add 100bee/claude-code-mods` from [step 1](#1-add-the-marketplace-once) first.
+
+**Q. Installing a new mod says `not found`.**
+Your downloaded list is older than the mod. Run `claude plugin marketplace update claude-code-mods` in your shell, then install again.
+
+**Q. The colors look wrong.**
+Check that your terminal supports 24-bit color (truecolor). The built-in macOS Terminal.app doesn't; iTerm2, Ghostty, WezTerm and the VS Code terminal do.
+
+**Q. The text is in Korean (or English).**
+It follows `/config` → Language in Claude Code: Korean when it is set to Korean, English otherwise.
+
+**Q. How do I turn one off or remove it?**
+Toggle it in `/plugin` → **Installed**, or use the shell. Mods with a command can also be turned off from inside, like `/theme-chat off`.
 
 ```sh
-claude plugin disable chat-theme@claude-code-mods    # turn off for now (enable turns it back on)
+claude plugin disable chat-theme@claude-code-mods    # turn off for now (enable to turn back on)
 claude plugin uninstall chat-theme@claude-code-mods  # remove
 ```
 
-Inside Claude Code you can also toggle them in `/plugin` → **Installed**. Mods with a command can also be turned off from inside, like `/theme-chat off`.
-
-## Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| `Marketplace 'claude-code-mods' not found` | The marketplace isn't added yet. Run `claude plugin marketplace add 100bee/claude-code-mods`, then try again |
-| `not found` when installing a new mod | Your mod list is old and doesn't have the new mod. Run `claude plugin marketplace update claude-code-mods` in a shell, then try again |
-| Nothing shows in the desktop app or VS Code | All mods are CLI (terminal) only |
-| Installed but nothing shows | Run `/reload-plugins` in Claude Code or restart it. Check that you're on v2.1.287 or later |
-| Colors look off | Check that your terminal supports 24-bit color (truecolor). macOS's built-in Terminal.app doesn't; iTerm2, Ghostty, WezTerm and VS Code's terminal do |
-| Text is in Korean (or English) | It follows `/config` → Language in Claude Code |
-| Installed `waddle-duck` on Windows earlier | `waddle-duck` is the macOS build. Switch as below and pick your `/duck` settings again |
+**Q. I'm on Windows and installed `waddle-duck` earlier.**
+`waddle-duck` is the macOS version. Switch to the Windows one and pick your `/duck` settings again.
 
 ```sh
 claude plugin uninstall waddle-duck@claude-code-mods
-claude plugin install waddle-duck-windows --marketplace 100bee/claude-code-mods
+claude plugin install waddle-duck-windows@claude-code-mods
 ```
 
-## Adding a new mod (for developers)
+---
 
-This repo is a marketplace, so a new mod is one folder plus one line in the list.
+## Repository layout
+
+```
+claude-code-mods/
+├── .claude-plugin/marketplace.json   # the marketplace list (mod names and folders)
+├── chat-theme/                       # one mod = one folder
+│   ├── .claude-plugin/plugin.json    #   name · version · description
+│   ├── hooks/register.tsx            #   the mod's code (named in hooks.json)
+│   ├── types/index.d.ts              #   the shape of values shared with other mods
+│   └── README.md · README.ko.md      #   docs (English · Korean)
+├── custom-sidebar/
+│   └── hooks/                        # settings.ts · i18n.ts (text) · files.ts · rooms.ts · register.tsx
+├── season-spinner/  hotchi-gauge/  waddle-duck/  waddle-duck-windows/
+└── docs/                             # README images
+```
+
+---
+
+## Make your own (for developers)
+
+This repository is a marketplace, so a new mod is one folder plus one line in the list.
 
 1. A `<mod name>/` folder with `.claude-plugin/plugin.json`, `hooks/hooks.json`, `hooks/register.tsx`
 2. Add `{ "name": "<mod name>", "source": "./<mod name>" }` to `plugins` in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)
 3. Check: `claude plugin validate .` and `claude plugin test <mod name>`
-4. Commit and push → anyone can `/plugin install <mod name> --marketplace 100bee/claude-code-mods`
+4. Commit and push → anyone can `/plugin install <mod name>@claude-code-mods`
 
 If you change an existing mod, bump `version` in its `plugin.json`. People who installed it get it with `claude plugin update`.
+
+**Adding a palette:** add it to `PALETTES` and `PROMPT_COLOR` in `chat-theme/hooks/register.tsx`, and that's it. chat-theme publishes the picked palette's colors (you · Claude · signature, see [`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), and the sidebar, spinner and gauge follow those colors rather than palette names, so they need no change. Only the duck outfits are drawn per palette; on a new palette the ducks go without one.
+
+**A new mod that follows chat-theme:** read `$.state.get({ plugin: 'chat-theme', key: 'colors' })` and use the `claude` · `user` · `signature` colors instead of the palette name. To work without chat-theme, fall back to your own colors when the read fails or is empty.

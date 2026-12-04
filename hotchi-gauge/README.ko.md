@@ -23,12 +23,15 @@ Claude가 할 일 목록을 만들고 일하는 동안, 상태줄에 **몇 % 끝
 Claude Code 터미널의 프롬프트에서:
 
 ```
-/plugin install hotchi-gauge --marketplace 100bee/claude-code-mods
+/plugin marketplace add 100bee/claude-code-mods
+/plugin install hotchi-gauge@claude-code-mods
 ```
 
-`Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
+첫 줄(마켓플레이스 등록)은 컴퓨터마다 처음 한 번만 하면 됩니다. 이미 등록했다면 둘째 줄만 하세요.
 
-이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update hotchi-gauge@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.ko.md#이미-쓰고-있는-사람)).
+설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
+
+이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update hotchi-gauge@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.ko.md#업데이트-이미-쓰고-있다면)).
 
 ## 계절 색
 
@@ -44,8 +47,8 @@ Claude Code 터미널의 프롬프트에서:
 
 남은 칸 바탕은 같은 색을 배경 쪽으로 흐리게 섞은 색(chat-theme의 테두리 색)입니다.
 
-- chat-theme에서 계절을 골랐으면(`/theme-chat spring` 같은 고정이든 `auto`든) 그 계절을 따라갑니다. 바꾸면 게이지도 바로 다시 그려집니다
-- chat-theme이 없거나 `default` 팔레트면 날짜로 지금 계절을 고릅니다
+- chat-theme이 있으면 고른 팔레트의 색(차오를 때 Claude 색, 끝나면 내 색)을 따라갑니다. `default`면 Claude 주황으로 차오르다 하늘색으로 끝나고, `mono`면 흰색 → 회색입니다. 바꾸면 게이지도 바로 다시 그려집니다
+- chat-theme이 없으면 날짜로 지금 계절을 고릅니다
 
 ## 명령
 

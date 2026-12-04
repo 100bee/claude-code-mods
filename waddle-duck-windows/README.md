@@ -13,12 +13,15 @@ A mod where, while Claude Code is working (from sending a prompt until the reply
 At the Claude Code prompt in your terminal:
 
 ```
-/plugin install waddle-duck-windows --marketplace 100bee/claude-code-mods
+/plugin marketplace add 100bee/claude-code-mods
+/plugin install waddle-duck-windows@claude-code-mods
 ```
 
-Answer `y` to `Add marketplace?`, and press Enter on the `user` install scope. It works right away, no restart needed. Requires Claude Code v2.1.287 or later.
+The first line (adding the marketplace) is needed only once per computer. If you've already added it, just run the second.
 
-If you already use another mod, run `claude plugin marketplace update claude-code-mods` in your shell first. To update, run `claude plugin update waddle-duck-windows@claude-code-mods`, then `/reload-plugins` ([details](../README.md)).
+Press Enter on the `user` install scope. It works right away, no restart needed. Requires Claude Code v2.1.287 or later.
+
+If you already use another mod, run `claude plugin marketplace update claude-code-mods` in your shell first. To update, run `claude plugin update waddle-duck-windows@claude-code-mods`, then `/reload-plugins` ([details](../README.md#updating-if-you-already-use-them)).
 
 ## Size and ducklings
 

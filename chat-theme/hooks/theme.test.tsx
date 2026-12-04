@@ -139,6 +139,20 @@ test('mono: 나 회색 · Claude 흰색 제목, 입력칸 줄은 기본색', asy
   expect(await titleColor(CLAUDE, /^Claude$/)).toBe('#f2f2f2')
 })
 
+test('다른 mod용 색 역할을 공개한다: 대표색은 보통 Claude 색, 가을만 단풍 빨강', async ($, on) => {
+  engine(on, { palette: 'autumn', style: 'box', isOn: true })
+  const published: any[] = []
+  on('state.set', (_: unknown, e: any) => {
+    published.push(e.value)
+    return { value: { version: published.length } }
+  })
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const read = async () => published.at(-1)
+  expect(await read()).toMatchObject({ palette: 'autumn', claude: { title: '#b5835a' }, user: { title: '#d9453b' }, signature: { title: '#d9453b', border: '#7c322d' } })
+  await $.command.run({ command: 'theme-chat', args: 'mono' } as any)
+  expect((await read()).signature).toEqual({ title: '#f2f2f2', border: '#5a5e66' })
+})
+
 for (const language of ['', 'English', 'Japanese']) {
   test(`언어 '${language}': 영어로 나온다`, async ($, on) => {
     engine(on, { palette: 'spring', style: 'box', isOn: true }, undefined, language)

@@ -15,12 +15,15 @@ CLI(터미널) 전용입니다. 데스크톱 앱 · VS Code에서는 그리지 �
 Claude Code 터미널의 프롬프트에서:
 
 ```
-/plugin install custom-sidebar --marketplace 100bee/claude-code-mods
+/plugin marketplace add 100bee/claude-code-mods
+/plugin install custom-sidebar@claude-code-mods
 ```
 
-`Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상. Git 탭을 쓰려면 git이 설치돼 있어야 합니다.
+첫 줄(마켓플레이스 등록)은 컴퓨터마다 처음 한 번만 하면 됩니다. 이미 등록했다면 둘째 줄만 하세요.
 
-이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update custom-sidebar@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.ko.md#이미-쓰고-있는-사람)).
+설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상. Git 탭을 쓰려면 git이 설치돼 있어야 합니다.
+
+이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update custom-sidebar@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.ko.md#업데이트-이미-쓰고-있다면)).
 
 토큰 웨더와 통합한 버전이라, token-weather를 쓰고 있었다면 `/plugin` › Installed 에서 꺼두세요.
 
@@ -50,7 +53,7 @@ Claude가 답하고 나면 대화가 서버에 잠깐 저장(캐시)됩니다. �
 
 맨 위 줄의 `캐시 42분`이 남은 시간입니다. 1분 안 남으면 주황, 지나면 흐린 `캐시 만료`. 사용량 탭에 막대로도 보입니다.
 
-유지 시간은 Claude Code가 알려주지 않아서 `hooks/register.tsx` 맨 위 `CACHE_TTL_MIN`(기본 60분)으로 시작하고, 5분 넘게 쉬었다 보낸 요청이 캐시에 맞았는지를 보고 60분/5분을 스스로 맞춥니다.
+유지 시간은 Claude Code가 알려주지 않아서 `hooks/settings.ts`의 `CACHE_TTL_MIN`(기본 60분)으로 시작하고, 5분 넘게 쉬었다 보낸 요청이 캐시에 맞았는지를 보고 60분/5분을 스스로 맞춥니다.
 
 ## 색
 
@@ -67,7 +70,7 @@ Claude가 답하고 나면 대화가 서버에 잠깐 저장(캐시)됩니다. �
 
 - 막대 그래프, 구분선이 폭에 맞춰 길어짐 (막대는 너무 길면 읽기 힘들어서 최대 60칸)
 - 90칸 이상이면 두 칸 배치: 사용량 탭은 왼쪽(컨텍스트·구성) | 오른쪽(턴별 증가·비용·한도), 변경 탭은 파일을 누르면 파일 목록 | diff 나란히. 파일 목록도 30개 → 60개까지
-- 기준 칸 수는 `hooks/register.tsx` 맨 위 `WIDE_AT`에서 바꿈
+- 기준 칸 수는 `hooks/settings.ts`의 `WIDE_AT`에서 바꿈
 
 ## 탭
 
@@ -125,11 +128,15 @@ Claude가 답하고 나면 대화가 서버에 잠깐 저장(캐시)됩니다. �
 
 ## 설정 바꾸기
 
-`hooks/register.tsx` 맨 위 "설정" 부분에서
+설정은 `hooks/settings.ts` 한 파일에 모여 있습니다 (설명은 영어 · 한국어).
 - `WARN_AT`, `DANGER_AT`: 컨텍스트 주황·빨강 기준(%), `ORANGE` 등: 색
 - `LIMIT_WARN_AT`, `LIMIT_DANGER_AT`: 한도 게이지 기준(%)
+- `GAUGE_LIGHTEN`: 게이지를 강조색보다 얼마나 밝게 할지 (0~1)
+- `CACHE_TTL_MIN`, `WIDE_AT`: 위 설명 참고
 
 저장하면 바로 다시 로드됩니다.
+
+코드는 역할별로 나뉘어 있습니다: `settings.ts` 설정 · `i18n.ts` 화면 글자(한국어·영어) · `common.tsx` 도우미·색·사용량 · `files.ts` 파일 탭 · `rooms.ts` 채팅방 · `register.tsx` 훅과 화면 그리기.
 
 ## 토큰
 

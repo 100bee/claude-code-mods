@@ -1,6 +1,6 @@
 {
   "name": "season-spinner",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "작업 중 스피너 단어 위로 계절 색 띠가 물결처럼 지나갑니다. chat-theme 계절을 따라갑니다",
   "types": "./types/index.d.ts"
 }

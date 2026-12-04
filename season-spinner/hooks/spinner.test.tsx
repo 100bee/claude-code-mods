@@ -6,6 +6,23 @@ import { expect, mock, test } from 'claude-code/testing'
 const SPINNER = (word = 'Enchanting', message: string | null = null) =>
   ({ plugin: 'season-spinner', component: 'Spinner', props: { word, message, suffix: '…', mode: 'thinking' } }) as const
 
+// chat-theme이 공개하는 색 (palette · user · claude · signature). 팔레트 이름은 스피너가 보지 않음
+const CLAUDE: Record<string, [string, string]> = {
+  default: ['#d97757', '#7b4a3a'],
+  spring: ['#f7a8c4', '#8b6371'],
+  summer: ['#3fa7e0', '#2f637f'],
+  autumn: ['#b5835a', '#6a513c'],
+  winter: ['#a8d8f0', '#637b87'],
+  mono: ['#f2f2f2', '#5a5e66'],
+  // chat-theme에 나중에 생길 팔레트 (스피너는 고치지 않아도 따라가야 함)
+  ocean2: ['#11aabb', '#0a5560'],
+}
+const published = (palette: string) => {
+  const [title, border] = CLAUDE[palette]!
+  const claude = { title, border }
+  return { palette, user: { title: '#ffffff', border: '#777777' }, claude, signature: palette === 'autumn' ? { title: '#d9453b', border: '#7c322d' } : claude }
+}
+
 function engine(on: any, palette: string | null = 'winter', store: Record<string, unknown> = {}, language = '한국어') {
   const clock = mock.clock(on, { now: Date.UTC(2026, 11, 1) })
   on('store.get', (_: unknown, e: any) => ({ value: store[e.key] }))
@@ -18,7 +35,7 @@ function engine(on: any, palette: string | null = 'winter', store: Record<string
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
   on('turn.start', (_: unknown, e: any) => ({ turnId: e.turnId }))
   on('turn.complete', () => ({ text: '' }))
-  on('state.get', { plugin: 'chat-theme' }, () => ({ value: { value: palette ? { palette } : undefined, version: palette ? 1 : 0 } }))
+  on('state.get', { plugin: 'chat-theme' }, () => ({ value: { value: palette ? published(palette) : undefined, version: palette ? 1 : 0 } }))
   return clock
 }
 
@@ -85,7 +102,7 @@ test('chat-theme이 default 팔레트면 Claude 주황 (띠 가장자리는 상�
   const ui = await $.ui.mount({ ...SPINNER(), surface: 'terminal' })
   expect((await ui.find({ type: 'Text', text: /^[·✢*✶✻✽]$/ }))?.props.color).toBe('#d97757')
   expect(await colorOf(ui, /^ \($/)).toBe('#7b4a3a')
-  expect(await $.command.run({ command: 'season-spinner', args: '' })).toMatchObject({ text: expect.stringContaining('Claude 주황') })
+  expect(await $.command.run({ command: 'season-spinner', args: '' } as any)).toMatchObject({ text: expect.stringContaining('Claude 주황') })
 })
 
 test('chat-theme mono면 흰색 띠, 가장자리 회색', async ($, on) => {
@@ -94,6 +111,14 @@ test('chat-theme mono면 흰색 띠, 가장자리 회색', async ($, on) => {
   const ui = await $.ui.mount({ ...SPINNER(), surface: 'terminal' })
   expect((await ui.find({ type: 'Text', text: /^[·✢*✶✻✽]$/ }))?.props.color).toBe('#f2f2f2')
   expect(await colorOf(ui, /^ \($/)).toBe('#5a5e66')
+})
+
+test('chat-theme에 새 팔레트가 생겨도 공개한 대표색을 그대로 따라간다', async ($, on) => {
+  engine(on, 'ocean2')
+  await start($)
+  const ui = await $.ui.mount({ ...SPINNER(), surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /^[·✢*✶✻✽]$/ }))?.props.color).toBe('#11aabb')
+  expect(await $.command.run({ command: 'season-spinner', args: '' } as any)).toMatchObject({ text: expect.stringContaining('ocean2') })
 })
 
 test('chat-theme이 없으면 지금 계절 색 (12월 = 겨울)', async ($, on) => {

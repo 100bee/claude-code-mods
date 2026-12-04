@@ -22,12 +22,15 @@ Claude가 일하는 동안 나오는 스피너 줄(`✻ Enchanting… (14s · �
 Claude Code 터미널의 프롬프트에서:
 
 ```
-/plugin install season-spinner --marketplace 100bee/claude-code-mods
+/plugin marketplace add 100bee/claude-code-mods
+/plugin install season-spinner@claude-code-mods
 ```
 
-`Add marketplace?`에 `y`, 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
+첫 줄(마켓플레이스 등록)은 컴퓨터마다 처음 한 번만 하면 됩니다. 이미 등록했다면 둘째 줄만 하세요.
 
-이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update season-spinner@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.ko.md#이미-쓰고-있는-사람)).
+설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
+
+이미 다른 mod를 쓰고 있다면 셸에서 `claude plugin marketplace update claude-code-mods`를 먼저 하세요. 업데이트는 `claude plugin update season-spinner@claude-code-mods` 뒤에 `/reload-plugins` ([자세히](../README.ko.md#업데이트-이미-쓰고-있다면)).
 
 ## 계절 색
 

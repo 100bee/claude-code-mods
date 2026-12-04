@@ -25,12 +25,15 @@ The `✓ Done` label and command replies follow Claude Code's language setting (
 At the Claude Code prompt in your terminal:
 
 ```
-/plugin install hotchi-gauge --marketplace 100bee/claude-code-mods
+/plugin marketplace add 100bee/claude-code-mods
+/plugin install hotchi-gauge@claude-code-mods
 ```
 
-Answer `y` to `Add marketplace?`, and press Enter on the `user` install scope. It works right away, no restart needed. Requires Claude Code v2.1.287 or later.
+The first line (adding the marketplace) is needed only once per computer. If you've already added it, just run the second.
 
-If you already use another mod, run `claude plugin marketplace update claude-code-mods` in your shell first. To update, run `claude plugin update hotchi-gauge@claude-code-mods`, then `/reload-plugins` ([details](../README.md)).
+Press Enter on the `user` install scope. It works right away, no restart needed. Requires Claude Code v2.1.287 or later.
+
+If you already use another mod, run `claude plugin marketplace update claude-code-mods` in your shell first. To update, run `claude plugin update hotchi-gauge@claude-code-mods`, then `/reload-plugins` ([details](../README.md#updating-if-you-already-use-them)).
 
 ## Seasonal colors
 
@@ -46,8 +49,8 @@ The colors use the same seasonal palettes as chat-theme. The gauge fills in Clau
 
 The background of the remaining cells is the same color muted toward the background (chat-theme's border color).
 
-- If you've picked a season in chat-theme (fixed like `/theme-chat spring`, or `auto`), the gauge follows that season. Changing it redraws the gauge right away
-- Without chat-theme, or with the `default` palette, the current season is picked by date
+- With chat-theme, the gauge follows the picked palette's colors (Claude's color while filling, yours when done): Claude orange to sky blue on `default`, white to gray on `mono`. Changing it redraws the gauge right away
+- Without chat-theme, the current season is picked by date
 
 ## Commands
 

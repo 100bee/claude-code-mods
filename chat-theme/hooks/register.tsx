@@ -1,6 +1,10 @@
 import type { EngineInterface, Register } from 'claude-code'
 
-// ── 팔레트 (/theme-chat 으로 고름) ─────────────────────────
+// ── Palettes (picked with /theme-chat) · 팔레트 ───────────
+// To add a palette, add it to PALETTES (and PROMPT_COLOR below). Other mods follow the colors
+// chat-theme publishes (see types/index.d.ts), so they need no change.
+// title: strong title color, border: the same color mixed 50% toward the background
+// 새 팔레트는 PALETTES(와 아래 PROMPT_COLOR)에만 넣으면 됨. 다른 mod는 공개한 색을 따라가서 안 고쳐도 됨.
 // title: 제목 글자색(진하게), border: 테두리·선 색(같은 색을 배경 쪽으로 50% 섞어 흐리게)
 // 테두리를 흐리게 두면 상자가 덜 시끄럽고 제목만 눈에 들어온다.
 // default(기본값) + 사계절 팔레트. 사계절끼리는 색이 겹치지 않게 골랐다
@@ -8,7 +12,8 @@ import type { EngineInterface, Register } from 'claude-code'
 // mono(무채색)는 0.4.0에 다시 넣음: 나 회색 / Claude 흰색이라 겨울(나 흰색 / Claude 하늘색)과 안 겹침.
 type PaletteName = 'default' | 'spring' | 'summer' | 'autumn' | 'winter' | 'mono'
 type Tone = { title: string; border: string }
-type Palette = { user: Tone; claude: Tone }
+// signature: 이 팔레트의 대표색 (스피너처럼 색 하나만 쓰는 mod용). 기본은 Claude 쪽, 'user'면 내 쪽 색
+type Palette = { user: Tone; claude: Tone; signature?: 'user' }
 const PALETTES: Record<PaletteName, Palette> = {
   // 나: 하늘색 / Claude: 주황 (Claude 브랜드 색에 가까움). 예전 이름 ocean
   default: {
@@ -29,6 +34,8 @@ const PALETTES: Record<PaletteName, Palette> = {
   autumn: {
     user: { title: '#d9453b', border: '#7c322d' },
     claude: { title: '#b5835a', border: '#6a513c' },
+    // 낙엽 갈색은 default 주황과 비슷해서 대표색은 단풍 빨강
+    signature: 'user',
   },
   // 나: 눈 흰색 / Claude: 얼음 하늘색 (밝은 배경 터미널에선 흰색이 흐리게 보일 수 있음)
   winter: {
@@ -70,6 +77,8 @@ const TITLE: Record<Lang, { user: string; claude: string }> = {
   ko: { user: '나', claude: 'Claude' },
   en: { user: 'You', claude: 'Claude' },
 }
+// Columns to leave free at the right edge (Claude Code's own message margin).
+// If line ends wrap onto the next line, raise this by 1-2.
 // 창 너비에서 뺄 칸 수. Claude Code가 메시지 앞에 붙이는 여백만큼 둔다.
 // 줄 끝이 다음 줄로 넘어가 보이면 이 값을 1~2 늘리면 된다.
 const GUTTER = 2
@@ -93,14 +102,17 @@ const displayWidth = (s: string) => {
   return w
 }
 
-// 고른 팔레트 색을 공개: 사이드바 같은 다른 mod가 읽고 색을 맞춘다
+// 고른 팔레트 색을 공개: 다른 mod는 팔레트 이름 대신 이 색(역할)만 쓰면 된다.
+// 그래서 팔레트를 새로 만들 때 chat-theme만 고치면 된다 (types/index.d.ts 참고)
 async function publishColors($: EngineInterface, palette: PaletteName) {
   const p = PALETTES[palette]
+  const signature = p.signature === 'user' ? p.user : p.claude
   await $.state
-    .set({ plugin: 'chat-theme', key: 'colors' } as const, { palette, user: p.user, claude: p.claude })
+    .set({ plugin: 'chat-theme', key: 'colors' } as const, { palette, user: p.user, claude: p.claude, signature })
     .catch(() => {})
 }
 
+// Prompt line color per palette, set with Claude Code's /color (current conversation only).
 // 입력칸 위아래 줄 색: 엔진의 /color 명령으로 바꾼다 (지금 대화에만 적용).
 // /color는 정해진 이름 색만 받음: red blue green yellow purple orange pink cyan default
 const PROMPT_COLOR: Record<PaletteName, string> = {

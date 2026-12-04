@@ -1,15 +1,12 @@
 import type { EngineInterface, Register } from 'claude-code'
 
-// ── 계절 팔레트 ────────────────────────────────────────────
-// chat-theme과 같은 색. 게이지는 Claude 쪽 색으로 채우고, 다 끝나면 내 쪽 색으로 바뀐다.
-//   fill: 채워진 칸 (claude.title)
-//   track: 남은 칸 바탕 (claude.border, 같은 색을 배경 쪽으로 흐리게)
-//   done: 다 끝났을 때 (user.title)
+// ── 색 ────────────────────────────────────────────────────
+// 게이지는 Claude 쪽 색으로 채우고, 다 끝나면 내 쪽 색으로 바뀐다.
+//   fill: 채워진 칸, track: 남은 칸 바탕(같은 색을 배경 쪽으로 흐리게), done: 다 끝났을 때
+// chat-theme이 있으면 공개한 색(claude · user)을 그대로 쓰고, 없을 때만 아래 계절 색을 날짜로 고른다.
 type Season = 'spring' | 'summer' | 'autumn' | 'winter'
-// mono: chat-theme 무채색 팔레트 (계절은 아니지만 같은 자리에서 고름)
-type Look = Season | 'mono'
 type Tone = { fill: string; track: string; done: string }
-const SEASONS: Record<Look, Tone> = {
+const SEASONS: Record<Season, Tone> = {
   // 벚꽃 연분홍으로 차오르다가 새싹 연두로 완료
   spring: { fill: '#f7a8c4', track: '#8b6371', done: '#9fd67a' },
   // 바다 파랑으로 차오르다가 해바라기 노랑으로 완료
@@ -18,34 +15,36 @@ const SEASONS: Record<Look, Tone> = {
   autumn: { fill: '#b5835a', track: '#6a513c', done: '#d9453b' },
   // 얼음 하늘색으로 차오르다가 눈 흰색으로 완료
   winter: { fill: '#a8d8f0', track: '#637b87', done: '#e8eef2' },
-  // 흰색으로 차오르다가 회색으로 완료
-  mono: { fill: '#f2f2f2', track: '#5a5e66', done: '#9aa0a6' },
 }
-const isLook = (v: unknown): v is Look => typeof v === 'string' && v in SEASONS
 // 3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울 (chat-theme auto와 같은 기준)
 const seasonOf = (ms: number): Season => {
   const m = new Date(ms).getMonth() + 1
   return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter'
 }
 
-// chat-theme에서 계절 팔레트(고정이든 auto든)나 mono를 골랐으면 그 색을 따라가고,
-// chat-theme이 없거나 default 팔레트면 날짜로 지금 계절을 고른다.
+// 팔레트 이름으로 색을 고르지 않으므로 chat-theme에 팔레트가 늘어도 여기는 안 고쳐도 된다.
 // 그리는 중에 읽으므로 /theme-chat 으로 바꾸면 게이지도 다시 그려진다.
 // chat-theme이 없어도 게이지는 떠야 해서 의존성으로 묶지 않고 직접 읽는다.
-async function currentSeason($: EngineInterface): Promise<Look> {
+type ChatTone = { title?: unknown; border?: unknown }
+const isTone = (t: ChatTone | undefined): t is { title: string; border: string } =>
+  typeof t?.title === 'string' && typeof t?.border === 'string'
+async function currentTone($: EngineInterface): Promise<Tone> {
   try {
     const { value } = (await $.state.get({ plugin: 'chat-theme', key: 'colors' } as any)) as {
-      value?: { palette?: unknown }
+      value?: { claude?: ChatTone; user?: ChatTone }
     }
-    if (isLook(value?.palette)) return value.palette
+    const { claude, user } = value ?? {}
+    if (isTone(claude) && isTone(user)) return { fill: claude.title, track: claude.border, done: user.title }
   } catch {}
-  return seasonOf(await $.clock.now())
+  return SEASONS[seasonOf(await $.clock.now())]
 }
 
-// ── 게이지 ────────────────────────────────────────────────
+// ── Gauge · 게이지 ────────────────────────────────────────
+// Gauge width in cells · 게이지 칸 수
 const WIDTH = 12
 // 한 칸을 8단계로 나눠 채운다 (1/8칸 ~ 7/8칸)
 const EIGHTHS = ['', '▏', '▎', '▍', '▌', '▋', '▊', '▉']
+// Don't draw the gauge when the status line is narrower than this
 // 상태줄이 이보다 좁으면 게이지를 그리지 않는다
 const MIN_COLUMNS = 30
 
@@ -220,7 +219,7 @@ export const register: Register = on => {
 
     const theirs = await next(e)
     const { Box, Text } = $.ui.resolve(e)
-    const tone = SEASONS[await currentSeason($)]
+    const tone = await currentTone($)
     const isDone = p.done === p.total
     const { full, part, rest } = cells(p.done / p.total)
 

@@ -15,12 +15,15 @@ UI text follows Claude Code's language setting (`/config` → Language): Korean 
 At the Claude Code prompt in your terminal:
 
 ```
-/plugin install custom-sidebar --marketplace 100bee/claude-code-mods
+/plugin marketplace add 100bee/claude-code-mods
+/plugin install custom-sidebar@claude-code-mods
 ```
 
-Answer `y` to `Add marketplace?`, and press Enter on the `user` install scope. It works right away, no restart needed. Requires Claude Code v2.1.287 or later. The Changes tab needs git installed.
+The first line (adding the marketplace) is needed only once per computer. If you've already added it, just run the second.
 
-If you already use another mod, run `claude plugin marketplace update claude-code-mods` in your shell first. To update, run `claude plugin update custom-sidebar@claude-code-mods`, then `/reload-plugins` ([details](../README.md)).
+Press Enter on the `user` install scope. It works right away, no restart needed. Requires Claude Code v2.1.287 or later. The Changes tab needs git installed.
+
+If you already use another mod, run `claude plugin marketplace update claude-code-mods` in your shell first. To update, run `claude plugin update custom-sidebar@claude-code-mods`, then `/reload-plugins` ([details](../README.md#updating-if-you-already-use-them)).
 
 It merges what token-weather did, so if you were using token-weather, turn it off in `/plugin` › Installed.
 
@@ -53,7 +56,7 @@ After Claude replies, the conversation is kept on the server for a while (cached
 
 `cache 42m` in the top line is the time left. Under 1 minute it turns orange; after that it shows a dim `cache expired`. The Usage tab shows it as a bar too.
 
-Claude Code doesn't report the cache lifetime, so it starts from `CACHE_TTL_MIN` (60 minutes by default) at the top of `hooks/register.tsx`. It then adjusts itself between 60 and 5 minutes by checking whether a request sent after a break of more than 5 minutes hit the cache.
+Claude Code doesn't report the cache lifetime, so it starts from `CACHE_TTL_MIN` (60 minutes by default) in `hooks/settings.ts`. It then adjusts itself between 60 and 5 minutes by checking whether a request sent after a break of more than 5 minutes hit the cache.
 
 ## Colors
 
@@ -74,7 +77,7 @@ Widen the sidebar and the layout follows.
   - Usage tab: left (context, breakdown) | right (per-turn growth, cost, limits).
   - Changes tab: click a file to get file list | diff side by side.
   - The file list grows from 30 to 60 entries
-- Change the threshold with `WIDE_AT` at the top of `hooks/register.tsx`
+- Change the threshold with `WIDE_AT` in `hooks/settings.ts`
 
 ## Tabs
 
@@ -167,11 +170,15 @@ Rooms in the same folder switch right in this window. It won't switch while Clau
 
 ## Settings
 
-In the "settings" part at the top of `hooks/register.tsx`:
+All settings are in one file, `hooks/settings.ts` (commented in English and Korean):
 - `WARN_AT`, `DANGER_AT`: context orange/red thresholds (%); `ORANGE` etc.: colors
 - `LIMIT_WARN_AT`, `LIMIT_DANGER_AT`: limit gauge thresholds (%)
+- `GAUGE_LIGHTEN`: how much lighter than the accent the gauges are (0–1)
+- `CACHE_TTL_MIN`, `WIDE_AT`: see above
 
 Saving reloads it right away.
+
+The code is split by job: `settings.ts` settings · `i18n.ts` UI text (Korean and English) · `common.tsx` helpers, colors, usage · `files.ts` Files tab · `rooms.ts` Rooms · `register.tsx` hooks and drawing.
 
 ## Tokens
 

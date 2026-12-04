@@ -9,6 +9,19 @@ const STATUS = {
 const NOV = Date.parse('2026-11-30T12:00:00Z')
 const JUL = Date.parse('2026-07-01T12:00:00Z')
 
+// chat-theme이 공개하는 색 (팔레트 이름은 게이지가 보지 않음)
+const CHAT: Record<string, { user: [string, string]; claude: [string, string] }> = {
+  default: { user: ['#5ec8f2', '#3e7388'], claude: ['#d97757', '#7b4a3a'] },
+  spring: { user: ['#9fd67a', '#5f7a4c'], claude: ['#f7a8c4', '#8b6371'] },
+  mono: { user: ['#9aa0a6', '#4a4e55'], claude: ['#f2f2f2', '#5a5e66'] },
+  // chat-theme에 나중에 생길 팔레트 (게이지는 고치지 않아도 따라가야 함)
+  ocean2: { user: ['#eeee00', '#777700'], claude: ['#11aabb', '#0a5560'] },
+}
+const published = (palette: string) => {
+  const c = CHAT[palette]!
+  return { palette, user: { title: c.user[0], border: c.user[1] }, claude: { title: c.claude[0], border: c.claude[1] } }
+}
+
 function engine(on: any, opts: { store?: Record<string, unknown>; now?: number; chatTheme?: string; language?: string } = {}) {
   mock.store(on, opts.store ?? {})
   mock.clock(on, { now: opts.now ?? NOV })
@@ -20,7 +33,7 @@ function engine(on: any, opts: { store?: Record<string, unknown>; now?: number; 
   // chat-theme이 공개한 팔레트 (엔진 답은 { value: <$.state.get이 돌려줄 값> })
   on('state.get', (_: unknown, e: any) =>
     e.plugin === 'chat-theme' && opts.chatTheme
-      ? { value: { value: { palette: opts.chatTheme } } }
+      ? { value: { value: published(opts.chatTheme) } }
       : { value: { value: undefined } },
   )
   // TaskCreate는 실제처럼 "Task #N created successfully" 글로 답함
@@ -107,9 +120,10 @@ test('서브에이전트의 할 일 목록은 세지 않는다', async ($, on) =
 for (const [label, now, chatTheme, fill] of [
   ['chat-theme 없음, 11월 → 가을 갈색', NOV, undefined, '#b5835a'],
   ['chat-theme 없음, 7월 → 여름 파랑', JUL, undefined, '#3fa7e0'],
-  ['chat-theme default, 7월 → 날짜대로 여름', JUL, 'default', '#3fa7e0'],
+  ['chat-theme default, 7월 → Claude 주황 (날짜와 상관없이 팔레트 색)', JUL, 'default', '#d97757'],
   ['chat-theme spring 고정, 11월 → 봄 분홍', NOV, 'spring', '#f7a8c4'],
   ['chat-theme mono, 11월 → 흰색', NOV, 'mono', '#f2f2f2'],
+  ['chat-theme에 새로 생긴 팔레트 → 공개한 Claude 색', NOV, 'ocean2', '#11aabb'],
 ] as const) {
   test(`계절 색: ${label}`, async ($, on) => {
     engine(on, { now, chatTheme })
@@ -129,6 +143,15 @@ test('완료 색은 내 쪽 색 (가을: 단풍 빨강)', async ($, on) => {
   await todo($, 'completed')
   const ui = await mount($)
   expect(JSON.stringify(await ui.find({ type: 'Text', text: /✓ 완료/ }))).toContain('#d9453b')
+  await ui.unmount()
+})
+
+test('chat-theme이 있으면 완료 색은 공개한 내 색 (mono: 회색)', async ($, on) => {
+  engine(on, { chatTheme: 'mono' })
+  await start($)
+  await todo($, 'completed')
+  const ui = await mount($)
+  expect(JSON.stringify(await ui.find({ type: 'Text', text: /✓ 완료/ }))).toContain('#9aa0a6')
   await ui.unmount()
 })
 

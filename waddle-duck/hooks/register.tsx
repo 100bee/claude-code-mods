@@ -1,10 +1,11 @@
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-// 한 걸음(한 칸 이동)마다 걸리는 시간
+// ── Settings · 설정 ──────────────────────────────────────
+// Time per step (ms) · 한 걸음(한 칸 이동)마다 걸리는 시간
 const TICK_MS = 150
-// 터미널 기본색을 뜻하는 값 (투명처럼 쓰임)
+// The terminal's default color (used like transparent) · 터미널 기본색을 뜻하는 값 (투명처럼 쓰임)
 const DEFAULT = 0x01000000
-// 새끼 오리 수 기본값 (/duck 0 ~ /duck 3 으로 바꿀 수 있음)
+// Default number of ducklings (change with /duck 0 to /duck 3) · 새끼 오리 수 기본값 (/duck 0 ~ /duck 3 으로 바꿀 수 있음)
 const DEFAULT_BABIES = 3
 
 const PALETTE: Record<string, number> = {
