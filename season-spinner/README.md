@@ -31,13 +31,13 @@ If you already use another mod, run `claude plugin marketplace update claude-cod
 
 ## Seasonal colors
 
-If you've picked a seasonal palette in chat-theme (fixed like `/theme-chat spring`, or `auto`), the spinner follows that season, and changing it updates the spinner color right away. Without chat-theme, or with the `default` palette, the current season is picked by date.
+If you've picked a seasonal palette in chat-theme (fixed like `/theme-chat spring`, or `auto`), the spinner follows that season, and changing it updates the spinner color right away. With the `default` palette it uses Claude orange (the same color as the prompt line `/color orange` and the sidebar accent); without chat-theme, the current season is picked by date.
 
 | Season | Band color |
 |---|---|
 | Spring (Mar–May) | cherry-blossom pink `#f7a8c4` |
 | Summer (Jun–Aug) | ocean blue `#3fa7e0` |
-| Autumn (Sep–Nov) | fallen-leaf brown `#b5835a` |
+| Autumn (Sep–Nov) | maple red `#d9453b` |
 | Winter (Dec–Feb) | ice blue `#a8d8f0` |
 
 ## Commands

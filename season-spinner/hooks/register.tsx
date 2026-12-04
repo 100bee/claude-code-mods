@@ -11,18 +11,22 @@ const BAND = 3
 // 별표 프레임: 커졌다 작아졌다. ✳(U+2733)는 Windows 터미널에서 초록 이모지(✳️)로 그려져서 * 로 씀
 const GLYPHS = ['·', '✢', '*', '✶', '✻', '✽', '✻', '✶', '*', '✢']
 
-// 계절 색: chat-theme 팔레트의 Claude 색과 같음 (main 띠 가운데, soft 띠 가장자리)
+// 계절 색: chat-theme 팔레트의 Claude 색과 같음, 가을만 단풍 빨강(내 색) (main 띠 가운데, soft 띠 가장자리)
 type Tone = { main: string; soft: string }
 const SEASONS: Record<Season, Tone> = {
   // 벚꽃 연분홍
   spring: { main: '#f7a8c4', soft: '#8b6371' },
   // 바다 파랑
   summer: { main: '#3fa7e0', soft: '#2f637f' },
-  // 낙엽 갈색
-  autumn: { main: '#b5835a', soft: '#6a513c' },
+  // 단풍 빨강 (낙엽 갈색은 default 주황과 너무 비슷해서)
+  autumn: { main: '#d9453b', soft: '#7c322d' },
   // 얼음 하늘색
   winter: { main: '#a8d8f0', soft: '#637b87' },
 }
+// chat-theme default 팔레트: Claude 주황 (Claude 제목 색 · 상자 테두리 색). 입력칸 /color orange 와 맞춤
+const DEFAULT_TONE: Tone = { main: '#d97757', soft: '#7b4a3a' }
+type Look = Season | 'default'
+const toneOf = (look: Look): Tone => (look === 'default' ? DEFAULT_TONE : SEASONS[look])
 const isSeason = (v: unknown): v is Season => typeof v === 'string' && v in SEASONS
 // 3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울 (chat-theme auto와 같은 기준)
 const seasonOf = (ms: number): Season => {
@@ -33,15 +37,16 @@ const seasonOf = (ms: number): Season => {
 const isOn = atom({ plugin: 'season-spinner', key: 'isOn' } as const, true)
 const tick = atom({ plugin: 'season-spinner', key: 'tick' } as const, 0)
 
-// chat-theme에서 계절 팔레트(고정이든 auto든)를 골랐으면 그 계절, 없거나 default면 날짜로 고름.
+// chat-theme에서 계절 팔레트(고정이든 auto든)를 골랐으면 그 계절, default면 Claude 주황, 없으면 날짜로 고름.
 // 그리는 중에 읽으므로 /theme-chat 으로 바꾸면 스피너 색도 바로 바뀜.
 // chat-theme이 없어도 스피너는 떠야 해서 의존성으로 묶지 않고 직접 읽음
-async function currentSeason($: EngineInterface): Promise<Season> {
+async function currentLook($: EngineInterface): Promise<Look> {
   try {
     const { value } = (await $.state.get({ plugin: 'chat-theme', key: 'colors' } as any)) as {
       value?: { palette?: unknown }
     }
     if (isSeason(value?.palette)) return value.palette
+    if (value?.palette === 'default') return 'default'
   } catch {}
   return seasonOf(await $.clock.now())
 }
@@ -116,14 +121,14 @@ const TEXT = {
     description: '계절 스피너: /season-spinner on|off',
     turnedOn: '계절 스피너를 켰어요.',
     turnedOff: '계절 스피너를 껐어요. 원래 스피너로 돌아가요.',
-    seasons: { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울' } as Record<Season, string>,
+    seasons: { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울', default: 'Claude 주황' } as Record<Look, string>,
     status: (on: boolean, season: string) => `계절 스피너: ${on ? '켜짐' : '꺼짐'} · 지금 ${season} 색. /season-spinner on · off`,
   },
   en: {
     description: 'Season spinner: /season-spinner on|off',
     turnedOn: 'Season spinner is on.',
     turnedOff: 'Season spinner is off. Back to the original spinner.',
-    seasons: { spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter' } as Record<Season, string>,
+    seasons: { spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter', default: 'Claude orange' } as Record<Look, string>,
     status: (on: boolean, season: string) => `Season spinner: ${on ? 'on' : 'off'} · ${season} colors now. /season-spinner on · off`,
   },
 }
@@ -195,8 +200,8 @@ export const register: Register = on => {
       await $.store.set('isOn', want)
       return { text: want ? TEXT[lang].turnedOn : TEXT[lang].turnedOff }
     }
-    const season = await currentSeason($)
-    return { text: TEXT[lang].status(await read($, isOn), TEXT[lang].seasons[season]) }
+    const look = await currentLook($)
+    return { text: TEXT[lang].status(await read($, isOn), TEXT[lang].seasons[look]) }
   })
 
   // /config에서 언어를 바꾸면 명령 안내도 따라감
@@ -215,7 +220,7 @@ export const register: Register = on => {
     if (e.surface !== 'terminal' || !(await read($, isOn))) return next(e)
     const { Text } = $.ui.resolve(e)
     const t = await read($, tick)
-    const tone = SEASONS[await currentSeason($)]
+    const tone = toneOf(await currentLook($))
     const now = await $.clock.now()
     // 턴 밖에서 스피너가 뜨는 경우(압축 등)에도 시간이 흐르게
     if (live.startedAt === null || !live.ticker) await startTicker($)

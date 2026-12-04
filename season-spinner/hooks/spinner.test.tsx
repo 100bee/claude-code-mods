@@ -71,8 +71,25 @@ test('chat-theme 팔레트를 따라가고, 없으면 날짜(12월 = 겨울)로 
   expect((await ui.find({ type: 'Text', text: /^[·✢*✶✻✽]$/ }))?.props.color).toBe('#f7a8c4')
 })
 
-test('chat-theme이 default 팔레트거나 없으면 지금 계절 색', async ($, on) => {
+test('가을은 단풍 빨강 (default 주황과 구분되게)', async ($, on) => {
+  engine(on, 'autumn')
+  await start($)
+  const ui = await $.ui.mount({ ...SPINNER(), surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /^[·✢*✶✻✽]$/ }))?.props.color).toBe('#d9453b')
+  expect(await colorOf(ui, /^ \($/)).toBe('#7c322d')
+})
+
+test('chat-theme이 default 팔레트면 Claude 주황 (띠 가장자리는 상자 테두리 색)', async ($, on) => {
   engine(on, 'default')
+  await start($)
+  const ui = await $.ui.mount({ ...SPINNER(), surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /^[·✢*✶✻✽]$/ }))?.props.color).toBe('#d97757')
+  expect(await colorOf(ui, /^ \($/)).toBe('#7b4a3a')
+  expect(await $.command.run({ command: 'season-spinner', args: '' })).toMatchObject({ text: expect.stringContaining('Claude 주황') })
+})
+
+test('chat-theme이 없으면 지금 계절 색 (12월 = 겨울)', async ($, on) => {
+  engine(on, null)
   await start($)
   const ui = await $.ui.mount({ ...SPINNER(), surface: 'terminal' })
   expect((await ui.find({ type: 'Text', text: /^[·✢*✶✻✽]$/ }))?.props.color).toBe('#a8d8f0')
