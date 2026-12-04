@@ -25,8 +25,10 @@ const SEASONS: Record<Season, Tone> = {
 }
 // chat-theme default 팔레트: Claude 주황 (Claude 제목 색 · 상자 테두리 색). 입력칸 /color orange 와 맞춤
 const DEFAULT_TONE: Tone = { main: '#d97757', soft: '#7b4a3a' }
-type Look = Season | 'default'
-const toneOf = (look: Look): Tone => (look === 'default' ? DEFAULT_TONE : SEASONS[look])
+// chat-theme mono(무채색) 팔레트: 흰색 띠, 가장자리 회색
+const MONO_TONE: Tone = { main: '#f2f2f2', soft: '#5a5e66' }
+type Look = Season | 'default' | 'mono'
+const toneOf = (look: Look): Tone => (look === 'default' ? DEFAULT_TONE : look === 'mono' ? MONO_TONE : SEASONS[look])
 const isSeason = (v: unknown): v is Season => typeof v === 'string' && v in SEASONS
 // 3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울 (chat-theme auto와 같은 기준)
 const seasonOf = (ms: number): Season => {
@@ -46,7 +48,7 @@ async function currentLook($: EngineInterface): Promise<Look> {
       value?: { palette?: unknown }
     }
     if (isSeason(value?.palette)) return value.palette
-    if (value?.palette === 'default') return 'default'
+    if (value?.palette === 'default' || value?.palette === 'mono') return value.palette
   } catch {}
   return seasonOf(await $.clock.now())
 }
@@ -121,14 +123,14 @@ const TEXT = {
     description: '계절 스피너: /season-spinner on|off',
     turnedOn: '계절 스피너를 켰어요.',
     turnedOff: '계절 스피너를 껐어요. 원래 스피너로 돌아가요.',
-    seasons: { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울', default: 'Claude 주황' } as Record<Look, string>,
+    seasons: { spring: '봄', summer: '여름', autumn: '가을', winter: '겨울', default: 'Claude 주황', mono: '무채색' } as Record<Look, string>,
     status: (on: boolean, season: string) => `계절 스피너: ${on ? '켜짐' : '꺼짐'} · 지금 ${season} 색. /season-spinner on · off`,
   },
   en: {
     description: 'Season spinner: /season-spinner on|off',
     turnedOn: 'Season spinner is on.',
     turnedOff: 'Season spinner is off. Back to the original spinner.',
-    seasons: { spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter', default: 'Claude orange' } as Record<Look, string>,
+    seasons: { spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter', default: 'Claude orange', mono: 'mono' } as Record<Look, string>,
     status: (on: boolean, season: string) => `Season spinner: ${on ? 'on' : 'off'} · ${season} colors now. /season-spinner on · off`,
   },
 }

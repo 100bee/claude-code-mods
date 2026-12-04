@@ -39,6 +39,8 @@ If you've picked a seasonal palette in chat-theme (fixed like `/theme-chat sprin
 | Summer (Jun–Aug) | ocean blue `#3fa7e0` |
 | Autumn (Sep–Nov) | maple red `#d9453b` |
 | Winter (Dec–Feb) | ice blue `#a8d8f0` |
+| chat-theme `default` | Claude orange `#d97757` |
+| chat-theme `mono` | white `#f2f2f2` |
 
 ## Commands
 

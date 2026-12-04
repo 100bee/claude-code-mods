@@ -22,9 +22,9 @@
   <text x="20.0" y="648.4" fill="#d4d4d4" xml:space="preserve">◧ 사이드바 닫기</text>
   <text x="162.8" y="648.4" fill="#6e737b" xml:space="preserve">ctx ▕</text>
   <rect x="204.8" y="639.0" width="226.8" height="10" rx="2" fill="#7b4a3a" opacity="0.55"/>
-  <rect x="204.8" y="639.0" width="92.4" height="10" rx="2" fill="#d97757"/>
+  <rect x="204.8" y="639.0" width="92.4" height="10" rx="2" fill="#e6a792"/>
   <text x="431.6" y="648.4" fill="#6e737b" xml:space="preserve">▏</text>
-  <text x="440.0" y="648.4" fill="#d97757" xml:space="preserve"> 42%</text>
+  <text x="440.0" y="648.4" fill="#e6a792" xml:space="preserve"> 42%</text>
   <rect x="24.2" y="664.0" width="512.4" height="40.0" rx="6" fill="none" stroke="#3a3d43" stroke-width="1.4"/>
   <text x="36.8" y="688.4" fill="#d4d4d4" xml:space="preserve">&gt; </text>
   <rect x="561.8" y="64.0" width="411.6" height="640.0" rx="6" fill="none" stroke="#3a3d43" stroke-width="1.4"/>
@@ -32,7 +32,7 @@
   <text x="574.4" y="68.4" fill="#d4d4d4" xml:space="preserve"> 사이드바 </text>
   <text x="574.4" y="88.4" fill="#d97757" xml:space="preserve">▣ </text>
   <text x="591.2" y="88.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">my-app</text>
-  <text x="658.4" y="88.4" fill="#7fb069" xml:space="preserve">ctx 42%</text>
+  <text x="658.4" y="88.4" fill="#e6a792" xml:space="preserve">ctx 42%</text>
   <text x="734.0" y="88.4" fill="#6e737b" xml:space="preserve">캐시 42분</text>
   <text x="826.4" y="88.4" fill="#6e737b" xml:space="preserve">경로 복사</text>
   <text x="574.4" y="108.4" fill="#6e737b" xml:space="preserve">~/projects/my-app</text>
@@ -56,8 +56,8 @@
   <text x="574.4" y="228.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">컨텍스트</text>
   <text x="641.6" y="228.4" fill="#7b4a3a" xml:space="preserve"> ─────────────────────────────────────</text>
   <rect x="574.4" y="239.0" width="336.0" height="10" rx="2" fill="#2a2d33"/>
-  <rect x="574.4" y="239.0" width="141.1" height="10" rx="2" fill="#7fb069"/>
-  <text x="910.4" y="248.4" fill="#7fb069" xml:space="preserve"> 42%</text>
+  <rect x="574.4" y="239.0" width="141.1" height="10" rx="2" fill="#e6a792"/>
+  <text x="910.4" y="248.4" fill="#e6a792" xml:space="preserve"> 42%</text>
   <text x="574.4" y="268.4" fill="#6e737b" xml:space="preserve">84.0k / 200.0k 토큰</text>
   <text x="574.4" y="308.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">구성</text>
   <text x="608.0" y="308.4" fill="#7b4a3a" xml:space="preserve"> ─────────────────────────────────────────</text>
@@ -92,7 +92,7 @@
   <text x="574.4" y="608.4" fill="#d4d4d4" xml:space="preserve">세션 비용  $1.23</text>
   <text x="574.4" y="628.4" fill="#d4d4d4" xml:space="preserve">5시간</text>
   <rect x="650.0" y="619.0" width="260.4" height="10" rx="2" fill="#2a2d33"/>
-  <rect x="650.0" y="619.0" width="109.4" height="10" rx="2" fill="#7fb069"/>
+  <rect x="650.0" y="619.0" width="109.4" height="10" rx="2" fill="#e6a792"/>
   <text x="910.4" y="628.4" fill="#d4d4d4" xml:space="preserve"> 42%</text>
   <text x="650.0" y="648.4" fill="#6e737b" xml:space="preserve">2시간 10분 후 리셋</text>
 </svg>

@@ -55,13 +55,14 @@ AuthService.java line 42 is missing the token expiry check.
 
 - `/theme-chat default`: you sky blue / Claude orange (default)
 - `/theme-chat spring | summer | autumn | winter`: seasonal palettes (picking one locks that season)
+- `/theme-chat mono`: monochrome. You gray / Claude white
 - `/theme-chat auto`: the palette for the current season, by date. Spring Mar–May, summer Jun–Aug, autumn Sep–Nov, winter Dec–Feb
 - `/theme-chat box`: wrap in a rounded box (default)
 - `/theme-chat line`: wrap with colored rules above and below only. The message width doesn't shrink, and copied text doesn't pick up border characters
 - `/theme-chat on | off`: turn on/off
 - `/theme-chat`: show the current settings
 
-When you change the palette or turn the theme on/off, the color of the lines above and below the input box also changes, via Claude Code's `/color`. `/color` only accepts a fixed set of named colors, so each palette is mapped to the closest one: default → `orange`, spring → `pink`, summer → `blue`, autumn and winter → default color, off → default color. `/color` only applies to the current conversation, so it is set again when a new conversation starts (autumn and winter are left alone). Switching style (box/line) does not touch the line color. If you change the color yourself with `/color` mid-conversation, it goes back to the palette color when you pick a palette again or start a new conversation.
+When you change the palette or turn the theme on/off, the color of the lines above and below the input box also changes, via Claude Code's `/color`. `/color` only accepts a fixed set of named colors, so each palette is mapped to the closest one: default → `orange`, spring → `pink`, summer → `blue`, autumn, winter and mono → default color, off → default color. `/color` only applies to the current conversation, so it is set again when a new conversation starts (autumn, winter and mono are left alone). Switching style (box/line) does not touch the line color. If you change the color yourself with `/color` mid-conversation, it goes back to the palette color when you pick a palette again or start a new conversation.
 
 | Palette | You | Claude |
 |---|---|---|
@@ -70,6 +71,7 @@ When you change the palette or turn the theme on/off, the color of the lines abo
 | summer | sunflower yellow `#ffd23f` | ocean blue `#3fa7e0` |
 | autumn | maple red `#d9453b` | fallen-leaf brown `#b5835a` |
 | winter | snow white `#e8eef2` | ice blue `#a8d8f0` |
+| mono | gray `#9aa0a6` | white `#f2f2f2` |
 
 The seasonal colors were chosen so they don't overlap. Winter's snow white can look faint in terminals with a light background.
 
@@ -83,6 +85,10 @@ If Box or Text receives even one prop it doesn't accept, Claude Code skips that 
 You can change the colors in `PALETTES` in `hooks/register.tsx`.
 
 ## Changes
+
+### 0.4.0
+
+- New monochrome palette `mono` (you gray / Claude white, default prompt lines). The sidebar, spinner and gauge follow it too
 
 ### 0.3.0
 

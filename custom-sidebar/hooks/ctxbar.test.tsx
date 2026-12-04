@@ -48,12 +48,12 @@ async function band($: any, bodyColumns = 120) {
   return $.ui.mount({ ...BAND, props: { ...BAND.props, bodyColumns }, surface: 'terminal' })
 }
 
-test('평소엔 막대와 %만 보이고 chat-theme의 Claude 색을 쓴다', async ($, on) => {
+test('평소엔 막대와 %만 보이고 chat-theme의 Claude 색을 밝게 쓴다', async ($, on) => {
   engine(on, 6)
   const ui = await band($)
   const fill = await ui.find({ type: 'Text', text: /^█+$/ })
   expect(fill?.text?.length).toBe(Math.round(0.06 * (await barLen(ui))))
-  expect(fill?.props.color).toBe('#a8d8f0')
+  expect(fill?.props.color).toBe('#c6e6f5')
   expect((await ui.find({ type: 'Text', text: /^░+$/ }))?.props.color).toBe('#334455')
   expect(await ui.find({ type: 'Text', text: / 6%/ })).toBeTruthy()
   // 토큰 숫자는 빠짐
@@ -77,14 +77,14 @@ test('70% 넘으면 빨강, 막대가 그만큼 참', async ($, on) => {
 test('chat-theme이 없으면 기본 주황을 쓴다', async ($, on) => {
   engine(on, 6, null)
   const ui = await band($)
-  expect((await ui.find({ type: 'Text', text: /^█+$/ }))?.props.color).toBe('#d97757')
+  expect((await ui.find({ type: 'Text', text: /^█+$/ }))?.props.color).toBe('#e6a792')
 })
 
 test('사이드바가 열려 있어도 막대가 보인다', async ($, on) => {
   engine(on, 6, THEME, true)
   const ui = await band($)
   expect(await ui.find({ type: 'Button', key: 'toggle-side' })).toBeTruthy()
-  expect((await ui.find({ type: 'Text', text: /^█+$/ }))?.props.color).toBe('#a8d8f0')
+  expect((await ui.find({ type: 'Text', text: /^█+$/ }))?.props.color).toBe('#c6e6f5')
 })
 
 test('l 이면 줄 폭에 맞춰 막대가 길어지고 줄어든다 (사이드바를 붙여 열면 짧아짐)', async ($, on) => {

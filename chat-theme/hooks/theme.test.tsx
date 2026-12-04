@@ -104,7 +104,7 @@ test('팔레트를 바꾸면 입력칸 줄 색(/color)도 같이 바뀐다', asy
   expect(colors).toEqual(['pink', 'blue', 'default', 'default', 'orange', 'default', 'orange'])
 })
 
-for (const palette of ['autumn', 'winter']) {
+for (const palette of ['autumn', 'winter', 'mono']) {
   test(`${palette} 팔레트로 시작하면 줄 색을 건드리지 않는다`, async ($, on) => {
     const colors: string[] = []
     engine(on, { palette, style: 'box', isOn: true })
@@ -116,6 +116,28 @@ for (const palette of ['autumn', 'winter']) {
     expect(colors).toEqual([])
   })
 }
+
+test('mono: 나 회색 · Claude 흰색 제목, 입력칸 줄은 기본색', async ($, on) => {
+  const colors: string[] = []
+  const clock = engine(on, { palette: 'spring', style: 'box', isOn: true })
+  on('command.run', { command: 'color' }, (_: unknown, e: any) => {
+    colors.push(e.args)
+    return { text: '' }
+  })
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const r = (await $.command.run({ command: 'theme-chat', args: 'mono' } as any)) as any
+  await clock.advance(0)
+  expect(JSON.stringify(r)).toContain('팔레트 mono,')
+  expect(colors).toEqual(['pink', 'default'])
+  const titleColor = async (row: any, text: RegExp) => {
+    const ui = await $.ui.mount({ ...row, surface: 'terminal' })
+    const c = (await ui.find({ type: 'Text', text }))?.props.color
+    await ui.unmount()
+    return c
+  }
+  expect(await titleColor(USER, /^나$/)).toBe('#9aa0a6')
+  expect(await titleColor(CLAUDE, /^Claude$/)).toBe('#f2f2f2')
+})
 
 for (const language of ['', 'English', 'Japanese']) {
   test(`언어 '${language}': 영어로 나온다`, async ($, on) => {

@@ -31,7 +31,7 @@ It merges what token-weather did, so if you were using token-weather, turn it of
 - The `◧ Sidebar` button above the prompt: open/close. Next to it is a context bar `ctx ▕█░░░░░░░░░…░░░░▏ 6%`.
   - Pick its length with `/side ctx s` (10 cells) · `m` (30, default) · `l` (to the end of the row); the choice is remembered.
   - On a narrow row it gets shorter, so it shrinks when the sidebar is docked beside it.
-  - It uses the chat-theme palette color normally, yellow from 50%, red from 70%
+  - It uses a lighter tint of the chat-theme palette color normally, yellow from 50%, red from 70%
 - `/side <number>` (or a tab name): opens that tab and moves focus into the sidebar. Inside, the number keys switch tabs and `Esc` returns to the prompt
 
 ## Top: current folder
@@ -62,7 +62,8 @@ Claude Code doesn't report the cache lifetime, so it starts from `CACHE_TTL_MIN`
 - The accent color **follows the chat-theme palette**. It is used for the current tab, the folder icon, the breakdown bars, the per-turn graph and the `●` on files Claude edited.
   - Switch with something like `/theme-chat winter` and the sidebar changes right away.
   - With chat-theme off it uses Claude orange
-- Green, orange and red are only used for status (context and limit gauges, Git file status). Section titles are bold, no color
+- The context and limit gauges and the `ctx 42%` text use a lighter tint of the accent color normally (35% toward white, `GAUGE_LIGHTEN`), so they stand apart from the cache bar and graphs. They turn orange or red only when it matters
+- Green and red are otherwise only used for status (Git file status, ✓ ✗ on the Activity tab). Section titles are bold, no color
 
 ## When it's wide
 
@@ -79,7 +80,7 @@ Widen the sidebar and the layout follows.
 
 1. **Usage**
    - The context gauge, breakdown by category, a per-turn growth graph, session cost, and the 5-hour and 7-day limits with reset times.
-   - Context is green under 50%, orange from 50%, red from 70% (with a warning and a `Compact (/compact)` button).
+   - Context is the palette color (lighter) under 50%, orange from 50%, red from 70% (with a warning and a `Compact (/compact)` button).
    - Limit gauges turn orange at 80% and red at 90%
 2. **Rooms**: chats you saved under a name; click to switch (see below)
 3. **Changes**: the branch with ahead/behind counts, and the list of changed files (● marks files Claude edited in this session). Click a file to see its diff

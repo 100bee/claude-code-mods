@@ -42,6 +42,7 @@ The colors use the same seasonal palettes as chat-theme. The gauge fills in Clau
 | Summer (Jun–Aug) | ocean blue `#3fa7e0` | sunflower yellow `#ffd23f` |
 | Autumn (Sep–Nov) | fallen-leaf brown `#b5835a` | maple red `#d9453b` |
 | Winter (Dec–Feb) | ice blue `#a8d8f0` | snow white `#e8eef2` |
+| chat-theme `mono` | white `#f2f2f2` | gray `#9aa0a6` |
 
 The background of the remaining cells is the same color muted toward the background (chat-theme's border color).
 

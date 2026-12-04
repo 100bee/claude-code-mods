@@ -123,8 +123,8 @@ chat-theme은 다른 mod들의 **색 기준**입니다. `/theme-chat spring`처�
 
 | mod | chat-theme을 따라 바뀌는 것 | chat-theme이 없거나 `default`일 때 |
 |---|---|---|
-| custom-sidebar | 강조색(탭, 막대, 그래프), 프롬프트 위 ctx 막대 | Claude 주황 |
-| season-spinner | 스피너 별표 · 단어 띠 · 괄호 안 숫자 색 | 날짜로 지금 계절 색 |
+| custom-sidebar | 강조색(탭, 막대, 그래프), 컨텍스트·한도 게이지(같은 색을 밝게), 프롬프트 위 ctx 막대 | Claude 주황 |
+| season-spinner | 스피너 별표 · 단어 띠 · 괄호 안 숫자 색 | `default`면 Claude 주황, 없으면 날짜로 지금 계절 색 |
 | hotchi-gauge | 게이지 색 (차오를 때 Claude 색, 끝나면 내 색) | 날짜로 지금 계절 색 |
 | waddle-duck | 오리 옷과 바닥 · 날씨 (봄 벚꽃, 여름 튜브, 가을 목도리, 겨울 털모자) | 맨몸 + 잔디 |
 
@@ -135,6 +135,7 @@ chat-theme은 다른 mod들의 **색 기준**입니다. `/theme-chat spring`처�
 | `summer` 여름 | 해바라기 노랑 | 바다 파랑 | `blue` |
 | `autumn` 가을 | 단풍 빨강 | 낙엽 갈색 | 기본색 |
 | `winter` 겨울 | 눈 흰색 | 얼음 하늘색 | 기본색 |
+| `mono` 무채색 | 회색 | 흰색 | 기본색 |
 
 입력칸 위아래 줄 색은 Claude Code의 `/color`로 바꾸는 거라 정해진 이름 색만 쓸 수 있어서, 팔레트마다 가장 가까운 색으로 맞췄습니다.
 
@@ -152,7 +153,7 @@ chat-theme 없이 하나씩 써도 모두 동작합니다. 색만 위 표의 오
 
 | 명령 | 하는 일 |
 |---|---|
-| `/theme-chat default` · `spring` · `summer` · `autumn` · `winter` | 팔레트 고르기 (기본 `default`) |
+| `/theme-chat default` · `spring` · `summer` · `autumn` · `winter` · `mono` | 팔레트 고르기 (기본 `default`) |
 | `/theme-chat auto` | 날짜에 맞는 계절 팔레트 |
 | `/theme-chat box` · `line` | 둥근 상자(기본) / 위아래 줄만 |
 | `/theme-chat on` · `off` | 켜기 · 끄기 |

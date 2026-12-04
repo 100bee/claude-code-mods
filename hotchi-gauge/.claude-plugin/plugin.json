@@ -1,5 +1,5 @@
 {
   "name": "hotchi-gauge",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "상태줄에 할 일 진행률을 1/8칸씩 차오르는 게이지로 보여주고, 색은 계절(chat-theme 팔레트)을 따라갑니다"
 }

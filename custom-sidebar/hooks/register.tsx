@@ -17,7 +17,23 @@ const RED = '#e5534b'
 const YELLOW = '#e0b84a'
 // 강조색: 현재 탭, 폴더 아이콘, 구성 막대·그래프, Claude가 고친 파일 표시.
 // chat-theme mod가 켜져 있으면 /theme-chat 으로 고른 팔레트를 따라가고, 없으면 이 값(Claude 주황)을 씀
-const FALLBACK_ACCENT = { main: '#d97757', soft: '#7b4a3a' }
+// gauge: 컨텍스트·한도 게이지의 평소 색 = 강조색을 흰색 쪽으로 GAUGE_LIGHTEN 만큼 섞은 밝은 색
+// (같은 색이면 캐시 막대·그래프와 구분이 안 돼서). 위험할 때는 노랑·빨강
+const GAUGE_LIGHTEN = 0.35
+const lighten = (hex: string, t: number) => {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex)
+  if (!m) return hex
+  const n = parseInt(m[1]!, 16)
+  return (
+    '#' +
+    [16, 8, 0]
+      .map(sh => (n >> sh) & 255)
+      .map(v => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0'))
+      .join('')
+  )
+}
+const accentOf = (main: string, soft: string): Accent => ({ main, soft, gauge: lighten(main, GAUGE_LIGHTEN) })
+const FALLBACK_ACCENT = accentOf('#d97757', '#7b4a3a')
 // 요금제 한도 게이지 색 기준 (%): 한도는 50%가 위험하진 않아서 따로 둠
 const LIMIT_WARN_AT = 80
 const LIMIT_DANGER_AT = 90
@@ -516,10 +532,11 @@ const bar = (ratio: number, width: number) => {
   const filled = Math.round(Math.max(0, Math.min(1, ratio)) * width)
   return '█'.repeat(filled) + '░'.repeat(width - filled)
 }
-const levelColor = (percent: number) =>
-  percent >= DANGER_AT ? RED : percent >= WARN_AT ? ORANGE : GREEN
-const limitColor = (percent: number) =>
-  percent >= LIMIT_DANGER_AT ? RED : percent >= LIMIT_WARN_AT ? ORANGE : GREEN
+// 평소(normal)는 팔레트의 밝은 게이지 색, 위험하면 주황·빨강
+const levelColor = (percent: number, normal: string) =>
+  percent >= DANGER_AT ? RED : percent >= WARN_AT ? ORANGE : normal
+const limitColor = (percent: number, normal: string) =>
+  percent >= LIMIT_DANGER_AT ? RED : percent >= LIMIT_WARN_AT ? ORANGE : normal
 const SPARK = '▁▂▃▄▅▆▇█'
 const spark = (values: number[]) => {
   const max = Math.max(1, ...values)
@@ -653,7 +670,7 @@ function runsOf(cells: number[]): { state: number; len: number }[] {
 }
 
 // chat-theme이 공개한 팔레트 색 읽기. 그리는 중에 읽으면 테마를 바꿀 때 사이드바도 다시 그려짐
-type Accent = { main: string; soft: string }
+type Accent = { main: string; soft: string; gauge: string }
 async function readAccent($: EngineInterface): Promise<Accent> {
   try {
     // chat-theme이 없어도 사이드바는 떠야 해서 의존성으로 묶지 않고 직접 읽음
@@ -661,7 +678,7 @@ async function readAccent($: EngineInterface): Promise<Accent> {
       value?: { claude?: { title?: unknown; border?: unknown } }
     }
     const c = value?.claude
-    if (typeof c?.title === 'string' && typeof c?.border === 'string') return { main: c.title, soft: c.border }
+    if (typeof c?.title === 'string' && typeof c?.border === 'string') return accentOf(c.title, c.border)
   } catch {}
   return FALLBACK_ACCENT
 }
@@ -688,7 +705,7 @@ function ctxBarWidth(bodyColumns: number, size: CtxSize) {
 function ctxBarColors(percent: number, accent: Accent) {
   if (percent >= DANGER_AT) return { fill: RED, empty: accent.soft }
   if (percent >= WARN_AT) return { fill: YELLOW, empty: accent.soft }
-  return { fill: accent.main, empty: accent.soft }
+  return { fill: accent.gauge, empty: accent.soft }
 }
 function ctxBar(Text: any, percent: number, accent: Accent, width: number) {
   const p = Math.max(0, Math.min(100, percent))
@@ -1927,7 +1944,7 @@ export const register: Register = on => {
         <Box flexDirection="column" rowGap={1} {...(wide ? { width: colW } : {})}>
           <Box flexDirection="column">
             {heading(T().context, colW)}
-            <Text color={levelColor(u.percent)}>
+            <Text color={levelColor(u.percent, accent.gauge)}>
               {bar(u.percent / 100, barW)} {u.percent}%
             </Text>
             <Text dimColor>{T().tokens(k(u.tokens), k(u.window))}</Text>
@@ -2010,7 +2027,7 @@ export const register: Register = on => {
                   <Box width={8}>
                     <Text>{T().limits[l.kind] ?? l.kind}</Text>
                   </Box>
-                  <Text color={limitColor(l.percentUsed)}>{bar(l.percentUsed / 100, limitW)}</Text>
+                  <Text color={limitColor(l.percentUsed, accent.gauge)}>{bar(l.percentUsed / 100, limitW)}</Text>
                   <Text>{Math.round(l.percentUsed)}%</Text>
                 </Box>
                 {l.resetsAt && <Text dimColor>{'         ' + untilText(l.resetsAt, now)}</Text>}
@@ -2746,7 +2763,7 @@ export const register: Register = on => {
             <Text weight="semibold">{folder || T().checkingFolder}</Text>
           </Text>
         </Box>
-        {ctx && <Text color={levelColor(ctx.percent)}>ctx {ctx.percent}%</Text>}
+        {ctx && <Text color={levelColor(ctx.percent, accent.gauge)}>ctx {ctx.percent}%</Text>}
         {left !== null && (
           <Text color={cacheColor} dimColor={cacheColor === undefined}>
             {cacheText(left)}

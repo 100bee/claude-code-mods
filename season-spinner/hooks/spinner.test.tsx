@@ -88,6 +88,14 @@ test('chat-theme이 default 팔레트면 Claude 주황 (띠 가장자리는 상�
   expect(await $.command.run({ command: 'season-spinner', args: '' })).toMatchObject({ text: expect.stringContaining('Claude 주황') })
 })
 
+test('chat-theme mono면 흰색 띠, 가장자리 회색', async ($, on) => {
+  engine(on, 'mono')
+  await start($)
+  const ui = await $.ui.mount({ ...SPINNER(), surface: 'terminal' })
+  expect((await ui.find({ type: 'Text', text: /^[·✢*✶✻✽]$/ }))?.props.color).toBe('#f2f2f2')
+  expect(await colorOf(ui, /^ \($/)).toBe('#5a5e66')
+})
+
 test('chat-theme이 없으면 지금 계절 색 (12월 = 겨울)', async ($, on) => {
   engine(on, null)
   await start($)

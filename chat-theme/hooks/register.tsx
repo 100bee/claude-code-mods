@@ -5,7 +5,8 @@ import type { EngineInterface, Register } from 'claude-code'
 // 테두리를 흐리게 두면 상자가 덜 시끄럽고 제목만 눈에 들어온다.
 // default(기본값) + 사계절 팔레트. 사계절끼리는 색이 겹치지 않게 골랐다
 // (예전 sunset·forest·mono·catppuccin·dracula·nord는 겹쳐서 지움, ocean은 default로 이름만 바꿈).
-type PaletteName = 'default' | 'spring' | 'summer' | 'autumn' | 'winter'
+// mono(무채색)는 0.4.0에 다시 넣음: 나 회색 / Claude 흰색이라 겨울(나 흰색 / Claude 하늘색)과 안 겹침.
+type PaletteName = 'default' | 'spring' | 'summer' | 'autumn' | 'winter' | 'mono'
 type Tone = { title: string; border: string }
 type Palette = { user: Tone; claude: Tone }
 const PALETTES: Record<PaletteName, Palette> = {
@@ -33,6 +34,11 @@ const PALETTES: Record<PaletteName, Palette> = {
   winter: {
     user: { title: '#e8eef2', border: '#838688' },
     claude: { title: '#a8d8f0', border: '#637b87' },
+  },
+  // 무채색: 나 회색 / Claude 흰색, 테두리는 어두운 회색
+  mono: {
+    user: { title: '#9aa0a6', border: '#4a4e55' },
+    claude: { title: '#f2f2f2', border: '#5a5e66' },
   },
 }
 const PALETTE_NAMES = Object.keys(PALETTES) as PaletteName[]
@@ -103,6 +109,8 @@ const PROMPT_COLOR: Record<PaletteName, string> = {
   summer: 'blue',
   autumn: 'default',
   winter: 'default',
+  // 회색·흰색 이름 색이 없어서 기본색(회색 줄)
+  mono: 'default',
 }
 async function applyPromptColor($: EngineInterface, color: string) {
   // 팀원 세션처럼 /color를 못 쓰는 곳이면 조용히 넘어감

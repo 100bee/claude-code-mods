@@ -109,6 +109,7 @@ for (const [label, now, chatTheme, fill] of [
   ['chat-theme 없음, 7월 → 여름 파랑', JUL, undefined, '#3fa7e0'],
   ['chat-theme default, 7월 → 날짜대로 여름', JUL, 'default', '#3fa7e0'],
   ['chat-theme spring 고정, 11월 → 봄 분홍', NOV, 'spring', '#f7a8c4'],
+  ['chat-theme mono, 11월 → 흰색', NOV, 'mono', '#f2f2f2'],
 ] as const) {
   test(`계절 색: ${label}`, async ($, on) => {
     engine(on, { now, chatTheme })

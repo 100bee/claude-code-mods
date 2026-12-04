@@ -39,6 +39,8 @@ chat-theme에서 계절 팔레트를 골라 두었으면(`/theme-chat spring` �
 | 여름 (6~8월) | 바다 파랑 `#3fa7e0` |
 | 가을 (9~11월) | 단풍 빨강 `#d9453b` |
 | 겨울 (12~2월) | 얼음 하늘색 `#a8d8f0` |
+| chat-theme `default` | Claude 주황 `#d97757` |
+| chat-theme `mono` | 흰색 `#f2f2f2` |
 
 ## 명령
 

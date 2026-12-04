@@ -123,8 +123,8 @@ chat-theme is the **color source** for the other mods. Pick a palette such as `/
 
 | mod | What follows chat-theme | Without chat-theme, or on `default` |
 |---|---|---|
-| custom-sidebar | Accent color (tabs, bars, graphs), the ctx bar above the prompt | Claude orange |
-| season-spinner | Spinner star · word band · numbers in the parentheses | Current season by date |
+| custom-sidebar | Accent color (tabs, bars, graphs), context and limit gauges (a lighter tint of it), the ctx bar above the prompt | Claude orange |
+| season-spinner | Spinner star · word band · numbers in the parentheses | Claude orange on `default`; current season by date without chat-theme |
 | hotchi-gauge | Gauge colors (Claude's color while filling, yours when done) | Current season by date |
 | waddle-duck | The ducks' outfits, ground and weather (spring blossoms, summer swim ring, autumn scarf, winter beanie) | No outfit + grass |
 
@@ -135,6 +135,7 @@ chat-theme is the **color source** for the other mods. Pick a palette such as `/
 | `summer` | Sunflower yellow | Ocean blue | `blue` |
 | `autumn` | Maple red | Fallen-leaf brown | default |
 | `winter` | Snow white | Ice blue | default |
+| `mono` | Gray | White | default |
 
 The lines above and below the prompt are recolored through Claude Code's own `/color` command, which only takes named colors, so each palette uses the closest one.
 
@@ -152,7 +153,7 @@ The message content (Markdown, code blocks, tables) is left exactly as Claude Co
 
 | Command | What it does |
 |---|---|
-| `/theme-chat default` · `spring` · `summer` · `autumn` · `winter` | Pick a palette (default `default`) |
+| `/theme-chat default` · `spring` · `summer` · `autumn` · `winter` · `mono` | Pick a palette (default `default`) |
 | `/theme-chat auto` | Seasonal palette by date |
 | `/theme-chat box` · `line` | Rounded box (default) / top and bottom rules only |
 | `/theme-chat on` · `off` | Turn on · off |

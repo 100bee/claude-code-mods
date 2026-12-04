@@ -6,8 +6,10 @@ import type { EngineInterface, Register } from 'claude-code'
 //   track: 남은 칸 바탕 (claude.border, 같은 색을 배경 쪽으로 흐리게)
 //   done: 다 끝났을 때 (user.title)
 type Season = 'spring' | 'summer' | 'autumn' | 'winter'
+// mono: chat-theme 무채색 팔레트 (계절은 아니지만 같은 자리에서 고름)
+type Look = Season | 'mono'
 type Tone = { fill: string; track: string; done: string }
-const SEASONS: Record<Season, Tone> = {
+const SEASONS: Record<Look, Tone> = {
   // 벚꽃 연분홍으로 차오르다가 새싹 연두로 완료
   spring: { fill: '#f7a8c4', track: '#8b6371', done: '#9fd67a' },
   // 바다 파랑으로 차오르다가 해바라기 노랑으로 완료
@@ -16,24 +18,26 @@ const SEASONS: Record<Season, Tone> = {
   autumn: { fill: '#b5835a', track: '#6a513c', done: '#d9453b' },
   // 얼음 하늘색으로 차오르다가 눈 흰색으로 완료
   winter: { fill: '#a8d8f0', track: '#637b87', done: '#e8eef2' },
+  // 흰색으로 차오르다가 회색으로 완료
+  mono: { fill: '#f2f2f2', track: '#5a5e66', done: '#9aa0a6' },
 }
-const isSeason = (v: unknown): v is Season => typeof v === 'string' && v in SEASONS
+const isLook = (v: unknown): v is Look => typeof v === 'string' && v in SEASONS
 // 3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울 (chat-theme auto와 같은 기준)
 const seasonOf = (ms: number): Season => {
   const m = new Date(ms).getMonth() + 1
   return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter'
 }
 
-// chat-theme에서 계절 팔레트(고정이든 auto든)를 골랐으면 그 계절을 따라가고,
+// chat-theme에서 계절 팔레트(고정이든 auto든)나 mono를 골랐으면 그 색을 따라가고,
 // chat-theme이 없거나 default 팔레트면 날짜로 지금 계절을 고른다.
 // 그리는 중에 읽으므로 /theme-chat 으로 바꾸면 게이지도 다시 그려진다.
 // chat-theme이 없어도 게이지는 떠야 해서 의존성으로 묶지 않고 직접 읽는다.
-async function currentSeason($: EngineInterface): Promise<Season> {
+async function currentSeason($: EngineInterface): Promise<Look> {
   try {
     const { value } = (await $.state.get({ plugin: 'chat-theme', key: 'colors' } as any)) as {
       value?: { palette?: unknown }
     }
-    if (isSeason(value?.palette)) return value.palette
+    if (isLook(value?.palette)) return value.palette
   } catch {}
   return seasonOf(await $.clock.now())
 }
