@@ -333,13 +333,15 @@ All kinds of help are welcome, big or small. Just open an [issue](https://github
 
 | What | What to put in the issue |
 |---|---|
-| Translations | The language and your translation. A part of a README or a few lines from a mod is fine; I'll take care of putting it in |
+| Translations | The language and your translation. A part of a README or a few lines from a mod is fine |
 | Bug reports | What you did and what happened, your OS · terminal · `claude --version`, and a screenshot if you can |
 | Code advice · reviews | Which part of which file, and what you'd change |
 | Ideas | New palette colors, new mods, features you'd like |
 | Typos · unclear wording | Which sentence in which document |
 
-Pull requests are welcome too if you'd rather fix it yourself. Please make sure `claude plugin validate .` and `claude plugin test <mod name>` pass.
+**You get credited.** When I put in a translation or code you sent through an issue, the commit lists you as a co-author (`Co-authored-by`), so it shows in the repository's history and on your GitHub profile.
+
+**Fix it yourself (no git needed):** open the file on GitHub, click the pencil (Edit) button, make your change and click **Propose changes**; GitHub opens a pull request for you. For a README translation, create a new file `README.<lang>.md` (e.g. `README.ja.md`) from a copy of `README.md`. When changing code, please make sure `claude plugin validate .` and `claude plugin test <mod name>` pass.
 
 Translations and code you send are published under the same MIT license as this repository.
 

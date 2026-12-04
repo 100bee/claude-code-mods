@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        번역한 글만 붙여 주시면 반영은 제가 하겠습니다. 일부만 번역해도 괜찮습니다.
-        Just paste your translation and I'll put it in. A partial translation is fine.
+        번역한 글만 붙여 주시면 됩니다. 일부만 번역해도 괜찮습니다. 반영할 때 커밋에 공동 작성자(Co-authored-by)로 넣어서 기여자로 남게 합니다.
+        Just paste your translation; a partial one is fine. When it goes in, you're listed as a co-author (Co-authored-by) so you're credited as a contributor.
   - type: input
     id: language
     attributes:

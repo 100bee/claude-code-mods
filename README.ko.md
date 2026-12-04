@@ -333,13 +333,15 @@ claude-code-mods/
 
 | 이런 것 | Issue에 이렇게 적어 주세요 |
 |---|---|
-| 번역 | 어느 언어인지, 그리고 번역한 글. README 한 부분이든 mod 안 문장 몇 개든 괜찮습니다. 반영은 제가 하겠습니다 |
+| 번역 | 어느 언어인지, 그리고 번역한 글. README 한 부분이든 mod 안 문장 몇 개든 괜찮습니다 |
 | 버그 제보 | 무엇을 했더니 어떻게 됐는지, 운영체제 · 터미널 · `claude --version`, 가능하면 화면 캡처 |
 | 코드 조언 · 리뷰 | 어느 파일의 어떤 부분을 어떻게 바꾸면 좋을지 |
 | 아이디어 | 새 팔레트 색, 새 mod, 있었으면 하는 기능 |
 | 오타 · 어색한 설명 | 어느 문서의 어느 문장인지 |
 
-직접 고쳐서 Pull Request를 보내셔도 물론 좋습니다. 그때는 `claude plugin validate .`와 `claude plugin test <mod 이름>`이 통과하는지 확인해 주세요.
+**기여자로 이름이 남습니다.** Issue로 보내 주신 번역 · 코드를 반영할 때는 커밋에 공동 작성자(`Co-authored-by`)로 넣어서, 저장소 기여 기록과 여러분의 GitHub 프로필에 남게 합니다.
+
+**직접 고쳐서 보내기 (git 몰라도 됨):** GitHub에서 고칠 파일을 열고 연필(Edit) 버튼 → 고친 뒤 **Propose changes**를 누르면 Pull Request가 자동으로 만들어집니다. README 번역이라면 `README.md`를 복사해 `README.<언어>.md`(예: `README.ja.md`)로 새 파일을 만들면 됩니다. 코드를 고칠 때는 `claude plugin validate .`와 `claude plugin test <mod 이름>`이 통과하는지 확인해 주세요.
 
 보내 주신 번역 · 코드는 이 저장소와 같은 MIT 라이선스로 공개됩니다.
 
