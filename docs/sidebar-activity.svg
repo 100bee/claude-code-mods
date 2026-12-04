@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="439" height="468" viewBox="0 0 439.2 468.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'D2Coding', 'Noto Sans Mono CJK KR', monospace" font-size="14">
+  <rect x="0.5" y="0.5" width="438.2" height="467.0" rx="10" fill="#16171a" stroke="#2c2e33"/>
+  <rect x="8.5" y="12.5" width="422.2" height="447.0" rx="6" fill="none" stroke="#3a3d43" stroke-width="1.4"/>
+  <rect x="18" y="4" width="84.0" height="16" fill="#16171a"/>
+  <text x="18" y="16.4" fill="#d4d4d4" xml:space="preserve"> 사이드바 </text>
+  <text x="22.0" y="44.4" fill="#d97757" xml:space="preserve">▣ </text>
+  <text x="38.8" y="44.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">my-app</text>
+  <text x="106.0" y="44.4" fill="#e6a792" xml:space="preserve">ctx 48%</text>
+  <text x="181.6" y="44.4" fill="#6e737b" xml:space="preserve">캐시 59분</text>
+  <text x="274.0" y="44.4" fill="#6e737b" xml:space="preserve">경로 복사</text>
+  <text x="22.0" y="64.4" fill="#6e737b" xml:space="preserve">~/projects/my-app</text>
+  <text x="22.0" y="84.4" fill="#6e737b" xml:space="preserve">지금</text>
+  <text x="72.4" y="84.4" fill="#6e737b" xml:space="preserve">대기 중</text>
+  <text x="22.0" y="104.4" fill="#6e737b" xml:space="preserve">사용량</text>
+  <text x="89.2" y="104.4" fill="#6e737b" xml:space="preserve">채팅방</text>
+  <text x="156.4" y="104.4" fill="#6e737b" xml:space="preserve">변경</text>
+  <text x="206.8" y="104.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">활동</text>
+  <text x="257.2" y="104.4" fill="#6e737b" xml:space="preserve">파일</text>
+  <text x="22.0" y="124.4" fill="#7b4a3a" xml:space="preserve">──────────────────────────────────────────────</text>
+  <text x="22.0" y="144.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">타임라인 · 최근 10분</text>
+  <text x="190.0" y="144.4" fill="#7b4a3a" xml:space="preserve"> ─────────────────────────</text>
+  <text x="22.0" y="164.4" fill="#6e737b" xml:space="preserve">메인</text>
+  <text x="131.2" y="164.4" fill="#6e737b" xml:space="preserve">··········</text>
+  <rect x="215.2" y="153.9" width="42.0" height="11" fill="#7b4a3a"/>
+  <text x="257.2" y="164.4" fill="#6e737b" xml:space="preserve">·</text>
+  <rect x="265.6" y="153.9" width="33.6" height="11" fill="#7b4a3a"/>
+  <text x="299.2" y="164.4" fill="#6e737b" xml:space="preserve">·</text>
+  <rect x="307.6" y="153.9" width="25.2" height="11" fill="#7b4a3a"/>
+  <text x="332.8" y="164.4" fill="#6e737b" xml:space="preserve">··</text>
+  <text x="358.0" y="164.4" fill="#6e737b" xml:space="preserve">3분</text>
+  <text x="131.2" y="184.4" fill="#6e737b" xml:space="preserve">-10분                 지금</text>
+  <rect x="22.0" y="193.9" width="8.4" height="11" fill="#6e737b"/>
+  <text x="30.4" y="204.4" fill="#6e737b" xml:space="preserve"> 실행 중 </text>
+  <rect x="106.0" y="193.9" width="8.4" height="11" fill="#6e737b"/>
+  <text x="114.4" y="204.4" fill="#6e737b" xml:space="preserve"> 끝남 </text>
+  <rect x="164.8" y="193.9" width="8.4" height="11" fill="#6e737b"/>
+  <text x="173.2" y="204.4" fill="#6e737b" xml:space="preserve"> 실패 · ◆ 서브에이전트 $</text>
+  <text x="22.0" y="224.4" fill="#6e737b" xml:space="preserve">백그라운드 셸</text>
+  <text x="22.0" y="264.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">요청별 기록 (3)</text>
+  <text x="148.0" y="264.4" fill="#7b4a3a" xml:space="preserve"> ──────────────────────────────</text>
+  <text x="22.0" y="284.4" fill="#7fb069" xml:space="preserve">✓</text>
+  <text x="38.8" y="284.4" fill="#d4d4d4" xml:space="preserve">▾ README에 바뀐 점 적어줘</text>
+  <text x="55.6" y="304.4" fill="#6e737b" xml:space="preserve">35초 · 도구 1 · 파일 1</text>
+  <text x="55.6" y="324.4" fill="#7fb069" xml:space="preserve">✓</text>
+  <text x="72.4" y="324.4" fill="#6e737b" xml:space="preserve">Edit</text>
+  <text x="164.8" y="324.4" fill="#6e737b" xml:space="preserve">README.md</text>
+  <text x="248.8" y="324.4" fill="#6e737b" xml:space="preserve">0초</text>
+  <text x="22.0" y="344.4" fill="#7fb069" xml:space="preserve">✓</text>
+  <text x="38.8" y="344.4" fill="#6e737b" xml:space="preserve">▸ 테스트도 추가해줘</text>
+  <text x="55.6" y="364.4" fill="#6e737b" xml:space="preserve">55초 · 도구 2 · 파일 1 · 실패 1</text>
+  <text x="22.0" y="384.4" fill="#7fb069" xml:space="preserve">✓</text>
+  <text x="38.8" y="384.4" fill="#6e737b" xml:space="preserve">▸ 로그인 API 에러 좀 봐줘</text>
+  <text x="55.6" y="404.4" fill="#6e737b" xml:space="preserve">1분 · 도구 4 · 파일 1 · 실패 1</text>
+  <text x="22.0" y="424.4" fill="#6e737b" xml:space="preserve">요청을 누르면 쓴 도구가 펼쳐져요 · 명령·파일은</text>
+  <text x="22.0" y="444.4" fill="#6e737b" xml:space="preserve">눌러서 복사</text>
+</svg>

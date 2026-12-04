@@ -184,6 +184,67 @@ claude plugin marketplace update claude-code-mods
 
 넓은 터미널(약 144칸 이상)에서는 세션을 시작하면 오른쪽에 저절로 붙습니다. 탭은 사용량 · 채팅방 · 변경 · 활동 · 파일 다섯 개입니다.
 
+탭마다 눌러서 화면과 설명을 볼 수 있습니다.
+
+<details>
+<summary><b>1. 사용량</b>: 컨텍스트 · 구성 · 캐시 · 비용 · 한도</summary>
+
+<img src="docs/sidebar-usage.svg" alt="사용량 탭: 컨텍스트 막대, 항목별 구성, 턴별 증가, 프롬프트 캐시, 세션 비용, 5시간·7일 한도" width="440">
+
+- **컨텍스트**: 지금 몇 % 찼는지. 평소엔 팔레트 색, 50%부터 주황, 70%부터 빨강이 되고 `압축하기 (/compact)` 버튼이 나옵니다
+- **구성**: 시스템 프롬프트 · 시스템 툴 · 메모리 파일 · 대화 메시지가 각각 얼마나 차지하는지
+- **턴별 증가**: 요청 하나마다 컨텍스트가 얼마나 늘었는지
+- **프롬프트 캐시**: 다음 요청을 캐시로 싸게 보낼 수 있는 남은 시간. 유지 시간(60분 · 5분)은 쓰다 보면 저절로 맞춰집니다
+- **비용 · 한도**: 이번 세션 비용, 5시간 · 7일 한도와 리셋까지 남은 시간 (구독 요금제)
+
+</details>
+
+<details>
+<summary><b>2. 채팅방</b>: 이름 붙인 채팅 사이를 이동</summary>
+
+<img src="docs/sidebar-rooms.svg" alt="채팅방 탭: 지금 폴더의 채팅방 목록과 다른 폴더 채팅방" width="440">
+
+- 입력칸에 이름을 적고 Enter: 지금 채팅을 그 이름으로 저장 (`/room + 이름`과 같음)
+- `→ 이름`을 누르면 그 채팅으로 이동, `●`가 지금 채팅
+- 다른 폴더의 채팅방은 폴더별로 묶이고, 누르면 그 폴더에서 새 터미널 창으로 이어서 엽니다
+- `옮기기`로 채팅을 다른 폴더로 옮길 수 있고, `+`로 새 채팅방을 만듭니다
+
+</details>
+
+<details>
+<summary><b>3. 변경</b>: Git 변경 파일과 diff</summary>
+
+<img src="docs/sidebar-changes.svg" alt="변경 탭: 브랜치와 바뀐 파일 목록, 파일을 누르면 diff" width="440">
+
+- 브랜치와 원격보다 앞선 · 뒤처진 커밋 수
+- 바뀐 파일 목록. `●`는 이번 세션에 Claude가 고친 파일
+- 파일을 누르면 diff가 아래에 (사이드바가 넓으면 옆에) 나옵니다
+- git이 설치돼 있어야 합니다
+
+</details>
+
+<details>
+<summary><b>4. 활동</b>: Claude가 무엇을 했는지</summary>
+
+<img src="docs/sidebar-activity.svg" alt="활동 탭: 타임라인과 요청별 기록" width="440">
+
+- **타임라인**: 메인 Claude · 서브에이전트(◆) · 백그라운드 셸($)이 언제 돌았는지 시간 막대로
+- **요청별 기록**: 보낸 요청마다 걸린 시간 · 쓴 도구 수 · 고친 파일 수 · 실패 수
+- 요청을 누르면 그동안 쓴 도구가 펼쳐지고, 명령이나 파일을 누르면 복사됩니다
+
+</details>
+
+<details>
+<summary><b>5. 파일</b>: 지금 폴더의 파일을 열기</summary>
+
+<img src="docs/sidebar-files.svg" alt="파일 탭: 폴더 목록과 $ 명령 칸" width="440">
+
+- 폴더를 누르면 들어가고 `▴ ..`로 위로. 파일을 누르면 고른 프로그램(VS Code, IntelliJ, 메모장 등)으로 엽니다
+- 맨 아래 `$` 칸에서 `cd` · `ls` · `open` · `touch` · `mkdir` 같은 짧은 명령 (`help`로 목록)
+- `rm`처럼 되돌릴 수 없는 명령은 실행하지 않습니다
+
+</details>
+
 | 하고 싶은 것 | 방법 |
 |---|---|
 | 열기 · 닫기 | `/side` 또는 프롬프트 위 `◧ 사이드바` 버튼 |
@@ -334,6 +395,8 @@ claude-code-mods/
 4. 커밋하고 push → 누구나 `/plugin install <mod 이름>@claude-code-mods`
 
 기존 mod를 고쳤으면 그 mod의 `plugin.json`에서 `version`을 올려 주세요. 설치한 사람이 `claude plugin update`로 받아 갑니다.
+
+사이드바 화면이 바뀌면 `python docs/tools/sidebar-shots/make.py`로 README의 탭 그림(`docs/sidebar-*.svg`)을 다시 만들 수 있습니다. 테스트로 실제 사이드바를 그려서 그대로 그림으로 바꿉니다.
 
 **새 팔레트 추가:** `chat-theme/hooks/register.tsx`의 `PALETTES`와 `PROMPT_COLOR`에만 넣으면 됩니다. chat-theme이 고른 팔레트의 색(나 · Claude · 대표색)을 공개하고([`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), 사이드바 · 스피너 · 게이지는 팔레트 이름이 아니라 그 색을 따라가서 고칠 필요가 없습니다. 오리 옷만 팔레트마다 그림이라, 새 팔레트에서는 맨몸으로 나옵니다.
 

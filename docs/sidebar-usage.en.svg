@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="439" height="668" viewBox="0 0 439.2 668.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'D2Coding', 'Noto Sans Mono CJK KR', monospace" font-size="14">
+  <rect x="0.5" y="0.5" width="438.2" height="667.0" rx="10" fill="#16171a" stroke="#2c2e33"/>
+  <rect x="8.5" y="12.5" width="422.2" height="647.0" rx="6" fill="none" stroke="#3a3d43" stroke-width="1.4"/>
+  <rect x="18" y="4" width="75.6" height="16" fill="#16171a"/>
+  <text x="18" y="16.4" fill="#d4d4d4" xml:space="preserve"> Sidebar </text>
+  <text x="22.0" y="44.4" fill="#d97757" xml:space="preserve">▣ </text>
+  <text x="38.8" y="44.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">my-app</text>
+  <text x="106.0" y="44.4" fill="#e6a792" xml:space="preserve">ctx 48%</text>
+  <text x="181.6" y="44.4" fill="#6e737b" xml:space="preserve">cache 59m</text>
+  <text x="274.0" y="44.4" fill="#6e737b" xml:space="preserve">Copy path</text>
+  <text x="22.0" y="64.4" fill="#6e737b" xml:space="preserve">~/projects/my-app</text>
+  <text x="22.0" y="84.4" fill="#6e737b" xml:space="preserve">Now</text>
+  <text x="72.4" y="84.4" fill="#6e737b" xml:space="preserve">Idle</text>
+  <text x="22.0" y="104.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">Usage</text>
+  <text x="80.8" y="104.4" fill="#6e737b" xml:space="preserve">Rooms</text>
+  <text x="139.6" y="104.4" fill="#6e737b" xml:space="preserve">Changes</text>
+  <text x="215.2" y="104.4" fill="#6e737b" xml:space="preserve">Activity</text>
+  <text x="299.2" y="104.4" fill="#6e737b" xml:space="preserve">Files</text>
+  <text x="22.0" y="124.4" fill="#7b4a3a" xml:space="preserve">──────────────────────────────────────────────</text>
+  <text x="22.0" y="144.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">Context</text>
+  <text x="80.8" y="144.4" fill="#7b4a3a" xml:space="preserve"> ──────────────────────────────────────</text>
+  <rect x="22.0" y="153.9" width="159.6" height="11" fill="#e6a792"/>
+  <rect x="181.6" y="153.9" width="176.4" height="11" fill="#e6a792" opacity="0.28"/>
+  <text x="358.0" y="164.4" fill="#e6a792" xml:space="preserve"> 48%</text>
+  <text x="22.0" y="184.4" fill="#6e737b" xml:space="preserve">95.5k / 200.0k tokens</text>
+  <text x="22.0" y="224.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">Breakdown</text>
+  <text x="97.6" y="224.4" fill="#7b4a3a" xml:space="preserve"> ────────────────────────────────────</text>
+  <text x="22.0" y="244.4" fill="#d4d4d4" xml:space="preserve">System prompt</text>
+  <rect x="148.0" y="233.9" width="33.6" height="11" fill="#7b4a3a"/>
+  <rect x="181.6" y="233.9" width="159.6" height="11" fill="#7b4a3a" opacity="0.28"/>
+  <text x="349.6" y="244.4" fill="#6e737b" xml:space="preserve">12.0k</text>
+  <text x="22.0" y="264.4" fill="#d4d4d4" xml:space="preserve">System tools</text>
+  <rect x="148.0" y="253.9" width="58.8" height="11" fill="#7b4a3a"/>
+  <rect x="206.8" y="253.9" width="134.4" height="11" fill="#7b4a3a" opacity="0.28"/>
+  <text x="349.6" y="264.4" fill="#6e737b" xml:space="preserve">18.4k</text>
+  <text x="22.0" y="284.4" fill="#d4d4d4" xml:space="preserve">Memory files</text>
+  <rect x="148.0" y="273.9" width="8.4" height="11" fill="#7b4a3a"/>
+  <rect x="156.4" y="273.9" width="184.8" height="11" fill="#7b4a3a" opacity="0.28"/>
+  <text x="349.6" y="284.4" fill="#6e737b" xml:space="preserve">3.1k</text>
+  <text x="22.0" y="304.4" fill="#d4d4d4" xml:space="preserve">Messages</text>
+  <rect x="148.0" y="293.9" width="193.2" height="11" fill="#7b4a3a"/>
+  <text x="349.6" y="304.4" fill="#6e737b" xml:space="preserve">62.0k</text>
+  <text x="22.0" y="344.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">Growth per turn (last 3)</text>
+  <text x="223.6" y="344.4" fill="#7b4a3a" xml:space="preserve"> ─────────────────────</text>
+  <text x="22.0" y="364.4" fill="#d97757" xml:space="preserve">▅▇</text>
+  <rect x="38.8" y="353.9" width="8.4" height="11" fill="#d97757"/>
+  <text x="22.0" y="384.4" fill="#6e737b" xml:space="preserve">Last turn +11.0k · max +11.0k</text>
+  <text x="22.0" y="424.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">Prompt cache</text>
+  <text x="122.8" y="424.4" fill="#7b4a3a" xml:space="preserve"> ─────────────────────────────────</text>
+  <rect x="22.0" y="433.9" width="327.6" height="11" fill="#d97757"/>
+  <rect x="349.6" y="433.9" width="8.4" height="11" fill="#d97757" opacity="0.28"/>
+  <text x="358.0" y="444.4" fill="#d97757" xml:space="preserve"> 98%</text>
+  <text x="22.0" y="464.4" fill="#6e737b" xml:space="preserve">59m left · TTL 60m</text>
+  <text x="22.0" y="504.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">Cost · limits</text>
+  <text x="131.2" y="504.4" fill="#7b4a3a" xml:space="preserve"> ────────────────────────────────</text>
+  <text x="22.0" y="524.4" fill="#d4d4d4" xml:space="preserve">Session cost  $1.23</text>
+  <text x="22.0" y="544.4" fill="#d4d4d4" xml:space="preserve">5-hour</text>
+  <rect x="97.6" y="533.9" width="109.2" height="11" fill="#e6a792"/>
+  <rect x="206.8" y="533.9" width="151.2" height="11" fill="#e6a792" opacity="0.28"/>
+  <text x="366.4" y="544.4" fill="#d4d4d4" xml:space="preserve">42%</text>
+  <text x="22.0" y="564.4" fill="#6e737b" xml:space="preserve">         resets in 2h 4m</text>
+  <text x="22.0" y="584.4" fill="#d4d4d4" xml:space="preserve">7-day</text>
+  <rect x="97.6" y="573.9" width="50.4" height="11" fill="#e6a792"/>
+  <rect x="148.0" y="573.9" width="210.0" height="11" fill="#e6a792" opacity="0.28"/>
+  <text x="366.4" y="584.4" fill="#d4d4d4" xml:space="preserve">18%</text>
+  <text x="22.0" y="604.4" fill="#6e737b" xml:space="preserve">         resets in 3d</text>
+  <text x="22.0" y="644.4" fill="#d4d4d4" xml:space="preserve">[ Refresh ]</text>
+</svg>

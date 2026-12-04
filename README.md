@@ -184,6 +184,67 @@ Leave out the mods you didn't install.
 
 On a wide terminal (about 144 columns or more) it docks on the right by itself when a session starts. It has five tabs: Usage · Rooms · Changes · Activity · Files.
 
+Click a tab to see what it looks like and what it does.
+
+<details>
+<summary><b>1. Usage</b>: context · breakdown · cache · cost · limits</summary>
+
+<img src="docs/sidebar-usage.en.svg" alt="Usage tab: context bar, breakdown, growth per turn, prompt cache, session cost, 5-hour and 7-day limits" width="440">
+
+- **Context**: how full it is. Palette color normally, orange from 50%, red from 70% with a `Compact (/compact)` button
+- **Breakdown**: how much the system prompt, system tools, memory files and messages each take
+- **Growth per turn**: how much each request added to the context
+- **Prompt cache**: time left to send the next request cheaply from the cache. The lifetime (60 or 5 minutes) adjusts itself as you go
+- **Cost · limits**: this session's cost, and the 5-hour and 7-day limits with time to reset (subscription plans)
+
+</details>
+
+<details>
+<summary><b>2. Rooms</b>: switch between named chats</summary>
+
+<img src="docs/sidebar-rooms.en.svg" alt="Rooms tab: rooms in the current folder and rooms in other folders" width="440">
+
+- Type a name and press Enter to save the current chat under it (same as `/room + name`)
+- Click `→ name` to switch to that chat; `●` is the current one
+- Rooms in other folders are grouped by folder; click one to resume it in a new terminal window there
+- `Move` moves a chat to another folder, `+` starts a new room
+
+</details>
+
+<details>
+<summary><b>3. Changes</b>: Git changes and diffs</summary>
+
+<img src="docs/sidebar-changes.en.svg" alt="Changes tab: branch and changed files, with the diff of the clicked file" width="440">
+
+- The branch and how many commits it is ahead of or behind the remote
+- Changed files; `●` marks files Claude edited in this session
+- Click a file to see its diff below (or beside it when the sidebar is wide)
+- Needs git installed
+
+</details>
+
+<details>
+<summary><b>4. Activity</b>: what Claude did</summary>
+
+<img src="docs/sidebar-activity.en.svg" alt="Activity tab: timeline and per-request history" width="440">
+
+- **Timeline**: time bars for when main Claude, subagents (◆) and background shells ($) ran
+- **Requests**: for each request you sent, the time taken and the number of tools, files and failures
+- Click a request to see its tools; click a command or file to copy it
+
+</details>
+
+<details>
+<summary><b>5. Files</b>: open files in the current folder</summary>
+
+<img src="docs/sidebar-files.en.svg" alt="Files tab: folder listing and the $ command box" width="440">
+
+- Click a folder to go in, `▴ ..` to go up. Click a file to open it in the app you picked (VS Code, IntelliJ, Notepad, …)
+- Short commands in the `$` box at the bottom: `cd` · `ls` · `open` · `touch` · `mkdir` (`help` lists them)
+- Irreversible commands like `rm` are never run
+
+</details>
+
 | To… | Do |
 |---|---|
 | Open · close | `/side`, or the `◧ Sidebar` button above the prompt |
@@ -334,6 +395,8 @@ This repository is a marketplace, so a new mod is one folder plus one line in th
 4. Commit and push → anyone can `/plugin install <mod name>@claude-code-mods`
 
 If you change an existing mod, bump `version` in its `plugin.json`. People who installed it get it with `claude plugin update`.
+
+When the sidebar's screens change, `python docs/tools/sidebar-shots/make.py` regenerates the tab images in the README (`docs/sidebar-*.svg`): it draws the real sidebar in a test and turns that into images.
 
 **Adding a palette:** add it to `PALETTES` and `PROMPT_COLOR` in `chat-theme/hooks/register.tsx`, and that's it. chat-theme publishes the picked palette's colors (you · Claude · signature, see [`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), and the sidebar, spinner and gauge follow those colors rather than palette names, so they need no change. Only the duck outfits are drawn per palette; on a new palette the ducks go without one.
 
