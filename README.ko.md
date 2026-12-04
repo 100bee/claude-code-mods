@@ -295,6 +295,7 @@ claude plugin install waddle-duck-windows@claude-code-mods
 ```
 claude-code-mods/
 ├── .claude-plugin/marketplace.json   # 마켓플레이스 목록 (mod 이름과 폴더)
+├── .github/ISSUE_TEMPLATE/           # Issue 양식 (버그 · 번역 · 아이디어)
 ├── chat-theme/                       # mod 하나 = 폴더 하나
 │   ├── .claude-plugin/plugin.json    #   이름 · 버전 · 설명
 │   ├── hooks/register.tsx            #   mod 코드 (hooks.json이 가리킴)
@@ -303,7 +304,8 @@ claude-code-mods/
 ├── custom-sidebar/
 │   └── hooks/                        # settings.ts 설정 · i18n.ts 글자 · files.ts · rooms.ts · register.tsx
 ├── season-spinner/  hotchi-gauge/  waddle-duck/  waddle-duck-windows/
-└── docs/                             # README 그림
+├── docs/                             # README 그림
+└── LICENSE                           # MIT
 ```
 
 ---
@@ -322,3 +324,27 @@ claude-code-mods/
 **새 팔레트 추가:** `chat-theme/hooks/register.tsx`의 `PALETTES`와 `PROMPT_COLOR`에만 넣으면 됩니다. chat-theme이 고른 팔레트의 색(나 · Claude · 대표색)을 공개하고([`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), 사이드바 · 스피너 · 게이지는 팔레트 이름이 아니라 그 색을 따라가서 고칠 필요가 없습니다. 오리 옷만 팔레트마다 그림이라, 새 팔레트에서는 맨몸으로 나옵니다.
 
 **chat-theme 색을 쓰는 새 mod:** `$.state.get({ plugin: 'chat-theme', key: 'colors' })`로 읽고, 팔레트 이름 대신 `claude` · `user` · `signature` 색을 쓰세요. chat-theme이 없어도 동작하도록 읽기 실패나 빈 값이면 자기 기본색을 쓰면 됩니다.
+
+---
+
+## 기여하기
+
+어떤 도움이든 환영합니다. 큰 기여가 아니어도 괜찮습니다. 무엇이든 [Issue](https://github.com/100bee/claude-code-mods/issues/new/choose)에 편하게 적어 주세요. 코드를 몰라도 됩니다. 새 Issue를 누르면 **버그 제보 · 번역 · 아이디어** 양식을 고를 수 있고, 적을 칸이 미리 나옵니다.
+
+| 이런 것 | Issue에 이렇게 적어 주세요 |
+|---|---|
+| 번역 | 어느 언어인지, 그리고 번역한 글. README 한 부분이든 mod 안 문장 몇 개든 괜찮습니다. 반영은 제가 하겠습니다 |
+| 버그 제보 | 무엇을 했더니 어떻게 됐는지, 운영체제 · 터미널 · `claude --version`, 가능하면 화면 캡처 |
+| 코드 조언 · 리뷰 | 어느 파일의 어떤 부분을 어떻게 바꾸면 좋을지 |
+| 아이디어 | 새 팔레트 색, 새 mod, 있었으면 하는 기능 |
+| 오타 · 어색한 설명 | 어느 문서의 어느 문장인지 |
+
+직접 고쳐서 Pull Request를 보내셔도 물론 좋습니다. 그때는 `claude plugin validate .`와 `claude plugin test <mod 이름>`이 통과하는지 확인해 주세요.
+
+보내 주신 번역 · 코드는 이 저장소와 같은 MIT 라이선스로 공개됩니다.
+
+---
+
+## 라이선스
+
+[MIT](LICENSE). 누구나 자유롭게 쓰고, 고치고, 다시 배포할 수 있습니다(회사 일이나 판매 포함). 저작권 표시와 라이선스 문구만 함께 남겨 주세요. 사용하다 생긴 문제에 대해 만든 사람은 책임지지 않습니다.

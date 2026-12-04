@@ -1,0 +1,25 @@
+name: 아이디어 · 코드 조언 · Idea or code advice
+description: 새 팔레트, 새 mod, 기능, 코드 리뷰, 오타 · New palettes, mods, features, code reviews, typos
+title: "[제안 · Idea] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 어떤 제안인가요? · What kind?
+      options:
+        - 새 팔레트 · New palette
+        - 새 mod · New mod
+        - 기능 · Feature
+        - 코드 조언 · 리뷰 · Code advice or review
+        - 오타 · 설명 다듬기 · Typo or wording
+        - 기타 · Other
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 내용 · Details
+      description: 코드 조언이면 어느 파일의 어느 부분인지, 팔레트면 색 코드도 적어 주세요 · For code advice, which file and part; for a palette, the color codes
+    validations:
+      required: true

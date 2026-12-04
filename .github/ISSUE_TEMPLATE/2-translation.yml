@@ -1,0 +1,36 @@
+name: 번역 · Translation
+description: README나 mod 글자를 다른 언어로 · Translate a README or the text inside a mod
+title: "[번역 · Translation] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        번역한 글만 붙여 주시면 반영은 제가 하겠습니다. 일부만 번역해도 괜찮습니다.
+        Just paste your translation and I'll put it in. A partial translation is fine.
+  - type: input
+    id: language
+    attributes:
+      label: 언어 · Language
+      placeholder: 日本語, Español, …
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: 무엇을 번역했나요? · What did you translate?
+      multiple: true
+      options:
+        - 루트 README · Main README
+        - mod README
+        - mod 안 글자 (명령 답변, 버튼) · Text inside a mod (command replies, buttons)
+        - 기타 · Other
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: 번역 · Translation
+      description: 원문 위치도 적어 주면 좋습니다 · Mention where the original text is, if you can
+    validations:
+      required: true

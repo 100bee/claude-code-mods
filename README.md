@@ -295,6 +295,7 @@ claude plugin install waddle-duck-windows@claude-code-mods
 ```
 claude-code-mods/
 ├── .claude-plugin/marketplace.json   # the marketplace list (mod names and folders)
+├── .github/ISSUE_TEMPLATE/           # issue forms (bug · translation · idea)
 ├── chat-theme/                       # one mod = one folder
 │   ├── .claude-plugin/plugin.json    #   name · version · description
 │   ├── hooks/register.tsx            #   the mod's code (named in hooks.json)
@@ -303,7 +304,8 @@ claude-code-mods/
 ├── custom-sidebar/
 │   └── hooks/                        # settings.ts · i18n.ts (text) · files.ts · rooms.ts · register.tsx
 ├── season-spinner/  hotchi-gauge/  waddle-duck/  waddle-duck-windows/
-└── docs/                             # README images
+├── docs/                             # README images
+└── LICENSE                           # MIT
 ```
 
 ---
@@ -322,3 +324,27 @@ If you change an existing mod, bump `version` in its `plugin.json`. People who i
 **Adding a palette:** add it to `PALETTES` and `PROMPT_COLOR` in `chat-theme/hooks/register.tsx`, and that's it. chat-theme publishes the picked palette's colors (you · Claude · signature, see [`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), and the sidebar, spinner and gauge follow those colors rather than palette names, so they need no change. Only the duck outfits are drawn per palette; on a new palette the ducks go without one.
 
 **A new mod that follows chat-theme:** read `$.state.get({ plugin: 'chat-theme', key: 'colors' })` and use the `claude` · `user` · `signature` colors instead of the palette name. To work without chat-theme, fall back to your own colors when the read fails or is empty.
+
+---
+
+## Contributing
+
+All kinds of help are welcome, big or small. Just open an [issue](https://github.com/100bee/claude-code-mods/issues/new/choose) for anything; no coding needed. New issues offer **bug report · translation · idea** forms with the fields laid out for you.
+
+| What | What to put in the issue |
+|---|---|
+| Translations | The language and your translation. A part of a README or a few lines from a mod is fine; I'll take care of putting it in |
+| Bug reports | What you did and what happened, your OS · terminal · `claude --version`, and a screenshot if you can |
+| Code advice · reviews | Which part of which file, and what you'd change |
+| Ideas | New palette colors, new mods, features you'd like |
+| Typos · unclear wording | Which sentence in which document |
+
+Pull requests are welcome too if you'd rather fix it yourself. Please make sure `claude plugin validate .` and `claude plugin test <mod name>` pass.
+
+Translations and code you send are published under the same MIT license as this repository.
+
+---
+
+## License
+
+[MIT](LICENSE). Anyone may use, change and redistribute it freely, including for work or for sale. Just keep the copyright notice and license text with it. It comes with no warranty.
