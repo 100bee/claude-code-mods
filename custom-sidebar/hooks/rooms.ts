@@ -190,13 +190,20 @@ export async function launchIn($: EngineInterface, cwd: string, flag: LaunchFlag
       if (r.exitCode === 0) return { how: 'opened' as const, command: '' }
     } catch {}
   }
-  const command = claudeCommand(cwd, flag, id, isWin)
-  try {
-    await $.ui.copy({ text: command })
-    return { how: 'copied' as const, command }
-  } catch {
-    return { how: 'shown' as const, command }
+  // 맥: Terminal.app 새 창에서 실행 (AppleScript 문자열이라 \ 와 " 만 이스케이프)
+  // shortcut: iTerm·Ghostty를 써도 Terminal.app으로 열림, 원하는 사람이 생기면 TERM_PROGRAM 따라 고르기
+  const isMac = !isWin && (await $.process.run(['uname'], { timeoutMs: 5_000 }).catch(() => null))?.stdout.trim() === 'Darwin'
+  if (isMac && /^[0-9a-zA-Z-]+$/.test(id)) {
+    const line = claudeCommand(cwd, flag, id, false).replace(/[\\"]/g, '\\$&')
+    const r = await $.process
+      .run(['osascript', '-e', `tell application "Terminal" to do script "${line}"`, '-e', 'tell application "Terminal" to activate'], { timeoutMs: 15_000 })
+      .catch(() => null)
+    if (r?.exitCode === 0) return { how: 'opened' as const, command: '' }
   }
+  const command = claudeCommand(cwd, flag, id, isWin)
+  // ui.copy는 실패해도 던지지 않고 isCopied: false로 알려 줌 (클립보드 도구가 없는 리눅스 등)
+  const copied = await $.ui.copy({ text: command }).catch(() => null)
+  return copied?.isCopied ? { how: 'copied' as const, command } : { how: 'shown' as const, command }
 }
 
 export async function openElsewhere($: EngineInterface, room: Room) {

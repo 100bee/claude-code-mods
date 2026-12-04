@@ -210,6 +210,9 @@ export async function runFileCmd($: EngineInterface, typed: string, surface?: Re
 export const OPENERS: Opener[] = ['code', 'idea', 'notepad', 'ask', 'default']
 
 export const isBuiltinOpener = (o: string): o is Opener => (OPENERS as string[]).includes(o)
+// 실제로 쓸 기본 프로그램. '매번 고르기'(연결 프로그램 창)는 윈도우에만 있어서 맥·리눅스는 기본 연결 프로그램으로
+export const openerFor = (picked: string, isWin: boolean): Opener =>
+  !isBuiltinOpener(picked) ? 'code' : picked === 'ask' && !isWin ? 'default' : picked
 export const psQuote = (s: string) => s.replace(/'/g, "''")
 
 // 직접 추가하려는 프로그램이 이 컴퓨터에 있는지 (실행 파일 경로이거나 PATH의 명령, 맥은 앱 이름도)
@@ -270,9 +273,9 @@ export async function openExternal($: EngineInterface, path: string) {
   const picked = await read($, edOpener)
   const mine = custom.find(c => c.id === picked)
   // 지워진 프로그램을 가리키고 있으면 VS Code 로
-  const opener: Opener | 'custom' = mine ? 'custom' : isBuiltinOpener(picked) ? picked : 'code'
-  const label = mine ? mine.label : T().openers[opener as Opener]
   const isWin = (await $.env.get('OS')) === 'Windows_NT'
+  const opener: Opener | 'custom' = mine ? 'custom' : openerFor(picked, isWin)
+  const label = mine ? mine.label : T().openers[opener as Opener]
   let code: number | null = null
   if (isWin) {
     const win = normPath(path).replace(/\//g, '\\').replace(/'/g, "''")

@@ -20,7 +20,8 @@ const PANE = {
 const OK = { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false }
 
 // files: 가짜 파일 시스템 (경로 → 내용). 폴더는 그 아래 파일이 있으면 있는 것으로 봄
-function engine(on: any, files: Record<string, string>, store: Record<string, unknown>, env: Record<string, string>, cwd: string) {
+// uname: 'Darwin' 이면 맥 흉내
+function engine(on: any, files: Record<string, string>, store: Record<string, unknown>, env: Record<string, string>, cwd: string, uname = 'Linux') {
   // 언어 설정은 한국어 (이 테스트들은 한국어 글자를 확인함)
   on('config.list', () => ({ value: [{ key: 'language', label: 'Language', kind: 'text', value: '한국어' }] }))
   mock.clock(on, { now: 1_000_000 })
@@ -67,7 +68,7 @@ function engine(on: any, files: Record<string, string>, store: Record<string, un
     }
     runs.push(argv.join(' '))
     if (argv[0] === 'cp') copy(argv[argv.length - 2]!, argv[argv.length - 1]!)
-    return { value: argv[0] === 'git' ? { ...OK, exitCode: 128 } : OK }
+    return { value: argv[0] === 'git' ? { ...OK, exitCode: 128 } : argv[0] === 'uname' ? { ...OK, stdout: uname + '\n' } : OK }
   })
   on('fs.exists', (_: unknown, e: any) => ({ value: P(e.path) in files }))
   on('fs.list', (_: unknown, e: any) => {
@@ -247,5 +248,22 @@ test('다른 폴더 옆 + : 창을 열 수 없는 곳(맥·리눅스)에선 실�
   await ui.input({ key: 'new-room-0', text: '정리' })
   expect(copies[0]).toMatch(/^cd '\/old\/api' && claude --session-id [0-9a-f-]{36}$/)
   expect(toasts.at(-1)).toContain("'정리'을(를) 저장했어요. 새 터미널에 붙여넣으세요")
+  await ui.unmount()
+})
+
+test('다른 폴더 채팅방: 맥에선 Terminal.app 새 창에서 이어서 연다 (경로의 따옴표도 그대로)', async ($, on) => {
+  const cwd = `/Users/me/it's "api"`
+  const store = { rooms: [{ name: 'API 작업', id: 'sess-B', cwd, savedAt: 2 }] }
+  const { toasts, runs } = engine(on, {}, store, { HOME: '/Users/me' }, '/repo', 'Darwin')
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-rooms' })
+  await ui.press({ key: 'folder-0' })
+  await ui.press({ key: 'far-0-0' })
+  const osa = runs.find(r => r.startsWith('osascript'))!
+  // AppleScript 문자열을 풀면 원래 셸 명령이 나와야 함
+  const quoted = /do script "((?:[^"\\]|\\.)*)"/.exec(osa)![1]!
+  expect(quoted.replace(/\\(.)/g, '$1')).toBe(`cd '/Users/me/it'\\''s "api"' && claude --resume sess-B`)
+  expect(toasts.at(-1)).toContain("새 창에서 'API 작업'")
   await ui.unmount()
 })
