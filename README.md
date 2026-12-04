@@ -1,17 +1,17 @@
-# claude-code-mods — mods that reshape Claude Code to fit your hands
+# claude-code-mods — a Claude Code sidebar for context, cost and cache at a glance
 
-> Two commands to install. Make Claude Code in your terminal nicer to look at and easier to work with.
+> However long the chat gets, see how full the context is and where cost, limits and the prompt cache stand, right next to your terminal. One palette sets the colors for all of it.
 
 **English** | [한국어](README.ko.md)
 
-<img src="docs/hero.png" alt="claude-code-mods: a Claude Code terminal with chat boxes, the seasonal spinner, a to-do progress gauge and the sidebar on the right" width="100%">
+<img src="docs/hero.png" alt="A Claude Code terminal with a sidebar on the right showing context, breakdown, cache, cost and limits, and the chat on the left wrapped in palette-colored boxes" width="100%">
 
-Five mods for the Claude Code CLI (terminal). Install only the ones you want; each one works right away, no restart needed.
+Mods for the Claude Code CLI (terminal). At the core are **custom-sidebar**, which shows your session's status, and the **chat-theme palettes**, which set the colors; add as many of the progress indicators as you like. Each mod works right away, no restart needed.
 
-- **Status at a glance**: how full the context is, when the prompt cache runs out, and what Claude is doing right now, all in a sidebar
-- **Easier-to-read chats**: your messages and Claude's replies sit in colored boxes, so even long chats show who said what
-- **One place for colors**: change the chat-theme palette and the sidebar, spinner, gauge and ducks follow
-- **No tokens spent**: every mod runs on your own machine and sends nothing to Claude
+- **Status at a glance**: context usage and breakdown, session cost, 5-hour and 7-day limits, and time left on the prompt cache, all in the sidebar. Past 70% context you get a warning and a `/compact` button
+- **Your workflow in one place**: switch between named chats, Git changes and diffs, what Claude did, and the files in your folder
+- **One palette for every color**: pick a palette in chat-theme and the sidebar and the other mods follow. A new palette only needs a change in chat-theme
+- **No tokens spent**: every mod runs on your own machine
 - **English and Korean**: the text follows Claude Code's language setting
 
 ---
@@ -23,33 +23,67 @@ Claude Code can change its screen and behavior through plugins. This repository 
 ### Why
 
 - In a long chat it's hard to tell how full the context is, or when to `/compact`
-- The screen fills up with text and your questions blend into Claude's answers
+- Checking cost, plan limits and when the prompt cache runs out takes a separate look every time
 - Moving between projects, it's easy to lose track of which chat was for what
-- During long waits you wonder what Claude is doing and how much is left
+- The screen fills up with text and your questions blend into Claude's answers
 
 ### Highlights
 
 | Feature | What it means |
 |---|---|
-| Pick and choose | Each mod installs on its own. Use one, or all of them |
+| Status dashboard | Context, cost, limits and cache in one sidebar. Palette colors normally, orange or red only when it matters |
+| Palette structure | chat-theme publishes the picked colors, and the other mods follow those colors rather than palette names. Adding a palette needs no change in the other mods |
+| Pick and choose | Each mod installs on its own. The sidebar alone is fine |
 | Instant | After installing or updating, one `/reload-plugins` is enough, no restart |
-| Matching colors | The chat-theme palettes (default · spring · summer · autumn · winter · mono) carry over to the other mods |
 | Respects the original | Message content, Markdown and code blocks are left exactly as Claude Code draws them |
 | Terminal only | Nothing changes in the desktop app, VS Code or mobile |
 
 ---
 
-## The mods
+## What's included
+
+**Core**
 
 | mod | What it does | Command |
 |---|---|---|
-| [**chat-theme**](#chat-theme) | Wraps your messages and Claude's replies in colored boxes, like a chat. The **color source** for the other mods | `/theme-chat` |
-| [**custom-sidebar**](#custom-sidebar) | A sidebar on the right: context · limits · cost, cache, rooms, Git changes, activity, files | `/side` `/room` |
-| [**season-spinner**](#season-spinner) | A band of color sweeps across the working spinner | `/season-spinner` |
-| [**hotchi-gauge**](#hotchi-gauge) | To-do progress as a gauge in the status line | `/hotchi` |
-| [**waddle-duck**](#waddle-duck) | A pixel duck family waddles above the prompt while Claude works (separate macOS and Windows versions) | `/duck` |
+| [**custom-sidebar**](#custom-sidebar) | A sidebar on the right: context · limits · cost, prompt cache, rooms, Git changes, activity, files | `/side` `/room` |
+| [**chat-theme**](#chat-theme) | Sets the palette (the color source) and wraps your messages and Claude's replies in colored boxes | `/theme-chat` |
 
-New here? Start with **chat-theme + custom-sidebar**.
+**Progress indicators (optional)**: they appear only while Claude works and leave when it's done.
+
+| mod | What it does | Command |
+|---|---|---|
+| [**season-spinner**](#season-spinner) | The working spinner in palette colors, with time and token counts highlighted | `/season-spinner` |
+| [**hotchi-gauge**](#hotchi-gauge) | To-do list progress as a gauge in the status line | `/hotchi` |
+| [**waddle-duck**](#waddle-duck) | Pixel ducks walking above the prompt, with the elapsed time (separate macOS and Windows versions) | `/duck` |
+
+New here? Start with the **two core mods**.
+
+---
+
+## How it works: the palette structure
+
+chat-theme is the **color source**. When you pick a palette with `/theme-chat`, chat-theme publishes its colors, and the other mods you installed read them and redraw right away. With `/theme-chat auto` it follows the season by date.
+
+| Palette | You | Claude | Prompt lines (`/color`) |
+|---|---|---|---|
+| `default` | Sky blue | Orange (Claude's color) | `orange` |
+| `spring` | Fresh green | Cherry-blossom pink | `pink` |
+| `summer` | Sunflower yellow | Ocean blue | `blue` |
+| `autumn` | Maple red | Fallen-leaf brown | default |
+| `winter` | Snow white | Ice blue | default |
+| `mono` | Gray | White | default |
+
+| mod | What follows chat-theme | Without chat-theme |
+|---|---|---|
+| custom-sidebar | Accent color (tabs, bars, graphs), context and limit gauges (a lighter tint), the ctx bar above the prompt | Claude orange |
+| season-spinner | Spinner star · word band · numbers in the parentheses (the palette's signature color) | Current season by date |
+| hotchi-gauge | Gauge (Claude's color while filling, yours when done) | Current season by date |
+| waddle-duck | The ducks' outfits, ground and weather (spring blossoms, summer swim ring, autumn scarf, winter beanie) | No outfit + grass |
+
+> The lines above and below the prompt are recolored through Claude Code's own `/color`, which only takes named colors, so each palette uses the closest one.
+
+To make a new palette, add it to chat-theme only. See [Make your own](#make-your-own-for-developers).
 
 ---
 
@@ -74,20 +108,20 @@ When it says the `claude-code-mods` marketplace was added, you're done. You only
 
 ### 2. Install mods
 
-Paste the ones you want at the prompt:
+Paste the two core mods at the prompt first:
 
 ```
-/plugin install chat-theme@claude-code-mods
 /plugin install custom-sidebar@claude-code-mods
-/plugin install season-spinner@claude-code-mods
-/plugin install hotchi-gauge@claude-code-mods
+/plugin install chat-theme@claude-code-mods
 ```
 
-For the ducks, install **only the one** for your operating system:
+Then add any progress indicators you like. For the ducks, install **only the one** for your operating system.
 
 ```
-/plugin install waddle-duck@claude-code-mods            # macOS
-/plugin install waddle-duck-windows@claude-code-mods    # Windows
+/plugin install season-spinner@claude-code-mods         # spinner in palette colors
+/plugin install hotchi-gauge@claude-code-mods           # to-do progress gauge
+/plugin install waddle-duck@claude-code-mods            # ducks (macOS)
+/plugin install waddle-duck-windows@claude-code-mods    # ducks (Windows)
 ```
 
 When asked for the install scope, press Enter on **`user`** at the top (on in every project). Once you see `Installed … Plugin is now active.` it works right away.
@@ -96,11 +130,15 @@ When asked for the install scope, press Enter on **`user`** at the top (on in ev
 
 ### 3. Try it
 
+On a wide terminal (about 144 columns or more) the sidebar opens on the right by itself; otherwise open it with `/side`. The **Usage** tab shows context, cache, cost and limits.
+
+Then switch the palette:
+
 ```
 /theme-chat spring
 ```
 
-The message boxes, sidebar and spinner switch to the spring palette. The sidebar opens by itself on a wide terminal (about 144 columns or more); otherwise open it with `/side`. To go back: `/theme-chat default`.
+The sidebar accent, the message boxes and any progress indicators you installed all switch to the spring palette. To go back: `/theme-chat default`.
 
 ### Updating (if you already use them)
 
@@ -138,47 +176,7 @@ Leave out the mods you didn't install.
 
 ---
 
-## How it works
-
-chat-theme is the **color source**. When you pick a palette with `/theme-chat`, chat-theme publishes its colors, and the other mods you installed read them and redraw right away. With `/theme-chat auto` it follows the season by date.
-
-| Palette | You | Claude | Prompt lines (`/color`) |
-|---|---|---|---|
-| `default` | Sky blue | Orange (Claude's color) | `orange` |
-| `spring` | Fresh green | Cherry-blossom pink | `pink` |
-| `summer` | Sunflower yellow | Ocean blue | `blue` |
-| `autumn` | Maple red | Fallen-leaf brown | default |
-| `winter` | Snow white | Ice blue | default |
-| `mono` | Gray | White | default |
-
-| mod | What follows chat-theme | Without chat-theme |
-|---|---|---|
-| custom-sidebar | Accent color (tabs, bars, graphs), context and limit gauges (a lighter tint), the ctx bar above the prompt | Claude orange |
-| season-spinner | Spinner star · word band · numbers in the parentheses (the palette's signature color) | Current season by date |
-| hotchi-gauge | Gauge (Claude's color while filling, yours when done) | Current season by date |
-| waddle-duck | The ducks' outfits, ground and weather (spring blossoms, summer swim ring, autumn scarf, winter beanie) | No outfit + grass |
-
-> The lines above and below the prompt are recolored through Claude Code's own `/color`, which only takes named colors, so each palette uses the closest one.
-
----
-
 ## The mods in detail
-
-### chat-theme
-
-<img src="docs/chat-theme.en.svg" alt="Your messages in a sky-blue box, Claude's replies in an orange box, and the six palettes" width="100%">
-
-The message content (Markdown, code blocks, tables) is left exactly as Claude Code draws it; only the outside is wrapped. `/theme` already exists in Claude Code, so the command is `/theme-chat`.
-
-| Command | What it does |
-|---|---|
-| `/theme-chat default` · `spring` · `summer` · `autumn` · `winter` · `mono` | Pick a palette (default `default`) |
-| `/theme-chat auto` | Seasonal palette by date |
-| `/theme-chat box` · `line` | Rounded box (default) / top and bottom rules only |
-| `/theme-chat on` · `off` | Turn on · off |
-| `/theme-chat` | Show current settings |
-
-More: [chat-theme/README.md](chat-theme/README.md)
 
 ### custom-sidebar
 
@@ -197,6 +195,22 @@ On a wide terminal (about 144 columns or more) it docks on the right by itself w
 It replaces the token-weather plugin, so if you were using token-weather, turn it off in `/plugin` › Installed. The Changes tab needs git installed.
 
 More: [custom-sidebar/README.md](custom-sidebar/README.md)
+
+### chat-theme
+
+<img src="docs/chat-theme.en.svg" alt="Your messages in a sky-blue box, Claude's replies in an orange box, and the six palettes" width="100%">
+
+The message content (Markdown, code blocks, tables) is left exactly as Claude Code draws it; only the outside is wrapped. `/theme` already exists in Claude Code, so the command is `/theme-chat`.
+
+| Command | What it does |
+|---|---|
+| `/theme-chat default` · `spring` · `summer` · `autumn` · `winter` · `mono` | Pick a palette (default `default`) |
+| `/theme-chat auto` | Seasonal palette by date |
+| `/theme-chat box` · `line` | Rounded box (default) / top and bottom rules only |
+| `/theme-chat on` · `off` | Turn on · off |
+| `/theme-chat` | Show current settings |
+
+More: [chat-theme/README.md](chat-theme/README.md)
 
 ### season-spinner
 

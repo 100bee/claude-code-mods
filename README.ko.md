@@ -1,17 +1,17 @@
-# claude-code-mods — Claude Code를 내 손에 맞게 바꾸는 mod 모음
+# claude-code-mods — 컨텍스트 · 비용 · 캐시를 한눈에 보는 Claude Code 사이드바
 
-> 명령어 두 줄이면 설치 끝. 터미널에서 쓰는 Claude Code를 더 보기 좋고, 더 편하게.
+> 대화가 길어져도 컨텍스트가 얼마나 찼는지, 비용 · 한도 · 캐시가 어떤지 터미널 옆에서 바로 확인하세요. 팔레트 하나로 화면 전체의 색도 맞춥니다.
 
 [English](README.md) | **한국어**
 
-<img src="docs/hero.ko.png" alt="claude-code-mods: 채팅 상자, 계절 스피너, 할 일 진행률 게이지, 오른쪽 사이드바가 함께 켜진 Claude Code 터미널" width="100%">
+<img src="docs/hero.ko.png" alt="오른쪽 사이드바에 컨텍스트 · 구성 · 캐시 · 비용 · 한도가 보이고, 왼쪽 대화는 팔레트 색 상자로 감싸진 Claude Code 터미널" width="100%">
 
-Claude Code CLI(터미널)에 얹어 쓰는 mod 다섯 가지입니다. 필요한 것만 골라 설치하면 되고, 설치하자마자 재시작 없이 바로 동작합니다.
+Claude Code CLI(터미널)용 mod 모음입니다. 중심은 상태를 보여 주는 **custom-sidebar**와 색을 정하는 **chat-theme 팔레트**이고, 작업 진행을 보여 주는 표시 mod를 원하는 만큼 더할 수 있습니다. 설치하자마자 재시작 없이 동작합니다.
 
-- **한눈에 보이는 상태**: 컨텍스트가 얼마나 찼는지, 캐시가 언제 끝나는지, Claude가 지금 무슨 일을 하는지 사이드바에 다 보입니다
-- **읽기 쉬운 대화**: 내 메시지와 Claude 답변을 색 있는 상자로 감싸서, 긴 대화에서도 누가 한 말인지 바로 보입니다
-- **색은 한 곳에서**: chat-theme 팔레트 하나만 바꾸면 사이드바 · 스피너 · 게이지 · 오리 색이 같이 바뀝니다
-- **토큰을 쓰지 않음**: 모든 mod가 내 컴퓨터 안에서만 동작합니다. Claude에게 요청을 보내지 않습니다
+- **상태를 한눈에**: 컨텍스트 사용률과 구성, 세션 비용, 5시간 · 7일 한도, 프롬프트 캐시 남은 시간을 사이드바에서 바로 봅니다. 컨텍스트가 70%를 넘으면 경고와 `/compact` 버튼이 나옵니다
+- **작업 흐름도 한 곳에**: 이름 붙인 채팅방 이동, Git 변경과 diff, Claude가 한 일, 폴더의 파일
+- **팔레트 하나로 색을 맞춤**: chat-theme에서 팔레트를 고르면 사이드바와 다른 mod가 그 색을 따라갑니다. 새 팔레트도 chat-theme 한 곳만 고치면 됩니다
+- **토큰을 쓰지 않음**: 모든 mod가 내 컴퓨터 안에서만 동작합니다
 - **한국어 · 영어**: Claude Code 언어 설정을 따라 글자가 바뀝니다
 
 ---
@@ -23,33 +23,67 @@ Claude Code는 플러그인으로 화면과 동작을 바꿀 수 있습니다. �
 ### 왜 만들었나요?
 
 - 대화가 길어지면 컨텍스트가 얼마나 찼는지, 언제 `/compact` 해야 할지 알기 어렵습니다
-- 화면이 글자로 가득 차서 내 질문과 Claude 답변이 잘 구분되지 않습니다
+- 비용 · 요금제 한도 · 프롬프트 캐시가 언제 끝나는지 보려면 매번 따로 확인해야 합니다
 - 여러 프로젝트를 오가면 어느 채팅이 어느 일이었는지 헷갈립니다
-- 기다리는 시간이 길면 지금 무엇을 하는 중인지, 얼마나 남았는지 궁금합니다
+- 화면이 글자로 가득 차서 내 질문과 Claude 답변이 잘 구분되지 않습니다
 
 ### 핵심 특징
 
 | 특징 | 설명 |
 |---|---|
-| 골라서 설치 | mod마다 따로 설치합니다. 하나만 써도, 다 써도 됩니다 |
+| 상태 대시보드 | 컨텍스트 · 비용 · 한도 · 캐시를 사이드바 한 곳에서. 평소엔 팔레트 색, 위험할 때만 주황 · 빨강 |
+| 팔레트 구조 | chat-theme이 고른 색을 공개하고, 다른 mod는 팔레트 이름이 아니라 그 색을 따라갑니다. 팔레트를 추가해도 다른 mod는 고칠 필요가 없습니다 |
+| 골라서 설치 | mod마다 따로 설치합니다. 사이드바 하나만 써도 됩니다 |
 | 바로 적용 | 설치 · 업데이트 뒤 재시작 없이 `/reload-plugins` 한 번이면 됩니다 |
-| 색 맞춤 | chat-theme 팔레트(기본 · 봄 · 여름 · 가을 · 겨울 · 무채색)를 다른 mod가 따라갑니다 |
 | 원래 화면 존중 | 메시지 내용, 마크다운, 코드 블록은 Claude Code가 그리는 그대로 둡니다 |
 | 터미널 전용 | 데스크톱 앱 · VS Code · 모바일에서는 아무것도 바꾸지 않습니다 |
 
 ---
 
-## mod 명단
+## 구성
+
+**핵심**
 
 | mod | 하는 일 | 명령 |
 |---|---|---|
-| [**chat-theme**](#chat-theme) | 내 메시지와 Claude 답변을 색 있는 상자로 감싸 채팅처럼. 다른 mod의 **색 기준** | `/theme-chat` |
-| [**custom-sidebar**](#custom-sidebar) | 오른쪽 사이드바: 컨텍스트 · 한도 · 비용, 캐시, 채팅방, Git 변경, 활동, 파일 | `/side` `/room` |
-| [**season-spinner**](#season-spinner) | 작업 중 스피너에 계절 색 띠가 물결처럼 지나감 | `/season-spinner` |
-| [**hotchi-gauge**](#hotchi-gauge) | 상태줄에 할 일 진행률을 게이지로 | `/hotchi` |
-| [**waddle-duck**](#waddle-duck) | 작업 중 프롬프트 위로 픽셀 오리 가족이 걸어감 (맥 · 윈도우 따로) | `/duck` |
+| [**custom-sidebar**](#custom-sidebar) | 오른쪽 사이드바: 컨텍스트 · 한도 · 비용, 프롬프트 캐시, 채팅방, Git 변경, 활동, 파일 | `/side` `/room` |
+| [**chat-theme**](#chat-theme) | 팔레트(색 기준)를 정하고, 내 메시지와 Claude 답변을 색 있는 상자로 감쌉니다 | `/theme-chat` |
 
-처음이라면 **chat-theme + custom-sidebar** 두 개부터 써 보길 추천합니다.
+**작업 중 표시 (선택)**: Claude가 일하는 동안만 나타나고, 끝나면 사라집니다.
+
+| mod | 하는 일 | 명령 |
+|---|---|---|
+| [**season-spinner**](#season-spinner) | 작업 중 스피너를 팔레트 색으로. 시간 · 토큰 숫자를 강조 | `/season-spinner` |
+| [**hotchi-gauge**](#hotchi-gauge) | 할 일 목록 진행률을 상태줄 게이지로 | `/hotchi` |
+| [**waddle-duck**](#waddle-duck) | 프롬프트 위로 걸어가는 픽셀 오리와 경과 시간 (맥 · 윈도우 따로) | `/duck` |
+
+처음이라면 **핵심 두 개**부터 써 보세요.
+
+---
+
+## 어떻게 동작하나요? 팔레트 구조
+
+chat-theme이 **색 기준**입니다. `/theme-chat`으로 팔레트를 고르면 chat-theme이 그 색을 공개하고, 같이 설치한 mod들이 그 색을 읽어 바로 다시 그립니다. `/theme-chat auto`면 날짜에 맞춰 계절이 바뀔 때 저절로 바뀝니다.
+
+| 팔레트 | 나 | Claude | 입력칸 줄 (`/color`) |
+|---|---|---|---|
+| `default` 기본 | 하늘색 | 주황 (Claude 색) | `orange` |
+| `spring` 봄 | 새싹 연두 | 벚꽃 연분홍 | `pink` |
+| `summer` 여름 | 해바라기 노랑 | 바다 파랑 | `blue` |
+| `autumn` 가을 | 단풍 빨강 | 낙엽 갈색 | 기본색 |
+| `winter` 겨울 | 눈 흰색 | 얼음 하늘색 | 기본색 |
+| `mono` 무채색 | 회색 | 흰색 | 기본색 |
+
+| mod | chat-theme을 따라 바뀌는 것 | chat-theme이 없을 때 |
+|---|---|---|
+| custom-sidebar | 강조색(탭, 막대, 그래프), 컨텍스트 · 한도 게이지(같은 색을 밝게), 프롬프트 위 ctx 막대 | Claude 주황 |
+| season-spinner | 스피너 별표 · 단어 띠 · 괄호 안 숫자 (팔레트 대표색) | 날짜로 지금 계절 색 |
+| hotchi-gauge | 게이지 (차오를 때 Claude 색, 끝나면 내 색) | 날짜로 지금 계절 색 |
+| waddle-duck | 오리 옷과 바닥 · 날씨 (봄 벚꽃, 여름 튜브, 가을 목도리, 겨울 털모자) | 맨몸 + 잔디 |
+
+> 입력칸 위아래 줄은 Claude Code의 `/color`로 바꾸는데, 정해진 이름 색만 받아서 팔레트마다 가장 가까운 색으로 맞췄습니다.
+
+새 팔레트를 만들 때도 chat-theme에만 추가하면 됩니다. 자세한 방법은 [직접 만들기](#직접-만들기-개발자용)에 있습니다.
 
 ---
 
@@ -74,20 +108,20 @@ Claude Code를 켜고 **프롬프트(입력칸)** 에 붙여넣으세요.
 
 ### 2. mod 설치
 
-원하는 mod만 골라 프롬프트에 붙여넣으세요.
+먼저 핵심 두 가지를 프롬프트에 붙여넣으세요.
 
 ```
-/plugin install chat-theme@claude-code-mods
 /plugin install custom-sidebar@claude-code-mods
-/plugin install season-spinner@claude-code-mods
-/plugin install hotchi-gauge@claude-code-mods
+/plugin install chat-theme@claude-code-mods
 ```
 
-오리는 운영체제에 맞는 것 **하나만** 설치하세요.
+작업 중 표시는 원하는 것만 더하세요. 오리는 운영체제에 맞는 것 **하나만** 설치합니다.
 
 ```
-/plugin install waddle-duck@claude-code-mods            # 맥
-/plugin install waddle-duck-windows@claude-code-mods    # 윈도우
+/plugin install season-spinner@claude-code-mods         # 팔레트 색 스피너
+/plugin install hotchi-gauge@claude-code-mods           # 할 일 진행률 게이지
+/plugin install waddle-duck@claude-code-mods            # 오리 (맥)
+/plugin install waddle-duck-windows@claude-code-mods    # 오리 (윈도우)
 ```
 
 설치 범위를 물으면 맨 위 **`user`** (모든 프로젝트에서 켜짐)에서 Enter를 누르세요. `Installed … Plugin is now active.`가 나오면 바로 동작합니다.
@@ -96,11 +130,15 @@ Claude Code를 켜고 **프롬프트(입력칸)** 에 붙여넣으세요.
 
 ### 3. 써 보기
 
+넓은 터미널(약 144칸 이상)이면 사이드바가 오른쪽에 저절로 열립니다. 아니면 `/side`로 여세요. **사용량** 탭에서 컨텍스트 · 캐시 · 비용 · 한도를 확인할 수 있습니다.
+
+그다음 팔레트를 바꿔 보세요.
+
 ```
 /theme-chat spring
 ```
 
-메시지 상자 · 사이드바 · 스피너 색이 봄 팔레트로 바뀝니다. 사이드바는 넓은 터미널(약 144칸 이상)에서 저절로 열리고, 아니면 `/side`로 엽니다. 원래대로 돌리려면 `/theme-chat default`.
+사이드바 강조색과 메시지 상자, 설치한 표시 mod의 색이 봄 팔레트로 같이 바뀝니다. 원래대로 돌리려면 `/theme-chat default`.
 
 ### 업데이트 (이미 쓰고 있다면)
 
@@ -138,47 +176,7 @@ claude plugin marketplace update claude-code-mods
 
 ---
 
-## 어떻게 동작하나요?
-
-chat-theme이 **색 기준**입니다. `/theme-chat`으로 팔레트를 고르면 chat-theme이 그 색을 공개하고, 같이 설치한 mod들이 그 색을 읽어 바로 다시 그립니다. `/theme-chat auto`면 날짜에 맞춰 계절이 바뀔 때 저절로 바뀝니다.
-
-| 팔레트 | 나 | Claude | 입력칸 줄 (`/color`) |
-|---|---|---|---|
-| `default` 기본 | 하늘색 | 주황 (Claude 색) | `orange` |
-| `spring` 봄 | 새싹 연두 | 벚꽃 연분홍 | `pink` |
-| `summer` 여름 | 해바라기 노랑 | 바다 파랑 | `blue` |
-| `autumn` 가을 | 단풍 빨강 | 낙엽 갈색 | 기본색 |
-| `winter` 겨울 | 눈 흰색 | 얼음 하늘색 | 기본색 |
-| `mono` 무채색 | 회색 | 흰색 | 기본색 |
-
-| mod | chat-theme을 따라 바뀌는 것 | chat-theme이 없을 때 |
-|---|---|---|
-| custom-sidebar | 강조색(탭, 막대, 그래프), 컨텍스트 · 한도 게이지(같은 색을 밝게), 프롬프트 위 ctx 막대 | Claude 주황 |
-| season-spinner | 스피너 별표 · 단어 띠 · 괄호 안 숫자 (팔레트 대표색) | 날짜로 지금 계절 색 |
-| hotchi-gauge | 게이지 (차오를 때 Claude 색, 끝나면 내 색) | 날짜로 지금 계절 색 |
-| waddle-duck | 오리 옷과 바닥 · 날씨 (봄 벚꽃, 여름 튜브, 가을 목도리, 겨울 털모자) | 맨몸 + 잔디 |
-
-> 입력칸 위아래 줄은 Claude Code의 `/color`로 바꾸는데, 정해진 이름 색만 받아서 팔레트마다 가장 가까운 색으로 맞췄습니다.
-
----
-
 ## mod 자세히 보기
-
-### chat-theme
-
-<img src="docs/chat-theme.svg" alt="내 메시지는 하늘색 상자, Claude 답변은 주황 상자로 감싼 대화와 팔레트 6개" width="100%">
-
-메시지 내용(마크다운, 코드 블록, 표)은 Claude Code가 그리는 그대로 두고 바깥만 감쌉니다. `/theme`은 Claude Code에 이미 있는 명령이라 `/theme-chat`을 씁니다.
-
-| 명령 | 하는 일 |
-|---|---|
-| `/theme-chat default` · `spring` · `summer` · `autumn` · `winter` · `mono` | 팔레트 고르기 (기본 `default`) |
-| `/theme-chat auto` | 날짜에 맞는 계절 팔레트 |
-| `/theme-chat box` · `line` | 둥근 상자(기본) / 위아래 줄만 |
-| `/theme-chat on` · `off` | 켜기 · 끄기 |
-| `/theme-chat` | 지금 설정 보기 |
-
-자세히: [chat-theme/README.ko.md](chat-theme/README.ko.md)
 
 ### custom-sidebar
 
@@ -197,6 +195,22 @@ chat-theme이 **색 기준**입니다. `/theme-chat`으로 팔레트를 고르�
 token-weather를 쓰고 있었다면 이 mod가 대신하므로 `/plugin` › Installed에서 꺼 두세요. 변경 탭은 git이 설치돼 있어야 합니다.
 
 자세히: [custom-sidebar/README.ko.md](custom-sidebar/README.ko.md)
+
+### chat-theme
+
+<img src="docs/chat-theme.svg" alt="내 메시지는 하늘색 상자, Claude 답변은 주황 상자로 감싼 대화와 팔레트 6개" width="100%">
+
+메시지 내용(마크다운, 코드 블록, 표)은 Claude Code가 그리는 그대로 두고 바깥만 감쌉니다. `/theme`은 Claude Code에 이미 있는 명령이라 `/theme-chat`을 씁니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `/theme-chat default` · `spring` · `summer` · `autumn` · `winter` · `mono` | 팔레트 고르기 (기본 `default`) |
+| `/theme-chat auto` | 날짜에 맞는 계절 팔레트 |
+| `/theme-chat box` · `line` | 둥근 상자(기본) / 위아래 줄만 |
+| `/theme-chat on` · `off` | 켜기 · 끄기 |
+| `/theme-chat` | 지금 설정 보기 |
+
+자세히: [chat-theme/README.ko.md](chat-theme/README.ko.md)
 
 ### season-spinner
 

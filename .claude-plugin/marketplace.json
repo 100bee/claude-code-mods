@@ -3,7 +3,7 @@
   "owner": {
     "name": "100bee"
   },
-  "description": "Claude Code를 내 손에 맞게 바꾸는 mod 모음: 사이드바, 채팅 테마, 계절 스피너, 진행률 게이지, 작업 중 오리",
+  "description": "컨텍스트 · 비용 · 캐시를 한눈에 보는 Claude Code 사이드바와 팔레트 테마, 작업 중 표시 mod",
   "plugins": [
     {
       "name": "custom-sidebar",
