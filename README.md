@@ -206,7 +206,7 @@ Click a tab to see what it looks like and what it does.
 
 - Type a name and press Enter to save the current chat under it (same as `/room + name`)
 - Click `→ name` to switch to that chat; `●` is the current one
-- Rooms in other folders are grouped by folder; click one to resume it in a new terminal window there
+- Rooms in other folders are grouped by folder; click one to resume it in a new terminal window there (Windows, macOS, Linux; where no window can be opened, it copies the command to run)
 - `Move` moves a chat to another folder, `+` starts a new room
 
 </details>

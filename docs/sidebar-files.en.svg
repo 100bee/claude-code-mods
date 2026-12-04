@@ -21,9 +21,8 @@
   <text x="22.0" y="164.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">VS Code</text>
   <text x="97.6" y="164.4" fill="#6e737b" xml:space="preserve">IntelliJ</text>
   <text x="181.6" y="164.4" fill="#6e737b" xml:space="preserve">Notepad</text>
-  <text x="257.2" y="164.4" fill="#6e737b" xml:space="preserve">Ask every time</text>
-  <text x="22.0" y="184.4" fill="#6e737b" xml:space="preserve">Default app</text>
-  <text x="131.2" y="184.4" fill="#6e737b" xml:space="preserve">+ Add program…</text>
+  <text x="257.2" y="164.4" fill="#6e737b" xml:space="preserve">Default app</text>
+  <text x="22.0" y="184.4" fill="#6e737b" xml:space="preserve">+ Add program…</text>
   <text x="22.0" y="204.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">/home/me/projects/my-app</text>
   <text x="223.6" y="204.4" fill="#7b4a3a" xml:space="preserve"> ─────────────────────</text>
   <text x="22.0" y="224.4" fill="#6e737b" xml:space="preserve">Open folder</text>

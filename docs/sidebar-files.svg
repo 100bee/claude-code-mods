@@ -21,9 +21,8 @@
   <text x="22.0" y="164.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">VS Code</text>
   <text x="97.6" y="164.4" fill="#6e737b" xml:space="preserve">IntelliJ</text>
   <text x="181.6" y="164.4" fill="#6e737b" xml:space="preserve">메모장</text>
-  <text x="248.8" y="164.4" fill="#6e737b" xml:space="preserve">매번 고르기</text>
-  <text x="22.0" y="184.4" fill="#6e737b" xml:space="preserve">기본 연결 프로그램</text>
-  <text x="190.0" y="184.4" fill="#6e737b" xml:space="preserve">+ 프로그램 추가…</text>
+  <text x="248.8" y="164.4" fill="#6e737b" xml:space="preserve">기본 연결 프로그램</text>
+  <text x="22.0" y="184.4" fill="#6e737b" xml:space="preserve">+ 프로그램 추가…</text>
   <text x="22.0" y="204.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">/home/me/projects/my-app</text>
   <text x="223.6" y="204.4" fill="#7b4a3a" xml:space="preserve"> ─────────────────────</text>
   <text x="22.0" y="224.4" fill="#6e737b" xml:space="preserve">폴더 열기</text>
