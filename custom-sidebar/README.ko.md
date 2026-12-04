@@ -120,7 +120,7 @@ Claude가 답하고 나면 대화가 서버에 잠깐 저장(캐시)됩니다. �
 - `/room 이름`: 이동 (앞 글자만 쳐도 됨)
 - `/room + 이름`: 현재 채팅 저장
 
-**다른 폴더 채팅방**: 목록 아래 "다른 폴더"에 폴더별로 묶여 있고, `▸ 폴더명 (개수)`를 누르면 펼쳐집니다. `↗ 이름`을 누르면 그 폴더에서 새 터미널 창이 열리며 해당 채팅이 이어집니다(Windows는 Windows Terminal, 없으면 PowerShell 창 · macOS는 Terminal.app). 실행 중인 Claude Code는 작업 폴더를 바꿀 수 없어서 새 창으로 엽니다. 창을 열 수 없는 환경에서는 `cd ... && claude --resume ...` 명령을 복사해 주니 새 터미널에 붙여넣으세요. `/room 이름`도 다른 폴더 채팅방까지 찾습니다.
+**다른 폴더 채팅방**: 목록 아래 "다른 폴더"에 폴더별로 묶여 있고, `▸ 폴더명 (개수)`를 누르면 펼쳐집니다. `↗ 이름`을 누르면 그 폴더에서 새 터미널 창이 열리며 해당 채팅이 이어집니다(Windows는 Windows Terminal, 없으면 PowerShell 창 · macOS는 Terminal.app · Linux는 기본 터미널(x-terminal-emulator), gnome-terminal, konsole, xfce4-terminal, kitty, alacritty, wezterm, ghostty, xterm 중 먼저 찾은 것). 실행 중인 Claude Code는 작업 폴더를 바꿀 수 없어서 새 창으로 엽니다. 창을 열 수 없는 환경(SSH처럼 화면이 없는 Linux 등)에서는 `cd ... && claude --resume ...` 명령을 복사해 주니 새 터미널에 붙여넣으세요. `/room 이름`도 다른 폴더 채팅방까지 찾습니다.
 
 같은 폴더 채팅방은 지금 창에서 바로 이동합니다. Claude가 작업 중일 때는 이동하지 않으니 끝난 뒤에 누르세요.
 

@@ -214,6 +214,9 @@ export const isBuiltinOpener = (o: string): o is Opener => (OPENERS as string[])
 export const openerFor = (picked: string, isWin: boolean): Opener =>
   !isBuiltinOpener(picked) ? 'code' : picked === 'ask' && !isWin ? 'default' : picked
 export const psQuote = (s: string) => s.replace(/'/g, "''")
+export async function isMacOS($: EngineInterface) {
+  return (await $.process.run(['uname'], { timeoutMs: 5_000 }).catch(() => null))?.stdout.trim() === 'Darwin'
+}
 
 // 직접 추가하려는 프로그램이 이 컴퓨터에 있는지 (실행 파일 경로이거나 PATH의 명령, 맥은 앱 이름도)
 export async function programExists($: EngineInterface, cmd: string) {
@@ -226,6 +229,8 @@ export async function programExists($: EngineInterface, cmd: string) {
   }
   const sh = await $.process.run(['sh', '-c', 'command -v "$1" >/dev/null 2>&1 || [ -e "$1" ]', 'sh', cmd], { timeoutMs: 5_000 }).catch(() => null)
   if (sh?.exitCode === 0) return true
+  // 앱 이름(Zed 등)은 맥만. 리눅스의 open은 다른 명령(openvt 등)이라 묻지 않음
+  if (!(await isMacOS($))) return false
   const app = await $.process.run(['open', '-Ra', cmd], { timeoutMs: 5_000 }).catch(() => null)
   return app?.exitCode === 0
 }

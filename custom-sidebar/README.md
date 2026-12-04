@@ -153,9 +153,9 @@ Save the current chat under a name, then jump straight back to it with a button 
 
 **Rooms in other folders**
 - They are grouped by folder under "Other folders". Click `▸ folder (count)` to expand.
-- Click `↗ name` to open a new terminal window in that folder that resumes the chat (Windows: Windows Terminal, or a PowerShell window if it's missing · macOS: Terminal.app).
+- Click `↗ name` to open a new terminal window in that folder that resumes the chat (Windows: Windows Terminal, or a PowerShell window if it's missing · macOS: Terminal.app · Linux: the first one found of the default terminal (x-terminal-emulator), gnome-terminal, konsole, xfce4-terminal, kitty, alacritty, wezterm, ghostty, xterm).
   - A running Claude Code can't change its working folder, which is why it opens a new window.
-  - Where no window can be opened, it copies a `cd ... && claude --resume ...` command for you to paste into a new terminal.
+  - Where no window can be opened (for example Linux over SSH, with no display), it copies a `cd ... && claude --resume ...` command for you to paste into a new terminal.
 - `/room <name>` also finds rooms in other folders.
 
 Rooms in the same folder switch right in this window. It won't switch while Claude is working, so click again when it's done.

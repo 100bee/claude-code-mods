@@ -267,3 +267,39 @@ test('다른 폴더 채팅방: 맥에선 Terminal.app 새 창에서 이어서 �
   expect(toasts.at(-1)).toContain("새 창에서 'API 작업'")
   await ui.unmount()
 })
+
+test('다른 폴더 채팅방: 리눅스는 화면(DISPLAY)이 있으면 흔한 터미널 중 있는 것으로 새 창을 연다', async ($, on) => {
+  const store = { rooms: [{ name: 'API 작업', id: 'sess-B', cwd: '/home/me/api', savedAt: 2 }] }
+  const { toasts, runs } = engine(on, {}, store, { HOME: '/home/me', DISPLAY: ':0' }, '/repo')
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-rooms' })
+  await ui.press({ key: 'folder-0' })
+  await ui.press({ key: 'far-0-0' })
+  const sh = runs.find(r => r.startsWith('sh -c '))!
+  expect(sh).toContain('x-terminal-emulator gnome-terminal')
+  expect(sh.endsWith(" sh cd '/home/me/api' && claude --resume sess-B")).toBe(true)
+  expect(toasts.at(-1)).toContain("새 창에서 'API 작업'")
+  await ui.unmount()
+})
+
+test('경로 대소문자: 리눅스는 /Repo 와 /repo 를 다른 폴더로, 맥은 같은 폴더로 본다', async ($, on) => {
+  const store = { rooms: [{ name: '대문자 폴더', id: 'sess-B', cwd: '/home/me/Repo', savedAt: 2 }] }
+  engine(on, {}, store, { HOME: '/home/me' }, '/home/me/repo')
+  await $.session.start({ cwd: '/home/me/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-rooms' })
+  expect(JSON.stringify(await ui.find({ type: 'Button', key: 'folder-0' }))).toContain('Repo (1)')
+  await ui.unmount()
+})
+
+test('경로 대소문자: 맥은 /Repo 와 /repo 를 같은 폴더로 본다', async ($, on) => {
+  const store = { rooms: [{ name: '대문자 폴더', id: 'sess-B', cwd: '/Users/me/Repo', savedAt: 2 }] }
+  engine(on, {}, store, { HOME: '/Users/me' }, '/Users/me/repo', 'Darwin')
+  await $.session.start({ cwd: '/Users/me/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-rooms' })
+  expect(await ui.find({ type: 'Button', key: 'folder-0' })).toBeFalsy()
+  expect(JSON.stringify(await ui.find({ type: 'Button', key: 'room-0' }))).toContain('대문자 폴더')
+  await ui.unmount()
+})
