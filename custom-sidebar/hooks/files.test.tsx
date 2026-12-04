@@ -94,6 +94,15 @@ function engine(on: any, files: Record<string, string>, env: Record<string, stri
   return { runs, toasts, store, fills, opened, writes, copies, clock }
 }
 
+// 열 프로그램 버튼 줄: 지금 고른 것은 밑줄 (터미널의 선택 상자는 마우스로 못 골라서 버튼으로 바꿈)
+const openerButtons = async (ui: any) =>
+  (await ui.findAll({ type: 'Button' })).filter((b: any) => String(b.props?.key ?? '').startsWith('ed-op-'))
+const openerLabels = async (ui: any) => (await openerButtons(ui)).map((b: any) => b.props.label)
+const currentOpener = async (ui: any) => {
+  const b = (await openerButtons(ui)).find((b: any) => JSON.stringify(b).includes('"underline":true'))
+  return b ? String(b.props.key).slice('ed-op-'.length) : undefined
+}
+
 test('파일 탭 $ 칸: cd 폴더 · cd .. · cd ~ · cd 만(작업 폴더) · ls · ls 폴더 · dir, 안 되는 건 알려 줌', async ($, on) => {
   const { runs, toasts, opened, clock } = engine(on, { '/repo/a.txt': 'hello', '/repo/src/b.ts': 'x', '/home/me/notes/n.md': 'n' }, { HOME: '/home/me' })
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
@@ -251,30 +260,30 @@ test('Windows: 기본은 VS Code, 열 프로그램을 메모장·매번 고르�
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'tab-edit' })
-  expect((await ui.find({ type: 'Select', key: 'ed-opener' }))?.props).toMatchObject({ value: 'code' })
+  expect(await currentOpener(ui)).toBe('code')
 
   await ui.press({ key: 'ed-e-0' })
   expect(runs.at(-1)).toContain("$p = '\\repo\\Main.java'")
   expect(runs.at(-1)).toContain('Start-Process code')
   expect(toasts.at(-1)).toBe('VS Code(으)로 열었어요: Main.java')
 
-  await ui.select({ key: 'ed-opener', value: 'idea' })
+  await ui.press({ key: 'ed-op-idea' })
   await ui.press({ key: 'ed-e-0' })
   expect(runs.at(-1)).toContain('Get-Command idea64, idea')
   expect(runs.at(-1)).toContain('Start-Process $exe -ArgumentList $q')
   expect(toasts.at(-1)).toBe('IntelliJ(으)로 열었어요: Main.java')
 
-  await ui.select({ key: 'ed-opener', value: 'notepad' })
-  expect((await ui.find({ type: 'Select', key: 'ed-opener' }))?.props).toMatchObject({ value: 'notepad' })
+  await ui.press({ key: 'ed-op-notepad' })
+  expect(await currentOpener(ui)).toBe('notepad')
   await ui.press({ key: 'ed-e-0' })
   expect(runs.at(-1)).toContain('Start-Process notepad.exe')
 
-  await ui.select({ key: 'ed-opener', value: 'ask' })
+  await ui.press({ key: 'ed-op-ask' })
   await ui.press({ key: 'ed-e-0' })
   expect(runs.at(-1)).toContain('OpenAs_RunDLL')
   expect(toasts.at(-1)).toContain('고르세요')
 
-  await ui.select({ key: 'ed-opener', value: 'default' })
+  await ui.press({ key: 'ed-op-default' })
   await ui.press({ key: 'ed-e-0' })
   expect(runs.at(-1)).toContain('Start-Process -FilePath $p')
   await ui.unmount()
@@ -297,15 +306,14 @@ test('열 프로그램 추가: + 프로그램 추가… 로 경로를 넣으면 
   await ui.press({ key: 'tab-edit' })
   expect(await ui.find({ type: 'Input', key: 'ed-add' })).toBeFalsy()
 
-  await ui.select({ key: 'ed-opener', value: '__add' })
+  await ui.press({ key: 'ed-op-__add' })
   expect((await ui.find({ type: 'Input', key: 'ed-add' }))?.props.placeholder).toContain('sublime_text.exe')
   await ui.input({ key: 'ed-add', text: '"C:\\Program Files\\Sublime Text\\sublime_text.exe"' })
   // 있는지 먼저 확인하고 추가
   expect(runs.at(-1)).toContain("Test-Path -LiteralPath $c")
   expect(toasts.at(-1)).toBe('열 프로그램에 추가했어요: sublime_text')
-  const sel = await ui.find({ type: 'Select', key: 'ed-opener' })
-  expect(JSON.stringify(sel?.props.options)).toContain('sublime_text')
-  expect(String(sel?.props.value)).toMatch(/^custom:/)
+  expect(await openerLabels(ui)).toContain('sublime_text')
+  expect(String(await currentOpener(ui))).toMatch(/^custom:/)
   expect(await ui.find({ type: 'Input', key: 'ed-add' })).toBeFalsy()
 
   await ui.press({ key: 'ed-e-0' })
@@ -314,15 +322,14 @@ test('열 프로그램 추가: + 프로그램 추가… 로 경로를 넣으면 
   expect(toasts.at(-1)).toBe('sublime_text(으)로 열었어요: a.txt')
 
   // 같은 걸 또 추가하면 하나만
-  await ui.select({ key: 'ed-opener', value: '__add' })
+  await ui.press({ key: 'ed-op-__add' })
   await ui.input({ key: 'ed-add', text: 'C:\\Program Files\\Sublime Text\\sublime_text.exe' })
   expect(toasts.at(-1)).toContain('이미 있어요')
 
   // 빼기 → VS Code 로 돌아감
   await ui.press({ key: 'ed-remove' })
-  const after = await ui.find({ type: 'Select', key: 'ed-opener' })
-  expect(after?.props.value).toBe('code')
-  expect(JSON.stringify(after?.props.options)).not.toContain('sublime_text')
+  expect(await currentOpener(ui)).toBe('code')
+  expect(await openerLabels(ui)).not.toContain('sublime_text')
   await ui.unmount()
 })
 
@@ -331,10 +338,10 @@ test('열 프로그램 추가: 없는 프로그램은 추가하지 않고 알려
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'tab-edit' })
-  await ui.select({ key: 'ed-opener', value: '__add' })
+  await ui.press({ key: 'ed-op-__add' })
   await ui.input({ key: 'ed-add', text: 'nothere.exe' })
   expect(toasts.at(-1)).toContain('프로그램을 찾지 못했어요')
-  expect(JSON.stringify((await ui.find({ type: 'Select', key: 'ed-opener' }))?.props.options)).not.toContain('nothere')
+  expect(JSON.stringify(await openerLabels(ui))).not.toContain('nothere')
   await ui.press({ key: 'ed-add-cancel' })
   expect(await ui.find({ type: 'Input', key: 'ed-add' })).toBeFalsy()
   await ui.unmount()
@@ -345,7 +352,7 @@ test('맥: 추가 입력칸 예시는 앱 이름, 앱 이름으로 추가하면 
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'tab-edit' })
-  await ui.select({ key: 'ed-opener', value: '__add' })
+  await ui.press({ key: 'ed-op-__add' })
   expect((await ui.find({ type: 'Input', key: 'ed-add' }))?.props.placeholder).toContain('앱 이름')
   await ui.input({ key: 'ed-add', text: 'Zed' })
   await ui.press({ key: 'ed-e-0' })
@@ -358,7 +365,7 @@ test('IntelliJ 가 없으면 메모장으로 열고 알려 줌', async ($, on) =
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'tab-edit' })
-  await ui.select({ key: 'ed-opener', value: 'idea' })
+  await ui.press({ key: 'ed-op-idea' })
   await ui.press({ key: 'ed-e-0' })
   expect(toasts.at(-1)).toBe('IntelliJ를 찾지 못해 메모장으로 열었어요: a.txt')
   await ui.unmount()
@@ -385,7 +392,7 @@ test('/side 2, /side 채팅방: 그 탭으로 바꾸고 포커스를 줘서 엶 
   expect(JSON.stringify(opened.at(-1))).toContain('"focus":true')
   expect(await ui.find({ type: 'Input', key: 'room-name' })).toBeTruthy()
   await $.command.run({ command: 'side', args: '파일', origin: { kind: 'composer' } } as any)
-  expect(await ui.find({ type: 'Select', key: 'ed-opener' })).toBeTruthy()
+  expect(await currentOpener(ui)).toBe('code')
   const bad = await $.command.run({ command: 'side', args: '9', origin: { kind: 'composer' } } as any)
   expect(JSON.stringify(bad)).toContain('탭이 없어요')
   await ui.unmount()
@@ -407,4 +414,15 @@ test('탭 줄 아래 키 안내 없음(포커스 안팎·터미널·데스크톱
   await inside.press({ key: 'ed-e-0' })
   expect((await inside.find({ type: 'Button', key: 'ed-up' }))?.props).toMatchObject({ hotkey: 'u' })
   await inside.unmount()
+})
+
+test('파일 탭: 폴더 열기 버튼은 지금 폴더를 파일 관리자로 연다', async ($, on) => {
+  const { runs, toasts } = engine(on, { '/repo/a.txt': 'x' })
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-edit' })
+  await ui.press({ key: 'ed-open-folder' })
+  expect(runs.at(-1)).toMatch(/^xdg-open .*repo$/)
+  expect(toasts.at(-1)).toBe('repo 폴더를 열었어요')
+  await ui.unmount()
 })

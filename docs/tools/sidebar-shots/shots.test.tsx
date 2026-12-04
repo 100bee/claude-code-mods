@@ -80,6 +80,19 @@ function engine(on: any, language: string) {
             '## main...origin/main [ahead 2, behind 1]\n M src/auth/AuthService.java\n M src/App.java\nA  test/AuthServiceTest.java\n D docs/old-api.md\n?? notes.txt\n',
         },
       }
+    // 변경 탭: 파일별 늘고 준 줄 수, 최근 커밋
+    if (a.includes('numstat'))
+      return { value: { ...OK, stdout: '12\t3\tsrc/auth/AuthService.java\n4\t1\tsrc/App.java\n38\t0\ttest/AuthServiceTest.java\n0\t52\tdocs/old-api.md\n' } }
+    if (argv[1] === 'log')
+      return {
+        value: {
+          ...OK,
+          stdout:
+            'a1b2c3d\t' + Math.floor((1_000_000 - 2 * 3600_000) / 1000) + '\tFix login redirect\n' +
+            'e4f5a6b\t' + Math.floor((1_000_000 - 26 * 3600_000) / 1000) + '\tAdd session timeout setting\n' +
+            '9c8d7e6\t' + Math.floor((1_000_000 - 3 * 86400_000) / 1000) + '\tInitial auth service\n',
+        },
+      }
     if (a.includes('diff'))
       return {
         value: {

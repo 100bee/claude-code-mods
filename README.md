@@ -217,8 +217,10 @@ Click a tab to see what it looks like and what it does.
 <img src="docs/sidebar-changes.en.svg" alt="Changes tab: branch and changed files, with the diff of the clicked file" width="440">
 
 - The branch and how many commits it is ahead of or behind the remote
-- Changed files; `●` marks files Claude edited in this session
-- Click a file to see its diff below (or beside it when the sidebar is wide)
+- Changed files with lines added and removed for each (`+12 −3`); `●` marks files Claude edited in this session
+- `● Only Claude's edits`: show just the files Claude edited (click again for all)
+- `Ask for a commit message`: puts "write a commit message for these changes" in the prompt. No tokens are spent until you send it, and nothing is committed for you
+- Click a file to see its diff below (or beside it when the sidebar is wide); the last 5 commits are listed at the bottom
 - Needs git installed
 
 </details>
@@ -240,6 +242,7 @@ Click a tab to see what it looks like and what it does.
 <img src="docs/sidebar-files.en.svg" alt="Files tab: folder listing and the $ command box" width="440">
 
 - Click a folder to go in, `▴ ..` to go up. Click a file to open it in the app you picked (VS Code, IntelliJ, Notepad, …)
+- Pick the app from the row of buttons at the top. `Open folder` opens the current folder in Explorer (Finder on macOS)
 - Short commands in the `$` box at the bottom: `cd` · `ls` · `open` · `touch` · `mkdir` (`help` lists them)
 - Irreversible commands like `rm` are never run
 
@@ -346,6 +349,9 @@ Check that your terminal supports 24-bit color (truecolor). The built-in macOS T
 
 **Q. The text is in Korean (or English).**
 It follows `/config` → Language in Claude Code: Korean when it is set to Korean, English otherwise.
+
+**Q. I pressed Refresh in the sidebar and the numbers didn't change.**
+Context, cost and limit figures only change when Claude gets a response. Pressed while Claude is idle, they're the same, so you get a "Usage unchanged" notice. The sidebar refreshes by itself after every reply.
 
 **Q. How do I turn one off or remove it?**
 Toggle it in `/plugin` → **Installed**, or use the shell. Mods with a command can also be turned off from inside, like `/theme-chat off`.

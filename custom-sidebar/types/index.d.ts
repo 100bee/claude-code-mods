@@ -48,7 +48,11 @@ export type UsageSnap = {
   limits: { kind: string; percentUsed: number; resetsAt: string | null }[]
 }
 
-export type GitFile = { code: string; path: string }
+// add · del: 그 파일에서 늘고 준 줄 수 (git diff --numstat HEAD). 새 파일 · 바이너리는 없음
+export type GitFile = { code: string; path: string; add?: number; del?: number }
+
+// 최근 커밋 한 줄: 짧은 해시, 커밋 시각(ms), 제목
+export type GitCommit = { hash: string; at: number; subject: string }
 
 export type GitInfo =
   | { isRepo: false }
@@ -59,6 +63,8 @@ export type GitInfo =
       ahead: number
       behind: number
       files: GitFile[]
+      // 최근 커밋 5개 (커밋이 없으면 빈 목록)
+      commits?: GitCommit[]
     }
 
 // 파일 탭: 파일을 누르면 어떤 프로그램으로 열지
@@ -82,6 +88,8 @@ declare module 'claude-code' {
       git: Shaped<GitInfo | null>
       touched: Shaped<string[]>
       selected: string | null
+      // 변경 탭: Claude가 고친 파일만 보기
+      gitMine: boolean
       diff: string
       edDir: string | null
       edEntries: Shaped<EdEntry[]>

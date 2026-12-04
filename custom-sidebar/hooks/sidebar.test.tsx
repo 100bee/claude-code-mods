@@ -75,6 +75,9 @@ function engine(on: any, store: Record<string, unknown> = {}, commands = ['renam
       spawned.push(e.argv ?? e)
       return { value: { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
     }
+    // 변경 탭: 파일별 늘고 준 줄 수, 최근 커밋 (커밋 시각 0초 = 테스트 시계로 16분 전)
+    if (argv.includes('numstat')) return { value: { exitCode: 0, stdout: '5\t1\tsrc/App.java\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+    if (argv.includes('"log"')) return { value: { exitCode: 0, stdout: 'abc1234\t0\t로그인 고침\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
     if (argv.includes('rev-parse')) return { value: { exitCode: 0, stdout: '/repo\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
     if (argv.includes('status')) return { value: { exitCode: 0, stdout: '## main...origin/main [ahead 2]\n M src/App.java\n?? notes.txt\n', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
     return { value: { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
@@ -400,4 +403,49 @@ test('CLI(터미널) 전용: 데스크톱 앱에서는 사이드바·프롬프�
   const r = await $.command.run({ command: 'side', args: '', origin: { kind: 'composer' } } as any)
   expect(r.text).toContain('CLI')
   surfaces = ['terminal']
+})
+
+test('새로고침을 누르면 결과를 알림으로 알려 준다 (값이 같으면 그대로라고)', async ($, on) => {
+  engine(on)
+  const toasts: string[] = []
+  on('ui.toast', (_: unknown, e: any) => (toasts.push(e.text), { value: {} }) as any)
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'refresh-usage' })
+  await ui.press({ key: 'refresh-usage' })
+  expect(toasts.at(-1)).toContain('사용량은 그대로예요')
+  await ui.press({ key: 'tab-git' })
+  await ui.press({ key: 'refresh-git' })
+  expect(toasts.at(-1)).toBe('변경 목록을 새로 고쳤어요 (바뀐 파일 2개)')
+  await ui.unmount()
+})
+
+test('변경 탭: 파일별 +/− 줄 수, 최근 커밋, Claude가 고친 것만 보기, 커밋 메시지 부탁', async ($, on) => {
+  engine(on)
+  const toasts: string[] = []
+  const fills: string[] = []
+  on('ui.toast', (_: unknown, e: any) => (toasts.push(e.text), { value: {} }) as any)
+  on('prompt.fill', (_: unknown, e: any) => (fills.push(e.text), { isFilled: true }) as any)
+  on('tool.call', () => ({ result: { stdout: 'ok' } }))
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  await $.tool.call({ tool: 'Edit', file_path: '/repo/src/App.java', old_string: 'a', new_string: 'b' } as any)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-git' })
+  await ui.press({ key: 'refresh-git' })
+  expect(await ui.find({ type: 'Text', text: /^\+5$/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /^−1$/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /로그인 고침/ })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: /16분 전/ })).toBeTruthy()
+  // Claude가 고친 것만: notes.txt 는 빠지고 src/App.java 만
+  expect(await ui.find({ type: 'Button', key: 'file-1' })).toBeTruthy()
+  await ui.press({ key: 'git-mine' })
+  expect(JSON.stringify(await ui.find({ type: 'Button', key: 'file-0' }))).toContain('src/App.java')
+  expect(await ui.find({ type: 'Button', key: 'file-1' })).toBeFalsy()
+  await ui.press({ key: 'git-mine' })
+  expect(await ui.find({ type: 'Button', key: 'file-1' })).toBeTruthy()
+  // 커밋 메시지 부탁: 입력칸에 채우기만 (보내지 않음)
+  await ui.press({ key: 'git-commit-msg' })
+  expect(fills.at(-1)).toContain('커밋 메시지')
+  expect(toasts.at(-1)).toContain('입력칸에 채워 뒀어요')
+  await ui.unmount()
 })

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="439" height="388" viewBox="0 0 439.2 388.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'D2Coding', 'Noto Sans Mono CJK KR', monospace" font-size="14">
-  <rect x="0.5" y="0.5" width="438.2" height="387.0" rx="10" fill="#16171a" stroke="#2c2e33"/>
-  <rect x="8.5" y="12.5" width="422.2" height="367.0" rx="6" fill="none" stroke="#3a3d43" stroke-width="1.4"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="439" height="448" viewBox="0 0 439.2 448.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'D2Coding', 'Noto Sans Mono CJK KR', monospace" font-size="14">
+  <rect x="0.5" y="0.5" width="438.2" height="447.0" rx="10" fill="#16171a" stroke="#2c2e33"/>
+  <rect x="8.5" y="12.5" width="422.2" height="427.0" rx="6" fill="none" stroke="#3a3d43" stroke-width="1.4"/>
   <rect x="18" y="4" width="84.0" height="16" fill="#16171a"/>
   <text x="18" y="16.4" fill="#d4d4d4" xml:space="preserve"> 사이드바 </text>
   <text x="22.0" y="44.4" fill="#d97757" xml:space="preserve">▣ </text>
@@ -17,23 +17,29 @@
   <text x="206.8" y="104.4" fill="#6e737b" xml:space="preserve">활동</text>
   <text x="257.2" y="104.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">파일</text>
   <text x="22.0" y="124.4" fill="#7b4a3a" xml:space="preserve">──────────────────────────────────────────────</text>
-  <text x="22.0" y="144.4" fill="#6e737b" xml:space="preserve">열 프로그램 </text>
-  <text x="122.8" y="144.4" fill="#d4d4d4" xml:space="preserve">VS Code ▾</text>
-  <text x="22.0" y="164.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">/home/me/projects/my-app</text>
-  <text x="223.6" y="164.4" fill="#7b4a3a" xml:space="preserve"> ─────────────────────</text>
-  <text x="22.0" y="184.4" fill="#6e737b" xml:space="preserve">▴ ..</text>
-  <text x="22.0" y="204.4" fill="#d4d4d4" xml:space="preserve">▸ docs/</text>
-  <text x="22.0" y="224.4" fill="#d4d4d4" xml:space="preserve">▸ src/</text>
-  <text x="22.0" y="244.4" fill="#d4d4d4" xml:space="preserve">▸ test/</text>
-  <text x="22.0" y="264.4" fill="#6e737b" xml:space="preserve">  .gitignore</text>
-  <text x="131.2" y="264.4" fill="#6e737b" xml:space="preserve"> 120B</text>
-  <text x="22.0" y="284.4" fill="#d4d4d4" xml:space="preserve">  build.gradle</text>
-  <text x="148.0" y="284.4" fill="#6e737b" xml:space="preserve"> 1.5K</text>
-  <text x="22.0" y="304.4" fill="#d4d4d4" xml:space="preserve">  README.md</text>
-  <text x="122.8" y="304.4" fill="#6e737b" xml:space="preserve"> 3.0K</text>
-  <text x="22.0" y="324.4" fill="#6e737b" xml:space="preserve">새로고침</text>
-  <text x="22.0" y="344.4" fill="#7b4a3a" xml:space="preserve">──────────────────────────────────────────────</text>
-  <text x="22.0" y="364.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">$ </text>
-  <text x="38.8" y="364.4" fill="#6e737b" xml:space="preserve">› </text>
-  <text x="55.6" y="364.4" fill="#6e737b" xml:space="preserve">cd 폴더 · ls · help</text>
+  <text x="22.0" y="144.4" fill="#6e737b" xml:space="preserve">열 프로그램</text>
+  <text x="22.0" y="164.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">VS Code</text>
+  <text x="97.6" y="164.4" fill="#6e737b" xml:space="preserve">IntelliJ</text>
+  <text x="181.6" y="164.4" fill="#6e737b" xml:space="preserve">메모장</text>
+  <text x="248.8" y="164.4" fill="#6e737b" xml:space="preserve">매번 고르기</text>
+  <text x="22.0" y="184.4" fill="#6e737b" xml:space="preserve">기본 연결 프로그램</text>
+  <text x="190.0" y="184.4" fill="#6e737b" xml:space="preserve">+ 프로그램 추가…</text>
+  <text x="22.0" y="204.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">/home/me/projects/my-app</text>
+  <text x="223.6" y="204.4" fill="#7b4a3a" xml:space="preserve"> ─────────────────────</text>
+  <text x="22.0" y="224.4" fill="#6e737b" xml:space="preserve">폴더 열기</text>
+  <text x="22.0" y="244.4" fill="#6e737b" xml:space="preserve">▴ ..</text>
+  <text x="22.0" y="264.4" fill="#d4d4d4" xml:space="preserve">▸ docs/</text>
+  <text x="22.0" y="284.4" fill="#d4d4d4" xml:space="preserve">▸ src/</text>
+  <text x="22.0" y="304.4" fill="#d4d4d4" xml:space="preserve">▸ test/</text>
+  <text x="22.0" y="324.4" fill="#6e737b" xml:space="preserve">  .gitignore</text>
+  <text x="131.2" y="324.4" fill="#6e737b" xml:space="preserve"> 120B</text>
+  <text x="22.0" y="344.4" fill="#d4d4d4" xml:space="preserve">  build.gradle</text>
+  <text x="148.0" y="344.4" fill="#6e737b" xml:space="preserve"> 1.5K</text>
+  <text x="22.0" y="364.4" fill="#d4d4d4" xml:space="preserve">  README.md</text>
+  <text x="122.8" y="364.4" fill="#6e737b" xml:space="preserve"> 3.0K</text>
+  <text x="22.0" y="384.4" fill="#6e737b" xml:space="preserve">새로고침</text>
+  <text x="22.0" y="404.4" fill="#7b4a3a" xml:space="preserve">──────────────────────────────────────────────</text>
+  <text x="22.0" y="424.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">$ </text>
+  <text x="38.8" y="424.4" fill="#6e737b" xml:space="preserve">› </text>
+  <text x="55.6" y="424.4" fill="#6e737b" xml:space="preserve">cd 폴더 · ls · help</text>
 </svg>

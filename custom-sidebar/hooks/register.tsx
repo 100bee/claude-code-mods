@@ -10,9 +10,9 @@ import type { Activity, CtxSize, CustomOpener, EdEntry, GitInfo, Here, Room, Spa
 import { DANGER_AT, GREEN, ORANGE, RED, YELLOW, CACHE_TTL_MIN, ED_LIST_MAX, WIDE_AT, COL_GAP } from './settings'
 import { PANE, ACTIVITY_MAX, WORKER_MAX, TURN_MAX, EMPTY_NOW } from './state'
 import { langOf, readLang, TABS, tabLabel, T, setLang } from './i18n'
-import { k, bar, levelColor, limitColor, spark, untilText, normPath, cut, describeTool, ago, cacheLeft, cacheDur, cacheText, agoLive, cellWidth, fitCells, laneCells, runsOf, readAccent, isCtxSize, CTX_ROW_GAP, ctxBarWidth, ctxBar, refreshUsage, refreshGit, loadDiff } from './common'
+import { k, bar, levelColor, limitColor, spark, untilText, normPath, baseName, cut, describeTool, ago, cacheLeft, cacheDur, cacheText, agoLive, cellWidth, fitCells, laneCells, runsOf, readAccent, isCtxSize, CTX_ROW_GAP, ctxBarWidth, ctxBar, refreshUsage, refreshGit, loadDiff } from './common'
 import type { LaneSpan } from './common'
-import { isRootDir, joinPath, parentOf, sizeText, refreshDir, globRe, runFileCmd, OPENERS, isBuiltinOpener, addOpener, removeOpener, openExternal } from './files'
+import { isRootDir, joinPath, parentOf, sizeText, refreshDir, globRe, runFileCmd, OPENERS, isBuiltinOpener, addOpener, removeOpener, openExternal, openFolder } from './files'
 import { samePath, refreshHere, loadRooms, saveRooms, nameThisRoom, pendingTitle, roomNameOf, goToRoom, ensureLoaded, folderKey, folderName, openElsewhere, newRoomHere, finishNewRoom, newRoomElsewhere, moveRoom, startup, clearPendingTitle } from './rooms'
 
 // ── $.state 값 (여러 파일에 같은 줄로 선언: state.ts 설명 참고) ──
@@ -21,6 +21,8 @@ const isOpen = atom({ plugin: 'custom-sidebar', key: 'isOpen' } as const, false)
 const usage = atom({ plugin: 'custom-sidebar', key: 'usage' } as const, null as UsageSnap | null, { shape: 'usage-1' })
 const history = atom({ plugin: 'custom-sidebar', key: 'history' } as const, [] as number[], { shape: 'history-1' })
 const git = atom({ plugin: 'custom-sidebar', key: 'git' } as const, null as GitInfo | null, { shape: 'git-1' })
+// 변경 탭: Claude가 고친 파일만 보기
+const gitMine = atom({ plugin: 'custom-sidebar', key: 'gitMine' } as const, false)
 const touched = atom({ plugin: 'custom-sidebar', key: 'touched' } as const, [] as string[], { shape: 'touched-1' })
 const selected = atom({ plugin: 'custom-sidebar', key: 'selected' } as const, null as string | null)
 const diff = atom({ plugin: 'custom-sidebar', key: 'diff' } as const, '')
@@ -87,6 +89,35 @@ function keepCmdFocus($: EngineInterface) {
 async function closePane($: EngineInterface) {
   await $.ui.close({ id: PANE })
   await update($, isOpen, () => false)
+}
+
+// ── 새로고침 버튼: 결과를 알림으로 (값이 같으면 화면이 그대로라 눌렸는지 알 수 없어서) ──
+const whyOf = (err: unknown) => (err instanceof Error ? err.message : String(err)).split('\n')[0]!.slice(0, 80)
+async function pressRefreshUsage($: EngineInterface) {
+  try {
+    const before = JSON.stringify(await read($, usage))
+    const snap = await refreshUsage($)
+    $.ui.toast(JSON.stringify(snap) === before ? T().usageSame : T().usageRefreshed)
+  } catch (err) {
+    $.ui.toast(T().refreshFailed(whyOf(err)))
+  }
+}
+async function pressRefreshGit($: EngineInterface) {
+  try {
+    await refreshGit($)
+    const info = await read($, git)
+    $.ui.toast(info?.isRepo ? T().gitRefreshed(info.files.length) : T().gitNotRepo)
+  } catch (err) {
+    $.ui.toast(T().refreshFailed(whyOf(err)))
+  }
+}
+async function pressRefreshDir($: EngineInterface) {
+  try {
+    await refreshDir($)
+    $.ui.toast(T().filesRefreshed((await read($, edEntries)).length))
+  } catch (err) {
+    $.ui.toast(T().refreshFailed(whyOf(err)))
+  }
 }
 
 // ── 훅 등록 ────────────────────────────────────────────────
@@ -660,7 +691,7 @@ export const register: Register = on => {
           <Button
             key="refresh-usage"
             label={T().refresh}
-            onPress={() => refreshUsage($).catch(() => {})}
+            onPress={() => pressRefreshUsage($)}
           />
         </Box>
       )
@@ -673,7 +704,7 @@ export const register: Register = on => {
       const sel = await read($, selected)
       const d = await read($, diff)
       const refresh = (
-        <Button key="refresh-git" label={T().refresh} onPress={() => refreshGit($).catch(() => {})} />
+        <Button key="refresh-git" label={T().refresh} onPress={() => pressRefreshGit($)} />
       )
       if (!info) return <Text dimColor>{T().loadingGit}</Text>
       if (!info.isRepo)
@@ -686,9 +717,11 @@ export const register: Register = on => {
       const byClaude = (path: string) => mine.some(t => t.endsWith('/' + path) || t === path)
       const codeColor = (code: string) =>
         code.includes('?') ? GREEN : code.includes('D') ? RED : code.includes('A') ? GREEN : YELLOW
-      const fileList = info.files.length > 0 && (
+      const mineOnly = await read($, gitMine)
+      const files = mineOnly ? info.files.filter(f => byClaude(f.path)) : info.files
+      const fileList = files.length > 0 && (
         <Box flexDirection="column" {...(wide && sel ? { width: Math.max(30, Math.floor(width * 0.4)) } : {})}>
-          {info.files.slice(0, wide ? 60 : 30).map((f, i) => (
+          {files.slice(0, wide ? 60 : 30).map((f, i) => (
             <Box flexDirection="row" columnGap={1}>
               <Text color={codeColor(f.code)}>{f.code.replace(/ /g, '·')}</Text>
               <Button
@@ -706,12 +739,50 @@ export const register: Register = on => {
                   await loadDiff($, f.path).catch(() => update($, diff, () => T().diffFail))
                 }}
               />
+              {f.add !== undefined && (
+                <Text>
+                  <Text color={GREEN}>+{f.add}</Text> <Text color={RED}>−{f.del}</Text>
+                </Text>
+              )}
               {byClaude(f.path) && <Text color={accent.main}>●</Text>}
             </Box>
           ))}
-          {info.files.length > (wide ? 60 : 30) && (
-            <Text dimColor>{T().more(info.files.length - (wide ? 60 : 30))}</Text>
-          )}
+          {files.length > (wide ? 60 : 30) && <Text dimColor>{T().more(files.length - (wide ? 60 : 30))}</Text>}
+        </Box>
+      )
+      // 최근 커밋 5개: 해시 · 제목 · 얼마 전
+      const since = (at: number) => {
+        const m = Math.max(0, Math.floor((now - at) / 60_000))
+        return m < 60 ? T().agoShort(m, 'm') : m < 24 * 60 ? T().agoShort(Math.floor(m / 60), 'h') : T().agoShort(Math.floor(m / 1440), 'd')
+      }
+      const commits = (info.commits ?? []).length > 0 && (
+        <Box flexDirection="column">
+          {heading(T().recentCommits)}
+          {info.commits!.map(c => (
+            <Text wrap="truncate-end">
+              <Text color={accent.main}>{c.hash}</Text> {c.subject} <Text dimColor>· {since(c.at)}</Text>
+            </Text>
+          ))}
+        </Box>
+      )
+      // Claude가 고친 것만 보기 · 커밋 메시지 부탁 (입력칸에 채우기만, 보내는 건 사람이)
+      const tools = (
+        <Box flexDirection="row" columnGap={2} flexWrap="wrap">
+          <Button
+            key="git-mine"
+            label={mineOnly ? T().showAll : T().mineOnly}
+            plain
+            onPress={() => update($, gitMine, v => !v)}
+          />
+          <Button
+            key="git-commit-msg"
+            label={T().commitMsgBtn}
+            plain
+            onPress={async () => {
+              await $.prompt.fill({ text: T().commitAsk })
+              $.ui.toast(T().commitFilled)
+            }}
+          />
         </Box>
       )
       const diffView = sel && (
@@ -734,7 +805,9 @@ export const register: Register = on => {
               {T().byClaude}
             </Text>
           </Box>
+          {info.files.length > 0 && tools}
           {info.files.length === 0 && <Text dimColor>{T().clean}</Text>}
+          {mineOnly && info.files.length > 0 && files.length === 0 && <Text dimColor>{T().noMine}</Text>}
           {/* 넓으면 파일 목록 | diff 나란히, 좁으면 위아래로 */}
           {wide && diffView ? (
             <Box flexDirection="row" columnGap={COL_GAP}>
@@ -747,6 +820,7 @@ export const register: Register = on => {
               {diffView}
             </Box>
           )}
+          {commits}
           {refresh}
         </Box>
       )
@@ -975,7 +1049,7 @@ export const register: Register = on => {
         return (
           <Box flexDirection="column">
             <Text dimColor>{T().loadingFolder}</Text>
-            <Button key="ed-refresh" label={T().refresh} plain dimColor onPress={() => refreshDir($).catch(() => {})} />
+            <Button key="ed-refresh" label={T().refresh} plain dimColor onPress={() => pressRefreshDir($)} />
           </Box>
         )
       }
@@ -1004,28 +1078,39 @@ export const register: Register = on => {
             : 'linux'
         : 'win'
       const addHelp = T().addHelp[os]
-      const openerUi = 'Select' in ui && (
+      // 열 프로그램: 터미널의 선택 상자(Select)는 키보드로만 바뀌어서, 마우스로 누를 수 있는 버튼 줄로
+      const current = pickedCustom || isBuiltinOpener(picked) ? picked : 'code'
+      const choices = [
+        ...OPENERS.map(o => ({ value: o as string, label: T().openers[o] })),
+        ...custom.map(c => ({ value: c.id, label: c.label })),
+        { value: ADD, label: T().addApp },
+      ]
+      const choose = async (value: string) => {
+        if (value === ADD) {
+          await update($, edAdding, v => !v)
+          return
+        }
+        if (!isBuiltinOpener(value) && !custom.some(c => c.id === value)) return
+        await update($, edAdding, () => false)
+        await update($, edOpener, () => value)
+        await $.store.set('edOpener', value)
+      }
+      const openerUi = (
         <Box flexDirection="column">
-          <ui.Select
-            key="ed-opener"
-            label={T().openWith}
-            value={pickedCustom || isBuiltinOpener(picked) ? picked : 'code'}
-            options={[
-              ...OPENERS.map(o => ({ value: o, label: T().openers[o] })),
-              ...custom.map(c => ({ value: c.id, label: c.label })),
-              { value: ADD, label: T().addApp },
-            ]}
-            onSelect={async (value: string) => {
-              if (value === ADD) {
-                await update($, edAdding, () => true)
-                return
-              }
-              if (!isBuiltinOpener(value) && !custom.some(c => c.id === value)) return
-              await update($, edAdding, () => false)
-              await update($, edOpener, () => value)
-              await $.store.set('edOpener', value)
-            }}
-          />
+          <Text dimColor>{T().openWith}</Text>
+          <Box flexDirection="row" columnGap={2} flexWrap="wrap">
+            {choices.map(c =>
+              c.value === current || (c.value === ADD && adding) ? (
+                <Button key={'ed-op-' + c.value} label={c.label} plain onPress={() => choose(c.value)}>
+                  <Text color={accent.main} weight="bold" underline>
+                    {c.label}
+                  </Text>
+                </Button>
+              ) : (
+                <Button key={'ed-op-' + c.value} label={c.label} plain dimColor onPress={() => choose(c.value)} />
+              ),
+            )}
+          </Box>
           {adding && 'Input' in ui && (
             <Box flexDirection="column">
               <ui.Input
@@ -1059,6 +1144,18 @@ export const register: Register = on => {
         <Box flexDirection="column">
           {openerUi}
           {heading(fitCells(shortOf(dir) || dir, width - 3))}
+          {/* 지금 보는 폴더를 탐색기 · Finder · 파일 관리자로 */}
+          <Button
+            key="ed-open-folder"
+            label={T().openFolderBtn}
+            plain
+            dimColor
+            onPress={async () => {
+              const isWin = (await $.env.get('OS')) === 'Windows_NT'
+              if (await openFolder($, dir, isWin)) $.ui.toast(T().folderOpened(baseName(dir) || dir))
+              else $.ui.toast(T().noFolderApp)
+            }}
+          />
           {filter && (
             <Text dimColor wrap="truncate-end">
               {T().filterInfo(filter, visible.length)}
@@ -1094,7 +1191,7 @@ export const register: Register = on => {
           {visible.length > offset + ED_LIST_MAX && (
             <Text dimColor>{T().moreBelow(visible.length - offset - ED_LIST_MAX)}</Text>
           )}
-          <Button key="ed-refresh" label={T().refresh} plain dimColor onPress={() => refreshDir($).catch(() => {})} />
+          <Button key="ed-refresh" label={T().refresh} plain dimColor onPress={() => pressRefreshDir($)} />
         </Box>
       )
     }

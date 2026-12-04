@@ -86,7 +86,9 @@ Widen the sidebar and the layout follows.
    - Context is the palette color (lighter) under 50%, orange from 50%, red from 70% (with a warning and a `Compact (/compact)` button).
    - Limit gauges turn orange at 80% and red at 90%
 2. **Rooms**: chats you saved under a name; click to switch (see below)
-3. **Changes**: the branch with ahead/behind counts, and the list of changed files (● marks files Claude edited in this session). Click a file to see its diff
+3. **Changes**: the branch with ahead/behind counts, the list of changed files with lines added and removed (● marks files Claude edited in this session), the diff of a clicked file, and the last 5 commits
+   - `● Only Claude's edits`: show just the files Claude edited
+   - `Ask for a commit message`: puts a commit message request in the prompt (no tokens until you send it; nothing is committed for you)
 4. **Activity**: what Claude did in this conversation.
    - Timeline: one lane each for main Claude, subagents (◆) and background shells ($). A time bar shows when each ran: strong color running, dim done, red failed. The range picks itself from 5, 10, 15, 30 or 60 minutes
    - Requests: one line per request you sent (`✓ run the tests` / `2m · tools 14 · files 3 · failed 1`).
@@ -124,7 +126,7 @@ The files in the current folder. Click a file to open it.
   - `open file`: open with the chosen app. `open` / `open folder` opens the folder in Explorer, Finder or your file manager
   - `touch file`: create an empty file, `mkdir folder`: create a folder (left alone if it already exists)
   - Irreversible commands like `rm`, and anything else, are not run
-- Pick the app files open with under `Open with` at the top (remembered)
+- Pick the app files open with from the `Open with` row of buttons at the top (remembered). `Open folder` opens the current folder in Explorer, Finder or your file manager
   - `VS Code` (default): via the `code` command. If it's missing, opens in Notepad and tells you
   - `IntelliJ`: the `idea64`/`idea` command.
     - Failing that, it looks in the JetBrains, Toolbox and `Program Files (Portable)` install folders.

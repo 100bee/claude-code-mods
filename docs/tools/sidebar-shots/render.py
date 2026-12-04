@@ -154,6 +154,25 @@ def render(n, w, st):
             gap = p.get('columnGap', 0)
             blocks, used = [], 0
             kids = n.get('children') or []
+            # flexWrap: 한 줄에 안 들어가는 자식은 다음 줄로 (버튼 줄 등)
+            if p.get('flexWrap') == 'wrap':
+                rows, cur, used = [], [], 0
+                for c in kids:
+                    b = render(c, bw, st)
+                    cwid = max((line_cells(l) for l in b), default=0)
+                    if cur and used + gap + cwid > bw:
+                        rows.append(cur)
+                        cur, used = [], 0
+                    cur.append(c)
+                    used += (gap if used else 0) + cwid
+                if cur:
+                    rows.append(cur)
+                if len(rows) > 1:
+                    out = []
+                    for r in rows:
+                        out += render({'type': 'Box', 'props': {'flexDirection': 'row', 'columnGap': gap}, 'children': r}, bw, st)
+                    return out
+                used = 0
             for i, c in enumerate(kids):
                 cpw = (c.get('props') or {}).get('width') if isinstance(c, dict) else None
                 avail = max(1, bw - used)

@@ -217,8 +217,10 @@ claude plugin marketplace update claude-code-mods
 <img src="docs/sidebar-changes.svg" alt="변경 탭: 브랜치와 바뀐 파일 목록, 파일을 누르면 diff" width="440">
 
 - 브랜치와 원격보다 앞선 · 뒤처진 커밋 수
-- 바뀐 파일 목록. `●`는 이번 세션에 Claude가 고친 파일
-- 파일을 누르면 diff가 아래에 (사이드바가 넓으면 옆에) 나옵니다
+- 바뀐 파일 목록과 파일마다 늘고 준 줄 수(`+12 −3`). `●`는 이번 세션에 Claude가 고친 파일
+- `● Claude가 고친 것만`: Claude가 고친 파일만 걸러 보기 (다시 누르면 전체)
+- `커밋 메시지 부탁`: 입력칸에 "바뀐 내용으로 커밋 메시지 써 줘"를 채워 줍니다. 보내기 전에는 토큰을 쓰지 않고, 자동으로 커밋하지 않습니다
+- 파일을 누르면 diff가 아래에 (사이드바가 넓으면 옆에) 나오고, 맨 아래에 최근 커밋 5개가 보입니다
 - git이 설치돼 있어야 합니다
 
 </details>
@@ -240,6 +242,7 @@ claude plugin marketplace update claude-code-mods
 <img src="docs/sidebar-files.svg" alt="파일 탭: 폴더 목록과 $ 명령 칸" width="440">
 
 - 폴더를 누르면 들어가고 `▴ ..`로 위로. 파일을 누르면 고른 프로그램(VS Code, IntelliJ, 메모장 등)으로 엽니다
+- 열 프로그램은 맨 위 버튼 줄에서 눌러 고릅니다. `폴더 열기`는 지금 폴더를 탐색기(맥은 Finder)로 엽니다
 - 맨 아래 `$` 칸에서 `cd` · `ls` · `open` · `touch` · `mkdir` 같은 짧은 명령 (`help`로 목록)
 - `rm`처럼 되돌릴 수 없는 명령은 실행하지 않습니다
 
@@ -346,6 +349,9 @@ Claude Code에서 `/reload-plugins`를 하거나 다시 시작하세요. 버전�
 
 **Q. 글자가 영어(또는 한국어)로 나와요.**
 Claude Code의 `/config` → Language 설정을 따라갑니다. 한국어로 두면 한국어, 그 밖에는 영어입니다.
+
+**Q. 사이드바 새로고침을 눌렀는데 숫자가 그대로예요.**
+컨텍스트 · 비용 · 한도 숫자는 Claude가 응답을 받을 때만 바뀝니다. Claude가 쉬고 있을 때 누르면 같은 값이라 "사용량은 그대로예요" 알림이 뜹니다. 사이드바는 답이 끝날 때마다 저절로 새로 고칩니다.
 
 **Q. 잠깐 끄거나 지우려면?**
 `/plugin` → **Installed**에서 끄고 켤 수 있습니다. 셸에서는 아래처럼 합니다. 명령이 있는 mod는 `/theme-chat off`처럼 mod 안에서도 끌 수 있습니다.

@@ -248,11 +248,28 @@ export async function refreshGit($: EngineInterface) {
   const branch = head.split('...')[0]?.replace(/^No commits yet on /, '') || T().unknownBranch
   const ahead = Number(/ahead (\d+)/.exec(head)?.[1] ?? 0)
   const behind = Number(/behind (\d+)/.exec(head)?.[1] ?? 0)
-  const files: GitFile[] = lines.map(l => ({
-    code: l.slice(0, 2),
-    path: l.slice(3).replace(/^"|"$/g, '').split(' -> ').pop()!,
-  }))
-  await update($, git, () => ({ isRepo: true, root, branch, ahead, behind, files }) as GitInfo)
+  // 파일마다 늘고 준 줄 수, 최근 커밋 5개 (커밋이 아직 없으면 HEAD 가 없어서 실패 → 그냥 비움)
+  const [num, log] = await Promise.all([
+    $.process.run(['git', 'diff', '--numstat', 'HEAD'], { cwd: root }).catch(() => null),
+    $.process.run(['git', 'log', '-5', '--format=%h%x09%ct%x09%s'], { cwd: root }).catch(() => null),
+  ])
+  const counts = new Map<string, { add: number; del: number }>()
+  for (const l of num?.exitCode === 0 ? num.stdout.split(/\r?\n/) : []) {
+    const m = /^(\d+)\t(\d+)\t(.+)$/.exec(l)
+    if (!m) continue
+    // 이름 바뀐 파일: "dir/{old => new}/x" · "old => new"
+    const path = m[3]!.replace(/\{[^}]* => ([^}]*)\}/, '$1').replace(/\/\//g, '/').split(' => ').pop()!
+    counts.set(path, { add: Number(m[1]), del: Number(m[2]) })
+  }
+  const commits = (log?.exitCode === 0 ? log.stdout.split(/\r?\n/) : []).flatMap(l => {
+    const [hash, ct, ...rest] = l.split('\t')
+    return hash && ct ? [{ hash, at: Number(ct) * 1000, subject: rest.join('\t') }] : []
+  })
+  const files: GitFile[] = lines.map(l => {
+    const path = l.slice(3).replace(/^"|"$/g, '').split(' -> ').pop()!
+    return { code: l.slice(0, 2), path, ...counts.get(path) }
+  })
+  await update($, git, () => ({ isRepo: true, root, branch, ahead, behind, files, commits }) as GitInfo)
 }
 
 export async function loadDiff($: EngineInterface, path: string) {
