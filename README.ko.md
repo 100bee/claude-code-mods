@@ -171,6 +171,13 @@ claude plugin marketplace update claude-code-mods
 "chat-theme","custom-sidebar","season-spinner","hotchi-gauge","waddle-duck-windows" | % { claude plugin update "$_@claude-code-mods" }
 ```
 
+윈도우 (명령 프롬프트 cmd):
+
+```bat
+claude plugin marketplace update claude-code-mods
+for %m in (chat-theme custom-sidebar season-spinner hotchi-gauge waddle-duck-windows) do claude plugin update %m@claude-code-mods
+```
+
 설치하지 않은 mod는 목록에서 빼세요.
 
 </details>

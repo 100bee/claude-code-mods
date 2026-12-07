@@ -171,6 +171,13 @@ claude plugin marketplace update claude-code-mods
 "chat-theme","custom-sidebar","season-spinner","hotchi-gauge","waddle-duck-windows" | % { claude plugin update "$_@claude-code-mods" }
 ```
 
+Windows (Command Prompt, cmd):
+
+```bat
+claude plugin marketplace update claude-code-mods
+for %m in (chat-theme custom-sidebar season-spinner hotchi-gauge waddle-duck-windows) do claude plugin update %m@claude-code-mods
+```
+
 Leave out the mods you didn't install.
 
 </details>
