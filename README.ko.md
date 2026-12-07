@@ -306,6 +306,8 @@ mod 글자는 바로 바뀌고, Claude 답변 언어는 새로 시작한 세션�
 <details>
 <summary><b>6. 설정</b>: 언어 · 팔레트 · 함께 쓰는 mod</summary>
 
+<img src="docs/sidebar-settings.svg" alt="설정 탭: 답변 언어, 사이드바 언어, 팔레트, 함께 쓰는 mod 켜기·끄기" width="440">
+
 - **답변 언어**: `한국어` · `English` · `+ 언어 추가`. `/config` → Language를 바꿉니다. Claude 답변은 새로 시작한 채팅부터
 - **사이드바 언어**: `한국어` · `English`. 답변 언어와 따로 고릅니다
 - **팔레트**: chat-theme이 있으면 버튼으로 고릅니다 (`/theme-chat`과 같음)

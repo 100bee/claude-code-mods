@@ -584,6 +584,9 @@ export const register: Register = on => {
     // CLI(터미널) 전용: 터미널 말고 다른 화면이 같은 사이드바를 그리려 하면 비워 둠
     if (e.surface !== 'terminal') return <Box />
     const width = Math.max(20, e.props.bodyColumns)
+    // 탭 줄: 두 칸 간격으로 한 줄에 안 들어가면 한 칸으로 (영어 탭 6개가 46칸에 들어가게)
+    const tabsWidth = TABS.reduce((n, t) => n + cellWidth(tabLabel(t)), 0)
+    const tabGap = tabsWidth + (TABS.length - 1) * 2 <= width ? 2 : 1
     // 사이드바를 넓히면 두 칸으로 나눔 (사용량: 왼쪽·오른쪽, 변경: 파일 목록·diff)
     const wide = width >= WIDE_AT
     const colW = wide ? Math.floor((width - COL_GAP) / 2) : width
@@ -1720,7 +1723,7 @@ export const register: Register = on => {
       <Box flexDirection="column" flexShrink={0}>
         {header}
         {status}
-        <Box flexDirection="row" columnGap={2} flexWrap="wrap">
+        <Box flexDirection="row" columnGap={tabGap} flexWrap="wrap">
           {TABS.map(t => tabButton(t.id, tabLabel(t), t.num))}
         </Box>
         <Text color={accent.soft}>{'─'.repeat(width)}</Text>

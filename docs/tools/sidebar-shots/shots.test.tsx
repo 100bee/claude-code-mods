@@ -12,6 +12,7 @@ const OK = { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isSt
 const CWD = '/home/me/projects/my-app'
 
 let tokens = 70000
+let showMods = false
 const usage = () => ({
   startedAt: 0,
   context: {
@@ -64,7 +65,17 @@ function engine(on: any, language: string) {
   on('session.usage', () => ({ value: usage() }))
   on('session.id', () => ({ value: 'sess-A' }))
   on('session.cwd', () => ({ value: CWD }))
-  on('command.list', () => ({ value: [{ name: 'rename' }, { name: 'resume' }] }))
+  // 설정 탭: 함께 쓰는 mod 들이 설치된 모습
+  on('command.list', () => ({
+    value: [
+      { name: 'rename' },
+      { name: 'resume' },
+      { name: 'theme-chat', description: 'Chat theme: /theme-chat <default|spring|summer|autumn|winter|mono|auto|box|line|on|off>', source: 'plugin', plugin: 'chat-theme' },
+      { name: 'season-spinner', description: 'Season spinner', source: 'plugin', plugin: 'season-spinner' },
+      { name: 'hotchi', description: 'Hotchi gauge', source: 'plugin', plugin: 'hotchi-gauge' },
+      { name: 'duck', description: 'Ducks', source: 'plugin', plugin: 'waddle-duck' },
+    ],
+  }))
   on('command.run', () => ({ text: '' }))
   on('ui.copy', () => ({ value: {} }))
   on('process.run', (_: unknown, e: any) => {
@@ -103,6 +114,13 @@ function engine(on: any, language: string) {
       }
     return { value: OK }
   })
+  // 설정 탭 그림 때만 다른 mod 가 공개한 값을 줌 (팔레트 default, 홋치만 꺼짐).
+  // 색은 다른 그림과 같게 팔레트 이름만 줌 (Claude 색이 없으면 기본 강조색)
+  const st = (value: unknown) => ({ value: { value: showMods ? value : undefined, version: showMods ? 1 : 0 } })
+  on('state.get', { plugin: 'chat-theme' }, (_: unknown, e: any) => st(e.key === 'colors' ? { palette: 'default' } : true))
+  on('state.get', { plugin: 'season-spinner' }, () => st(true))
+  on('state.get', { plugin: 'hotchi-gauge' }, () => st(false))
+  on('state.get', { plugin: 'waddle-duck' }, () => st(true))
   on('classic.SessionStart', () => ({}))
   on('classic.UserPromptSubmit', () => ({}))
   on('turn.start', (_: unknown, e: any) => ({ turnId: e.turnId }))
@@ -137,6 +155,7 @@ for (const [lang, language, title] of [
 ] as const) {
   test(`shots ${lang}`, async ($, on) => {
     tokens = 70000
+    showMods = false
     const clock = engine(on, language)
     await $.session.start({ cwd: CWD, surface: 'terminal', isInteractive: true })
     const ko = lang === 'ko'
@@ -183,6 +202,10 @@ for (const [lang, language, title] of [
     await dump(lang, 'activity', ui)
     await ui.press({ key: 'tab-edit' })
     await dump(lang, 'files', ui)
+    // 설정 탭: 다른 mod 가 공개한 값이 보이게
+    showMods = true
+    await ui.press({ key: 'tab-settings' })
+    await dump(lang, 'settings', ui)
     await ui.unmount()
   })
 }

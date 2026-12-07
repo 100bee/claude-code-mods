@@ -12,10 +12,11 @@
   <text x="22.0" y="84.4" fill="#6e737b" xml:space="preserve">Now</text>
   <text x="72.4" y="84.4" fill="#6e737b" xml:space="preserve">Idle</text>
   <text x="22.0" y="104.4" fill="#6e737b" xml:space="preserve">Usage</text>
-  <text x="80.8" y="104.4" fill="#6e737b" xml:space="preserve">Rooms</text>
-  <text x="139.6" y="104.4" fill="#6e737b" xml:space="preserve">Changes</text>
-  <text x="215.2" y="104.4" fill="#6e737b" xml:space="preserve">Activity</text>
-  <text x="299.2" y="104.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">Files</text>
+  <text x="72.4" y="104.4" fill="#6e737b" xml:space="preserve">Rooms</text>
+  <text x="122.8" y="104.4" fill="#6e737b" xml:space="preserve">Changes</text>
+  <text x="190.0" y="104.4" fill="#6e737b" xml:space="preserve">Activity</text>
+  <text x="265.6" y="104.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">Files</text>
+  <text x="316.0" y="104.4" fill="#6e737b" xml:space="preserve">Settings</text>
   <text x="22.0" y="124.4" fill="#7b4a3a" xml:space="preserve">──────────────────────────────────────────────</text>
   <text x="22.0" y="144.4" fill="#6e737b" xml:space="preserve">Open with</text>
   <text x="22.0" y="164.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">VS Code</text>

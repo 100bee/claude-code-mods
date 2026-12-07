@@ -306,6 +306,8 @@ Click a tab to see what it looks like and what it does.
 <details>
 <summary><b>6. Settings</b>: languages · palette · companion mods</summary>
 
+<img src="docs/sidebar-settings.en.svg" alt="Settings tab: reply language, sidebar language, palette, companion mods on and off" width="440">
+
 - **Reply language**: `한국어` · `English` · `+ Add language`. Changes `/config` → Language; Claude's answers switch from the next chat you start
 - **Sidebar language**: `한국어` · `English`, picked apart from the reply language
 - **Palette**: with chat-theme, pick a palette with a button (same as `/theme-chat`)

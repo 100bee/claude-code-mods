@@ -29,7 +29,7 @@ try:
     tabs = os.path.join(work, 'tabs')
     subprocess.run([sys.executable, os.path.join(HERE, 'render.py'), work, tabs], check=True)
     # 변경 탭은 파일을 눌러 diff 가 보이는 화면을 씀
-    names = {'usage': 'usage', 'rooms': 'rooms', 'git-diff': 'changes', 'activity': 'activity', 'files': 'files'}
+    names = {'usage': 'usage', 'rooms': 'rooms', 'git-diff': 'changes', 'activity': 'activity', 'files': 'files', 'settings': 'settings'}
     for src, dst in names.items():
         for suf in ('', '.en'):
             shutil.copy(os.path.join(tabs, f'sidebar-{src}{suf}.svg'), os.path.join(DOCS, f'sidebar-{dst}{suf}.svg'))
