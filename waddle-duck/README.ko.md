@@ -14,10 +14,13 @@ Claude Code 터미널의 프롬프트에서:
 
 ```
 /plugin marketplace add 100bee/claude-code-mods
+```
+
+```
 /plugin install waddle-duck@claude-code-mods
 ```
 
-첫 줄(마켓플레이스 등록)은 컴퓨터마다 처음 한 번만 하면 됩니다. 이미 등록했다면 둘째 줄만 하세요.
+첫 번째(마켓플레이스 등록)는 컴퓨터마다 처음 한 번만 하면 됩니다. 이미 등록했다면 두 번째만 하세요.
 
 설치 범위는 `user`에서 Enter. 재시작 없이 바로 동작합니다. Claude Code v2.1.287 이상.
 

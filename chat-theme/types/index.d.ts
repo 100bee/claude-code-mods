@@ -18,6 +18,9 @@ declare module 'claude-code' {
   interface PluginState {
     'chat-theme': {
       colors: ChatThemeColors
+      // On or off (/theme-chat on|off). Since 0.6.0
+      // 켜짐/꺼짐 (/theme-chat on|off). 0.6.0부터
+      isOn: boolean
     }
   }
 }

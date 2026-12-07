@@ -22,6 +22,7 @@ export const TABS: { id: Tab; num: string; ko: string; en: string }[] = [
   { id: 'git', num: '3', ko: '변경', en: 'Changes' },
   { id: 'activity', num: '4', ko: '활동', en: 'Activity' },
   { id: 'edit', num: '5', ko: '파일', en: 'Files' },
+  { id: 'settings', num: '6', ko: '설정', en: 'Settings' },
 ]
 export const tabLabel = (x: { ko: string; en: string }) => x[lang]
 
@@ -249,6 +250,25 @@ export const KO = {
   idle: '대기 중',
   checkingFolder: '폴더 확인 중…',
   copyPath: '경로 복사',
+  // 설정 탭
+  replyLang: '답변 언어',
+  replyHint: '새로 시작한 채팅부터 적용돼요',
+  replyUnset: '정해져 있지 않아요: Claude가 내가 쓴 말을 따라 답해요',
+  addLang: '+ 언어 추가',
+  addLangPh: '예: 日本語, Français, Español',
+  removeLang: (name: string) => `× '${name}' 목록에서 지우기`,
+  replySet: (name: string) => `답변 언어를 ${name}(으)로 바꿨어요. 새로 시작한 채팅부터 적용돼요`,
+  replyFail: '답변 언어를 바꾸지 못했어요. /config 에서 Language 를 바꿔 주세요',
+  uiLang: '사이드바 언어',
+  uiSet: '사이드바를 한국어로 보여 줄게요',
+  palette: '팔레트',
+  companions: '함께 쓰는 mod',
+  companionsHint: '끄면 그리기만 멈춰요. 완전히 끄거나 지우려면 /plugin',
+  isOn: '켜짐',
+  isOff: '꺼짐',
+  turnOn: '켜기',
+  turnOff: '끄기',
+  modFail: (cmd: string) => `/${cmd} 를 실행하지 못했어요`,
   pathCopied: '경로를 복사했어요',
 }
 
@@ -450,6 +470,25 @@ export const EN: typeof KO = {
   idle: 'Idle',
   checkingFolder: 'Checking folder…',
   copyPath: 'Copy path',
+  // Settings tab
+  replyLang: 'Reply language',
+  replyHint: 'Applies to chats you start from now on',
+  replyUnset: 'Not set: Claude answers in the language you write in',
+  addLang: '+ Add language',
+  addLangPh: 'e.g. 日本語, Français, Español',
+  removeLang: (name: string) => `× Remove '${name}' from the list`,
+  replySet: (name: string) => `Reply language set to ${name}. Applies to chats you start from now on`,
+  replyFail: "Couldn't change the reply language. Change Language in /config",
+  uiLang: 'Sidebar language',
+  uiSet: 'The sidebar is now in English',
+  palette: 'Palette',
+  companions: 'Companion mods',
+  companionsHint: 'Off only stops drawing. To disable or remove a mod, use /plugin',
+  isOn: 'on',
+  isOff: 'off',
+  turnOn: 'Turn on',
+  turnOff: 'Turn off',
+  modFail: (cmd: string) => `Couldn't run /${cmd}`,
   pathCopied: 'Path copied',
 }
 

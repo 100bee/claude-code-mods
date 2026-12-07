@@ -46,7 +46,7 @@ Claude Code can change its screen and behavior through plugins. This repository 
 
 | mod | What it does | Command |
 |---|---|---|
-| [**custom-sidebar**](#custom-sidebar) | A sidebar on the right: context · limits · cost, prompt cache, rooms, Git changes, activity, files | `/side` `/room` |
+| [**custom-sidebar**](#custom-sidebar) | A sidebar on the right: context · limits · cost, prompt cache, rooms, Git changes, activity, files, settings | `/side` `/room` |
 | [**chat-theme**](#chat-theme) | Sets the palette (the color source) and wraps your messages and Claude's replies in colored boxes | `/theme-chat` |
 
 **Progress indicators (optional)**: they appear only while Claude works and leave when it's done.
@@ -109,23 +109,43 @@ When it says the `claude-code-mods` marketplace was added, you're done. You only
 
 ### 2. Install mods
 
-Paste the two core mods at the prompt first:
+Paste the two core mods at the prompt first, one at a time:
 
 ```
 /plugin install custom-sidebar@claude-code-mods
+```
+
+```
 /plugin install chat-theme@claude-code-mods
 ```
 
 Then add any progress indicators you like. For the ducks, install **only the one** for your operating system.
 
+Spinner in palette colors:
+
 ```
-/plugin install season-spinner@claude-code-mods         # spinner in palette colors
-/plugin install hotchi-gauge@claude-code-mods           # to-do progress gauge
-/plugin install waddle-duck@claude-code-mods            # ducks (macOS)
-/plugin install waddle-duck-windows@claude-code-mods    # ducks (Windows)
+/plugin install season-spinner@claude-code-mods
 ```
 
-When asked for the install scope, press Enter on **`user`** at the top (on in every project). Once you see `Installed … Plugin is now active.` it works right away.
+To-do progress gauge:
+
+```
+/plugin install hotchi-gauge@claude-code-mods
+```
+
+Ducks (macOS):
+
+```
+/plugin install waddle-duck@claude-code-mods
+```
+
+Ducks (Windows):
+
+```
+/plugin install waddle-duck-windows@claude-code-mods
+```
+
+When asked for the install scope, press Enter on **`user`** at the top (on in every project). Once you see `Installed … Plugin is now active.` it works right away. The text is in English unless Claude Code's language is Korean ([Language](#language)).
 
 > In the shell, drop the `/` and add `claude`: `claude plugin install chat-theme@claude-code-mods`
 
@@ -143,44 +163,71 @@ The sidebar accent, the message boxes and any progress indicators you installed 
 
 ### Updating (if you already use them)
 
-The marketplace list you downloaded doesn't refresh by itself. In your shell, in order:
+The marketplace list you downloaded doesn't refresh by itself. Paste the one line for your shell: it refreshes the list and updates **only the mods you installed**, so there is nothing to edit first.
 
-```sh
-claude plugin marketplace update claude-code-mods      # 1. refresh the list
-claude plugin update custom-sidebar@claude-code-mods   # 2. update each mod you use
-```
+Windows (Command Prompt, cmd):
 
-3. In Claude Code, run `/reload-plugins` (or restart)
-
-To add a newly released mod, do step 1 first, then `/plugin install`.
-
-<details>
-<summary>Update all installed mods at once</summary>
-
-macOS (Terminal):
-
-```sh
-claude plugin marketplace update claude-code-mods
-for m in chat-theme custom-sidebar season-spinner hotchi-gauge waddle-duck; do claude plugin update "$m@claude-code-mods"; done
+```bat
+claude plugin marketplace update claude-code-mods && for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do claude plugin update %p
 ```
 
 Windows (PowerShell):
 
 ```powershell
-claude plugin marketplace update claude-code-mods
-"chat-theme","custom-sidebar","season-spinner","hotchi-gauge","waddle-duck-windows" | % { claude plugin update "$_@claude-code-mods" }
+claude plugin marketplace update claude-code-mods; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
 ```
 
-Windows (Command Prompt, cmd):
+macOS (Terminal):
 
-```bat
-claude plugin marketplace update claude-code-mods
-for %m in (chat-theme custom-sidebar season-spinner hotchi-gauge waddle-duck-windows) do claude plugin update %m@claude-code-mods
+```sh
+claude plugin marketplace update claude-code-mods && for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
 ```
 
-Leave out the mods you didn't install.
+Then run `/reload-plugins` in Claude Code (or restart). If the mods switched language after updating, see [Language](#language).
+
+<details>
+<summary>One at a time</summary>
+
+**1. Refresh the list**
+
+```
+claude plugin marketplace update claude-code-mods
+```
+
+**2. Update each mod you use** (change the name for each)
+
+```
+claude plugin update custom-sidebar@claude-code-mods
+```
+
+**3. In Claude Code, run `/reload-plugins`** (or restart)
 
 </details>
+
+To add a newly released mod, refresh the list first (`claude plugin marketplace update claude-code-mods`), then `/plugin install`.
+
+### Language
+
+The mods follow Claude Code's language setting: Korean when it is set to Korean, English when it is empty or anything else.
+
+**With the sidebar**: use its 6th tab, **Settings**.
+
+- **Sidebar language**: only the sidebar's text. Claude's reply language stays as it is (when it's empty, Claude answers in the language you write in)
+- **Reply language**: the same as `/config` below. All mods switch, and Claude answers in it from the next chat you start
+
+**Without the sidebar**:
+
+**1. Open the settings at the prompt**
+
+```
+/config
+```
+
+**2. Pick Language**, type `English` or `한국어`, then Enter
+
+**3. If it doesn't change right away**, run `/reload-plugins` (or restart)
+
+The mods switch right away; Claude's answers switch from the next session you start. To set it in a file, put `"language": "English"` in `~/.claude/settings.json`.
 
 ---
 
@@ -190,7 +237,7 @@ Leave out the mods you didn't install.
 
 <img src="docs/custom-sidebar.en.svg" alt="A sidebar docked on the right: current folder, current task, context/cache/limit bars, and the ctx bar above the prompt" width="100%">
 
-On a wide terminal (about 144 columns or more) it docks on the right by itself when a session starts. It has five tabs: Usage · Rooms · Changes · Activity · Files.
+On a wide terminal (about 144 columns or more) it docks on the right by itself when a session starts. It has six tabs: Usage · Rooms · Changes · Activity · Files · Settings.
 
 Click a tab to see what it looks like and what it does.
 
@@ -253,6 +300,16 @@ Click a tab to see what it looks like and what it does.
 - Pick the app from the row of buttons at the top. `Open folder` opens the current folder in Explorer (Finder on macOS)
 - Short commands in the `$` box at the bottom: `cd` · `ls` · `open` · `touch` · `mkdir` (`help` lists them)
 - Irreversible commands like `rm` are never run
+
+</details>
+
+<details>
+<summary><b>6. Settings</b>: languages · palette · companion mods</summary>
+
+- **Reply language**: `한국어` · `English` · `+ Add language`. Changes `/config` → Language; Claude's answers switch from the next chat you start
+- **Sidebar language**: `한국어` · `English`, picked apart from the reply language
+- **Palette**: with chat-theme, pick a palette with a button (same as `/theme-chat`)
+- **Companion mods**: only installed ones are listed; turn them on and off with a button
 
 </details>
 
@@ -356,7 +413,7 @@ Your downloaded list is older than the mod. Run `claude plugin marketplace updat
 Check that your terminal supports 24-bit color (truecolor). The built-in macOS Terminal.app doesn't; iTerm2, Ghostty, WezTerm and the VS Code terminal do.
 
 **Q. The text is in Korean (or English).**
-It follows `/config` → Language in Claude Code: Korean when it is set to Korean, English otherwise.
+It follows `/config` → Language in Claude Code: Korean when it is set to Korean, English when it is empty or anything else. See [Language](#language) to change it.
 
 **Q. I pressed Refresh in the sidebar and the numbers didn't change.**
 Context, cost and limit figures only change when Claude gets a response. Pressed while Claude is idle, they're the same, so you get a "Usage unchanged" notice. The sidebar refreshes by itself after every reply.
@@ -364,9 +421,16 @@ Context, cost and limit figures only change when Claude gets a response. Pressed
 **Q. How do I turn one off or remove it?**
 Toggle it in `/plugin` → **Installed**, or use the shell. Mods with a command can also be turned off from inside, like `/theme-chat off`.
 
+Turn off for now (enable to turn back on):
+
 ```sh
-claude plugin disable chat-theme@claude-code-mods    # turn off for now (enable to turn back on)
-claude plugin uninstall chat-theme@claude-code-mods  # remove
+claude plugin disable chat-theme@claude-code-mods
+```
+
+Remove:
+
+```sh
+claude plugin uninstall chat-theme@claude-code-mods
 ```
 
 **Q. I'm on Windows and installed `waddle-duck` earlier.**

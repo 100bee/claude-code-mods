@@ -3,13 +3,14 @@
 // Settings are in settings.ts, UI text in i18n.ts. 설정은 settings.ts, 글자는 i18n.ts.
 
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register } from 'claude-code'
+import type { CommandInfo, ConfigRow, EngineInterface, Register } from 'claude-code'
 
 import type { Activity, CtxSize, CustomOpener, EdEntry, GitInfo, Here, Room, Span, Tab, UsageSnap, Worker } from '../types'
 
 import { DANGER_AT, GREEN, ORANGE, RED, YELLOW, CACHE_TTL_MIN, ED_LIST_MAX, WIDE_AT, COL_GAP } from './settings'
 import { PANE, ACTIVITY_MAX, WORKER_MAX, TURN_MAX, EMPTY_NOW } from './state'
-import { langOf, readLang, TABS, tabLabel, T, setLang } from './i18n'
+import { lang, langOf, readLang, TABS, tabLabel, T, setLang } from './i18n'
+import type { Lang } from './i18n'
 import { k, bar, levelColor, limitColor, spark, untilText, normPath, baseName, cut, describeTool, ago, cacheLeft, cacheDur, cacheText, agoLive, cellWidth, fitCells, laneCells, runsOf, readAccent, isCtxSize, CTX_ROW_GAP, ctxBarWidth, ctxBar, refreshUsage, refreshGit, loadDiff } from './common'
 import type { LaneSpan } from './common'
 import { isRootDir, joinPath, parentOf, sizeText, refreshDir, globRe, runFileCmd, OPENERS, isBuiltinOpener, openerFor, addOpener, removeOpener, openExternal, openFolder } from './files'
@@ -59,6 +60,9 @@ const showAllTurns = atom({ plugin: 'custom-sidebar', key: 'showAllTurns' } as c
 const tick = atom({ plugin: 'custom-sidebar', key: 'tick' } as const, 0)
 // ctx 막대 길이 (/side ctx s|m|l). 저장소에도 둬서 다음 세션에도 유지
 const ctxSize = atom({ plugin: 'custom-sidebar', key: 'ctxSize' } as const, 'm' as CtxSize)
+// 설정 탭: 답변 언어 목록에 직접 추가한 언어, 추가 칸이 열려 있는지
+const replyLangs = atom({ plugin: 'custom-sidebar', key: 'replyLangs' } as const, [] as string[])
+const langAdding = atom({ plugin: 'custom-sidebar', key: 'langAdding' } as const, false)
 
 // 파일 탭 목록이 사이드바에 고정돼 있는지, 그때 보이는 줄 수 (그리는 쪽에서 정함)
 let filesPinned = false
@@ -120,6 +124,65 @@ async function pressRefreshDir($: EngineInterface) {
   }
 }
 
+// ── 설정 탭 도우미 ─────────────────────────────────────────
+
+// 사이드바 언어를 설정 탭에서 골랐으면 그 언어로 고정 ($.store 'uiLang'). 안 골랐으면 답변 언어(/config Language)를 따라감
+let uiLangPicked: Lang | null = null
+const isLang = (v: unknown): v is Lang => v === 'ko' || v === 'en'
+
+// 답변 언어 기본 버튼 (그 언어 이름 그대로 보여 줌: 지금 화면 언어를 못 읽어도 찾을 수 있게)
+const REPLY_BUILTIN = ['한국어', 'English']
+// 직접 추가할 수 있는 답변 언어 수
+const REPLY_MAX = 8
+// 같은 언어인지 비교용: 한국어·korean·ko 는 하나로, English·en 도 하나로, 나머지는 대소문자만 무시
+const replyKey = (v: string) =>
+  langOf(v) === 'ko' ? 'ko' : /^\s*(en|eng|english|영어)\b/i.test(v) ? 'en' : v.trim().toLowerCase()
+
+// 함께 쓰는 mod: 그 mod의 명령이 있을 때(설치돼서 켜져 있을 때)만 줄을 그림. 켜기·끄기는 그 mod 명령의 on/off 그대로
+const COMPANIONS = [
+  { id: 'chat-theme', command: 'theme-chat' },
+  { id: 'season-spinner', command: 'season-spinner' },
+  { id: 'hotchi-gauge', command: 'hotchi' },
+  { id: 'waddle-duck', command: 'duck' },
+] as const
+
+// chat-theme 명령 설명의 <default|spring|…|box|line|on|off> 에서 팔레트 이름만 (팔레트가 늘어도 여기는 안 고쳐도 됨)
+const palettesOf = (description: string) => {
+  const m = /<([^>]+)>/.exec(description)
+  return m ? m[1]!.split('|').map(x => x.trim()).filter(x => x && !['box', 'line', 'on', 'off'].includes(x)) : []
+}
+
+// 다른 mod가 공개한 값 읽기 (없거나 못 읽으면 undefined).
+// 엔진 규칙: $.state 참조의 plugin·key 는 글자 그대로 적어야 해서 mod마다 따로 적음
+const valueOf = (r: unknown) => (r as { value?: unknown } | undefined)?.value
+async function chatPalette($: EngineInterface): Promise<string | null> {
+  const colors = valueOf(await $.state.get({ plugin: 'chat-theme', key: 'colors' } as any).catch(() => undefined)) as
+    | { palette?: unknown }
+    | undefined
+  return typeof colors?.palette === 'string' ? colors.palette : null
+}
+// 켜짐/꺼짐을 isOn 으로 공개한 mod만 true/false, 모르면 null
+async function companionIsOn($: EngineInterface, plugin: string): Promise<boolean | null> {
+  const get = async () => {
+    switch (plugin) {
+      case 'chat-theme':
+        return $.state.get({ plugin: 'chat-theme', key: 'isOn' } as any)
+      case 'season-spinner':
+        return $.state.get({ plugin: 'season-spinner', key: 'isOn' } as any)
+      case 'hotchi-gauge':
+        return $.state.get({ plugin: 'hotchi-gauge', key: 'isOn' } as any)
+      case 'waddle-duck':
+        return $.state.get({ plugin: 'waddle-duck', key: 'isOn' } as any)
+      case 'waddle-duck-windows':
+        return $.state.get({ plugin: 'waddle-duck-windows', key: 'isOn' } as any)
+      default:
+        return undefined
+    }
+  }
+  const v = valueOf(await get().catch(() => undefined))
+  return typeof v === 'boolean' ? v : null
+}
+
 // ── 훅 등록 ────────────────────────────────────────────────
 
 export const register: Register = on => {
@@ -141,7 +204,13 @@ export const register: Register = on => {
   })
 
   on('session.start', async ($, e, next) => {
-    setLang(await readLang($))
+    const savedUi = await $.store.get('uiLang')
+    uiLangPicked = isLang(savedUi) ? savedUi : null
+    setLang(uiLangPicked ?? (await readLang($)))
+    const savedReply = await $.store.get('replyLangs')
+    if (Array.isArray(savedReply)) {
+      await update($, replyLangs, () => savedReply.filter((x): x is string => typeof x === 'string').slice(0, REPLY_MAX))
+    }
     await $.command.register(sideSpec())
     await $.command.register(roomSpec())
     await startup($)
@@ -165,9 +234,10 @@ export const register: Register = on => {
   })
 
   // /config에서 언어를 바꾸면 바로 따라감 (명령 안내, 사이드바·프롬프트 위 띠 글자)
+  // 설정 탭에서 사이드바 언어를 따로 골랐으면 그대로 둠
   on('config.set', async ($, e, next) => {
     const r = await next(e)
-    if (e.key === 'language' && !r.deny) {
+    if (e.key === 'language' && !r.deny && !uiLangPicked) {
       setLang(langOf(e.value))
       await $.command.register(sideSpec()).catch(() => {})
       await $.command.register(roomSpec()).catch(() => {})
@@ -1197,6 +1267,155 @@ export const register: Register = on => {
       )
     }
 
+    // ── 탭 6: 설정 ──
+    // 답변 언어(/config Language) · 사이드바 언어 · 팔레트(chat-theme) · 함께 쓰는 mod 켜기/끄기
+    const settingsTab = async () => {
+      // 고른 것: 강조색 + 굵게 + 밑줄, 나머지는 흐리게 (탭 버튼과 같은 모양)
+      const choice = (key: string, label: string, isPicked: boolean, onPress: () => unknown) =>
+        isPicked ? (
+          <Button key={key} label={label} plain onPress={onPress}>
+            <Text color={accent.main} weight="bold" underline>
+              {label}
+            </Text>
+          </Button>
+        ) : (
+          <Button key={key} label={label} plain dimColor onPress={onPress} />
+        )
+      // 명령 안내·사이드바 글자를 지금 언어로 다시
+      const relabel = async () => {
+        await $.command.register(sideSpec()).catch(() => {})
+        await $.command.register(roomSpec()).catch(() => {})
+        $.ui.invalidate('ui.render')
+      }
+      // 답변 언어: /config 의 Language 를 바꿈 (Claude 답변은 새로 시작한 채팅부터)
+      const setReply = async (value: string) => {
+        const r = (await $.config.set({ key: 'language', value } as any).catch(() => ({ deny: 'error' }))) as { deny?: unknown }
+        if (r?.deny) {
+          $.ui.toast(T().replyFail)
+          return
+        }
+        // 이 mod가 바꾼 건 이 mod의 config.set 훅이 안 받으므로 여기서 따라감
+        if (!uiLangPicked) setLang(langOf(value))
+        await relabel()
+        $.ui.toast(T().replySet(value))
+      }
+      const addReply = async (typed: string) => {
+        const name = typed.trim()
+        if (!name) return
+        await update($, langAdding, () => false)
+        const known = [...REPLY_BUILTIN, ...(await read($, replyLangs))].find(x => replyKey(x) === replyKey(name))
+        if (!known) {
+          const next = [...(await read($, replyLangs)), name].slice(-REPLY_MAX)
+          await update($, replyLangs, () => next)
+          await $.store.set('replyLangs', next)
+        }
+        await setReply(known ?? name)
+      }
+      const removeReply = async (name: string) => {
+        const next = (await read($, replyLangs)).filter(x => replyKey(x) !== replyKey(name))
+        await update($, replyLangs, () => next)
+        await $.store.set('replyLangs', next)
+      }
+      // 사이드바 언어: 이 mod 글자만 (답변 언어와 따로)
+      const setUiLang = async (l: Lang) => {
+        uiLangPicked = l
+        await $.store.set('uiLang', l)
+        setLang(l)
+        await relabel()
+        $.ui.toast(T().uiSet)
+      }
+      // 다른 mod 명령 대신 실행 (/theme-chat spring, /hotchi off …)
+      const runCommand = async (command: string, args: string) => {
+        try {
+          const r = (await $.command.run({ command, args } as any)) as { text?: string } | undefined
+          if (r?.text) $.ui.toast(r.text)
+        } catch {
+          $.ui.toast(T().modFail(command))
+        }
+        $.ui.invalidate('ui.render')
+      }
+
+      const rows = await $.config.list().catch(() => [] as ConfigRow[])
+      const row = rows.find(r => r.key === 'language')
+      const reply = typeof row?.value === 'string' ? row.value.trim() : ''
+      const custom = await read($, replyLangs)
+      const adding = await read($, langAdding)
+      const options = [...REPLY_BUILTIN, ...custom]
+      // /config 에서 직접 적은 언어도 버튼으로 보여 줌
+      if (reply && !options.some(x => replyKey(x) === replyKey(reply))) options.push(reply)
+      const pickedCustom = custom.find(x => replyKey(x) === replyKey(reply))
+
+      const commands = await $.command.list().catch(() => [] as CommandInfo[])
+      const theme = commands.find(c => c.name === 'theme-chat')
+      const palettes = theme ? palettesOf(theme.description) : []
+      const curPalette = theme ? await chatPalette($) : null
+      const mods: { label: string; command: string; isOn: boolean | null }[] = []
+      for (const m of COMPANIONS) {
+        const c = commands.find(x => x.name === m.command)
+        if (!c) continue
+        const plugin = c.plugin ?? m.id
+        // 켜짐/꺼짐을 공개한 mod(isOn)만 버튼 하나, 모르면 켜기·끄기 둘 다
+        mods.push({ label: plugin, command: m.command, isOn: await companionIsOn($, plugin) })
+      }
+      const nameW = Math.max(...mods.map(m => cellWidth(m.label)), 8) + 1
+
+      return (
+        <Box flexDirection="column">
+          {heading(T().replyLang)}
+          <Box flexDirection="row" columnGap={2} flexWrap="wrap">
+            {options.map((x, i) => choice(`reply-${i}`, x, replyKey(x) === replyKey(reply), () => setReply(x)))}
+            {'Input' in ui && choice('reply-add', T().addLang, adding, () => update($, langAdding, v => !v))}
+          </Box>
+          {adding && 'Input' in ui && (
+            <Box flexDirection="column">
+              <ui.Input
+                key="reply-add-input"
+                label={T().add}
+                placeholder={T().addLangPh}
+                value=""
+                submitLabel={T().add}
+                autoFocus
+                onSubmit={(value: string) => addReply(value)}
+              />
+              <Button key="reply-add-cancel" label={T().cancel} plain dimColor onPress={() => update($, langAdding, () => false)} />
+            </Box>
+          )}
+          <Text dimColor>{reply ? T().replyHint : T().replyUnset}</Text>
+          {pickedCustom && !adding && (
+            <Button key="reply-remove" label={T().removeLang(pickedCustom)} plain dimColor onPress={() => removeReply(pickedCustom)} />
+          )}
+
+          {heading(T().uiLang)}
+          <Box flexDirection="row" columnGap={2}>
+            {choice('ui-ko', '한국어', lang === 'ko', () => setUiLang('ko'))}
+            {choice('ui-en', 'English', lang === 'en', () => setUiLang('en'))}
+          </Box>
+
+          {palettes.length > 0 && heading(T().palette)}
+          {palettes.length > 0 && (
+            <Box flexDirection="row" columnGap={2} flexWrap="wrap">
+              {palettes.map(x => choice(`palette-${x}`, x, x === curPalette, () => runCommand('theme-chat', x)))}
+            </Box>
+          )}
+
+          {mods.length > 0 && heading(T().companions)}
+          {mods.map((m, i) => (
+            <Box key={`mod-${i}`} flexDirection="row" columnGap={2}>
+              <Text>{m.label + ' '.repeat(Math.max(0, nameW - cellWidth(m.label)))}</Text>
+              {m.isOn !== null && (
+                <Text color={m.isOn ? accent.main : undefined} dimColor={!m.isOn}>
+                  {m.isOn ? T().isOn : T().isOff}
+                </Text>
+              )}
+              {m.isOn !== true && <Button key={`mod-on-${i}`} label={T().turnOn} plain dimColor onPress={() => runCommand(m.command, 'on')} />}
+              {m.isOn !== false && <Button key={`mod-off-${i}`} label={T().turnOff} plain dimColor onPress={() => runCommand(m.command, 'off')} />}
+            </Box>
+          ))}
+          {mods.length > 0 && <Text dimColor>{T().companionsHint}</Text>}
+        </Box>
+      )
+    }
+
     // ── 탭 4: 활동 (타임라인) ──
     // 메인 Claude와 서브에이전트·백그라운드 셸을 한 줄(레인)씩, 언제 돌았는지 시간 막대로
     const activityTab = async () => {
@@ -1407,7 +1626,9 @@ export const register: Register = on => {
             ? await filesTab()
             : current === 'activity'
               ? await activityTab()
-              : await usageTab()
+              : current === 'settings'
+                ? await settingsTab()
+                : await usageTab()
 
     // 맨 위: 폴더 이름 · 컨텍스트 % · 캐시 · 경로 복사, 아랫줄에 작업 위치(홈은 ~로 줄이고, 길면 앞을 자름)
     const cwd = at?.cwd ?? ''

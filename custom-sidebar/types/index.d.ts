@@ -1,7 +1,7 @@
 // 프롬프트 위 ctx 막대 길이
 export type CtxSize = 's' | 'm' | 'l'
 
-export type Tab = 'usage' | 'rooms' | 'git' | 'edit' | 'activity'
+export type Tab = 'usage' | 'rooms' | 'git' | 'edit' | 'activity' | 'settings'
 
 // 활동 탭: 도구 호출 한 건
 export type Activity = {
@@ -116,6 +116,10 @@ declare module 'claude-code' {
       tick: number
       openTurns: number[]
       showAllTurns: boolean
+      // 설정 탭: 답변 언어 목록에 직접 추가한 언어 (한국어 · English 말고)
+      replyLangs: string[]
+      // 설정 탭: 답변 언어 추가 칸이 열려 있는지
+      langAdding: boolean
     }
   }
 }

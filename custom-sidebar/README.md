@@ -8,7 +8,7 @@ A sidebar mod that docks on the right of Claude Code. Context usage (a token-wea
 
 CLI (terminal) only. Nothing is drawn in the desktop app or VS Code.
 
-UI text follows Claude Code's language setting (`/config` → Language): Korean when it is Korean, English otherwise.
+UI text is in Korean or English. Pick the sidebar's language in the 6th tab, Settings; until you do, it follows Claude Code's language setting (`/config` → Language): Korean when it is Korean, English otherwise.
 
 ## Install
 
@@ -16,10 +16,13 @@ At the Claude Code prompt in your terminal:
 
 ```
 /plugin marketplace add 100bee/claude-code-mods
+```
+
+```
 /plugin install custom-sidebar@claude-code-mods
 ```
 
-The first line (adding the marketplace) is needed only once per computer. If you've already added it, just run the second.
+The first one (adding the marketplace) is needed only once per computer. If you've already added it, just run the second.
 
 Press Enter on the `user` install scope. It works right away, no restart needed. Requires Claude Code v2.1.287 or later. The Changes tab needs git installed.
 
@@ -96,6 +99,7 @@ Widen the sidebar and the layout follows.
      - The latest 5 are shown, `Show more` goes up to 30
    - The history lives only in this session (cleared on restart), and is also cleared when `/clear` or `/resume` switches the conversation
 5. **Files**: the files in the current folder (see below)
+6. **Settings**: reply language, sidebar language, palette, turning companion mods on and off (see below)
 
 **Keyboard**
 - Type `/side <number>` (or a tab name such as `/side rooms`) at the prompt to open that tab and move into the sidebar.
@@ -169,6 +173,16 @@ Rooms in the same folder switch right in this window. It won't switch while Clau
 - Click `Move` next to a room to open a folder picker. Click the current folder or another room's folder, or paste a folder path into the `Path` box.
 - It copies the transcript (under `~/.claude/projects/`) to that folder's side, so you can continue there and it appears in that folder's `/resume` list. The transcript in the original folder is kept.
 - The chat that's open now can't be moved. If it's open in another window, close it there first.
+
+## Settings tab
+
+- **Reply language**: `한국어` · `English` · `+ Add language`. Changes `/config` → Language in Claude Code. Claude's answers switch from the next chat you start
+  - Type a language such as `Français` in `+ Add language` to get a button for it and switch to it (up to 8 are kept). Remove one with `× Remove` while it is picked
+  - A language you typed in `/config` yourself shows up as a button too
+- **Sidebar language**: `한국어` · `English`. Picked apart from the reply language and kept for the next session. Until you pick one, it follows the reply language
+- **Palette**: shown only with chat-theme. A button does what `/theme-chat <palette>` does, and the current palette is highlighted. The list comes from chat-theme, so new palettes show up by themselves
+- **Companion mods**: only the ones installed among chat-theme · season-spinner · hotchi-gauge · the ducks. The buttons run each mod's `on` · `off` command. When it's on you see only `Turn off`, when it's off only `Turn on` (both for older versions that don't publish their state)
+  - Off only stops drawing. To disable or remove a mod, use `/plugin`
 
 ## Settings
 

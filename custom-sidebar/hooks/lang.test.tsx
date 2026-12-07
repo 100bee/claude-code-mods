@@ -136,14 +136,14 @@ async function busySession($: any) {
 }
 
 for (const language of ['', 'English']) {
-  test(`언어 '${language}': 사이드바 다섯 탭과 프롬프트 위 띠에 한글이 없다`, async ($, on) => {
+  test(`언어 '${language}': 사이드바 여섯 탭과 프롬프트 위 띠에 한글이 없다`, async ($, on) => {
     const { registered } = engine(on, language)
     await busySession($)
 
     // /side 명령 안내도 영어
     const side = registered.filter(r => r.name === 'side').at(-1)
     expect(side.description).toContain('sidebar')
-    expect(side.argumentHint).toBe('[1-5 | tab name | ctx s|m|l]')
+    expect(side.argumentHint).toBe('[1-6 | tab name | ctx s|m|l]')
     expect(HANGUL.test(JSON.stringify(registered))).toBe(false)
 
     const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
@@ -172,10 +172,17 @@ for (const language of ['', 'English']) {
     seen.push(await drawn(ui))
     expect(seen.join('\n')).toContain('Open with')
     expect((await ui.find({ type: 'Input', key: 'ed-cmd' }))?.props.placeholder).toBe('cd folder · ls · help')
+    // 설정 (답변 언어 추가 칸까지)
+    await ui.press({ key: 'tab-settings' })
+    await ui.press({ key: 'reply-add' })
+    seen.push(await drawn(ui))
+    expect(seen.join('\n')).toContain('Reply language')
+    expect(seen.join('\n')).toContain('Sidebar language')
     await ui.unmount()
 
     const all = seen.join('\n')
-    const bad = all.split('\n').filter(l => HANGUL.test(l))
+    // 언어 버튼은 그 언어 이름 그대로라 '한국어'만 예외
+    const bad = all.split('\n').filter(l => HANGUL.test(l) && l !== '한국어')
     expect(bad).toEqual([])
 
     const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
@@ -227,7 +234,7 @@ test('한국어여도 영어 탭 이름을 받는다', async ($, on) => {
 test('/config에서 언어를 바꾸면 바로 영어로 바뀐다 (명령 안내, 사이드바, 띠)', async ($, on) => {
   const { registered } = engine(on, '한국어')
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
-  expect(registered.filter(r => r.name === 'side').at(-1).argumentHint).toBe('[1~5 | 탭 이름 | ctx s|m|l]')
+  expect(registered.filter(r => r.name === 'side').at(-1).argumentHint).toBe('[1~6 | 탭 이름 | ctx s|m|l]')
   const before = await $.command.run({ command: 'side', args: '', origin: { kind: 'composer' } } as any)
   expect(before.text).toContain('사이드바를 열었어요')
   const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
@@ -236,7 +243,7 @@ test('/config에서 언어를 바꾸면 바로 영어로 바뀐다 (명령 안�
   await $.config.set({ key: 'language', value: 'English' } as any)
 
   const side = registered.filter(r => r.name === 'side').at(-1)
-  expect(side.argumentHint).toBe('[1-5 | tab name | ctx s|m|l]')
+  expect(side.argumentHint).toBe('[1-6 | tab name | ctx s|m|l]')
   expect(HANGUL.test(side.description)).toBe(false)
   expect(HANGUL.test(registered.filter(r => r.name === 'room').at(-1).description)).toBe(false)
   const after = await $.command.run({ command: 'side', args: '', origin: { kind: 'composer' } } as any)

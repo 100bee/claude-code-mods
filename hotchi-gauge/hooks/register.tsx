@@ -137,6 +137,8 @@ export const register: Register = on => {
     await $.command.register(command())
     const savedOn = await $.store.get('isOn')
     if (typeof savedOn === 'boolean') isOn = savedOn
+    // 사이드바 설정 탭이 켜짐/꺼짐을 읽음
+    await $.state.set({ plugin: 'hotchi-gauge', key: 'isOn' } as const, isOn).catch(() => {})
     reset()
     return next(e)
   })
@@ -163,6 +165,8 @@ export const register: Register = on => {
     if (want !== 'on' && want !== 'off') return { text: t().unknown(want, OPTIONS) }
     isOn = want === 'on'
     await $.store.set('isOn', isOn)
+    // 사이드바 설정 탭이 켜짐/꺼짐을 읽음
+    await $.state.set({ plugin: 'hotchi-gauge', key: 'isOn' } as const, isOn).catch(() => {})
     $.ui.invalidate('ui.render')
     return { text: t().changed(isOn) }
   })

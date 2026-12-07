@@ -46,7 +46,7 @@ Claude Code는 플러그인으로 화면과 동작을 바꿀 수 있습니다. �
 
 | mod | 하는 일 | 명령 |
 |---|---|---|
-| [**custom-sidebar**](#custom-sidebar) | 오른쪽 사이드바: 컨텍스트 · 한도 · 비용, 프롬프트 캐시, 채팅방, Git 변경, 활동, 파일 | `/side` `/room` |
+| [**custom-sidebar**](#custom-sidebar) | 오른쪽 사이드바: 컨텍스트 · 한도 · 비용, 프롬프트 캐시, 채팅방, Git 변경, 활동, 파일, 설정 | `/side` `/room` |
 | [**chat-theme**](#chat-theme) | 팔레트(색 기준)를 정하고, 내 메시지와 Claude 답변을 색 있는 상자로 감쌉니다 | `/theme-chat` |
 
 **작업 중 표시 (선택)**: Claude가 일하는 동안만 나타나고, 끝나면 사라집니다.
@@ -109,23 +109,43 @@ Claude Code를 켜고 **프롬프트(입력칸)** 에 붙여넣으세요.
 
 ### 2. mod 설치
 
-먼저 핵심 두 가지를 프롬프트에 붙여넣으세요.
+먼저 핵심 두 가지를 하나씩 프롬프트에 붙여넣으세요.
 
 ```
 /plugin install custom-sidebar@claude-code-mods
+```
+
+```
 /plugin install chat-theme@claude-code-mods
 ```
 
 작업 중 표시는 원하는 것만 더하세요. 오리는 운영체제에 맞는 것 **하나만** 설치합니다.
 
+팔레트 색 스피너:
+
 ```
-/plugin install season-spinner@claude-code-mods         # 팔레트 색 스피너
-/plugin install hotchi-gauge@claude-code-mods           # 할 일 진행률 게이지
-/plugin install waddle-duck@claude-code-mods            # 오리 (맥)
-/plugin install waddle-duck-windows@claude-code-mods    # 오리 (윈도우)
+/plugin install season-spinner@claude-code-mods
 ```
 
-설치 범위를 물으면 맨 위 **`user`** (모든 프로젝트에서 켜짐)에서 Enter를 누르세요. `Installed … Plugin is now active.`가 나오면 바로 동작합니다.
+할 일 진행률 게이지:
+
+```
+/plugin install hotchi-gauge@claude-code-mods
+```
+
+오리 (맥):
+
+```
+/plugin install waddle-duck@claude-code-mods
+```
+
+오리 (윈도우):
+
+```
+/plugin install waddle-duck-windows@claude-code-mods
+```
+
+설치 범위를 물으면 맨 위 **`user`** (모든 프로젝트에서 켜짐)에서 Enter를 누르세요. `Installed … Plugin is now active.`가 나오면 바로 동작합니다. 글자는 영어가 기본이라, 한국어로 쓰려면 [한국어로 쓰기](#한국어로-쓰기)를 하세요.
 
 > 셸에서는 `claude plugin install chat-theme@claude-code-mods`처럼 앞에 `/` 없이 `claude`를 붙입니다.
 
@@ -143,44 +163,71 @@ Claude Code를 켜고 **프롬프트(입력칸)** 에 붙여넣으세요.
 
 ### 업데이트 (이미 쓰고 있다면)
 
-받아 둔 mod 목록은 저절로 새로 고쳐지지 않습니다. 셸에서 차례대로 하세요.
+받아 둔 mod 목록은 저절로 새로 고쳐지지 않습니다. 셸에 아래 한 줄을 붙여넣으면 목록을 새로 받고, **설치한 mod만** 골라 모두 업데이트합니다. 설치하지 않은 mod는 건드리지 않으니 고칠 것 없이 그대로 붙여넣으세요.
 
-```sh
-claude plugin marketplace update claude-code-mods      # 1. 목록 새로 받기
-claude plugin update custom-sidebar@claude-code-mods   # 2. 쓰는 mod 업데이트 (mod마다)
-```
+윈도우 (명령 프롬프트 cmd):
 
-3. Claude Code에서 `/reload-plugins` (또는 다시 시작)
-
-새로 나온 mod를 추가할 때도 1번을 먼저 하고 `/plugin install`을 하세요.
-
-<details>
-<summary>설치한 mod 한 번에 업데이트하기</summary>
-
-맥 (터미널):
-
-```sh
-claude plugin marketplace update claude-code-mods
-for m in chat-theme custom-sidebar season-spinner hotchi-gauge waddle-duck; do claude plugin update "$m@claude-code-mods"; done
+```bat
+claude plugin marketplace update claude-code-mods && for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do claude plugin update %p
 ```
 
 윈도우 (PowerShell):
 
 ```powershell
-claude plugin marketplace update claude-code-mods
-"chat-theme","custom-sidebar","season-spinner","hotchi-gauge","waddle-duck-windows" | % { claude plugin update "$_@claude-code-mods" }
+claude plugin marketplace update claude-code-mods; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
 ```
 
-윈도우 (명령 프롬프트 cmd):
+맥 (터미널):
 
-```bat
-claude plugin marketplace update claude-code-mods
-for %m in (chat-theme custom-sidebar season-spinner hotchi-gauge waddle-duck-windows) do claude plugin update %m@claude-code-mods
+```sh
+claude plugin marketplace update claude-code-mods && for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
 ```
 
-설치하지 않은 mod는 목록에서 빼세요.
+끝나면 Claude Code에서 `/reload-plugins` (또는 다시 시작). 업데이트한 뒤 mod 글자가 영어로 바뀌었다면 [한국어로 쓰기](#한국어로-쓰기)를 보세요.
+
+<details>
+<summary>하나씩 하기</summary>
+
+**1. 목록 새로 받기**
+
+```
+claude plugin marketplace update claude-code-mods
+```
+
+**2. 쓰는 mod 업데이트** (mod마다 이름만 바꿔서)
+
+```
+claude plugin update custom-sidebar@claude-code-mods
+```
+
+**3. Claude Code에서 `/reload-plugins`** (또는 다시 시작)
 
 </details>
+
+새로 나온 mod를 추가할 때도 목록을 먼저 새로 받고(`claude plugin marketplace update claude-code-mods`) `/plugin install`을 하세요.
+
+### 한국어로 쓰기
+
+mod 글자는 Claude Code 언어 설정을 따라갑니다. 설정이 한국어면 한국어, 비어 있거나 다른 언어면 영어입니다. 업데이트한 뒤 영어로 바뀌었다면 이 설정이 비어 있는 것입니다.
+
+**사이드바를 쓰면**: 사이드바 6번 **설정** 탭에서 누르면 됩니다.
+
+- **사이드바 언어** `한국어`: 사이드바 글자만 한국어로 바뀝니다. Claude 답변 언어는 그대로입니다 (비어 있으면 내가 쓰는 말을 따라 답합니다)
+- **답변 언어** `한국어`: 아래 `/config`와 같습니다. 모든 mod 글자가 한국어가 되고, Claude 답변은 새로 시작한 채팅부터 한국어입니다
+
+**사이드바 없이**:
+
+**1. 프롬프트에서 설정 열기**
+
+```
+/config
+```
+
+**2. Language**를 골라 `한국어`를 적고 Enter (`korean`도 됩니다)
+
+**3. 바로 안 바뀌면** `/reload-plugins` (또는 다시 시작)
+
+mod 글자는 바로 바뀌고, Claude 답변 언어는 새로 시작한 세션부터 바뀝니다. 파일로 하려면 `~/.claude/settings.json`에 `"language": "한국어"`를 넣으세요.
 
 ---
 
@@ -190,7 +237,7 @@ for %m in (chat-theme custom-sidebar season-spinner hotchi-gauge waddle-duck-win
 
 <img src="docs/custom-sidebar.svg" alt="오른쪽에 붙은 사이드바: 현재 폴더, 지금 하는 일, 컨텍스트·캐시·한도 막대, 프롬프트 위 ctx 막대" width="100%">
 
-넓은 터미널(약 144칸 이상)에서는 세션을 시작하면 오른쪽에 저절로 붙습니다. 탭은 사용량 · 채팅방 · 변경 · 활동 · 파일 다섯 개입니다.
+넓은 터미널(약 144칸 이상)에서는 세션을 시작하면 오른쪽에 저절로 붙습니다. 탭은 사용량 · 채팅방 · 변경 · 활동 · 파일 · 설정 여섯 개입니다.
 
 탭마다 눌러서 화면과 설명을 볼 수 있습니다.
 
@@ -253,6 +300,16 @@ for %m in (chat-theme custom-sidebar season-spinner hotchi-gauge waddle-duck-win
 - 열 프로그램은 맨 위 버튼 줄에서 눌러 고릅니다. `폴더 열기`는 지금 폴더를 탐색기(맥은 Finder)로 엽니다
 - 맨 아래 `$` 칸에서 `cd` · `ls` · `open` · `touch` · `mkdir` 같은 짧은 명령 (`help`로 목록)
 - `rm`처럼 되돌릴 수 없는 명령은 실행하지 않습니다
+
+</details>
+
+<details>
+<summary><b>6. 설정</b>: 언어 · 팔레트 · 함께 쓰는 mod</summary>
+
+- **답변 언어**: `한국어` · `English` · `+ 언어 추가`. `/config` → Language를 바꿉니다. Claude 답변은 새로 시작한 채팅부터
+- **사이드바 언어**: `한국어` · `English`. 답변 언어와 따로 고릅니다
+- **팔레트**: chat-theme이 있으면 버튼으로 고릅니다 (`/theme-chat`과 같음)
+- **함께 쓰는 mod**: 설치된 mod만 보이고, 버튼으로 켜고 끕니다
 
 </details>
 
@@ -356,7 +413,7 @@ Claude Code에서 `/reload-plugins`를 하거나 다시 시작하세요. 버전�
 터미널이 24비트 색(truecolor)을 지원하는지 확인하세요. 맥 기본 터미널(Terminal.app)은 지원하지 않습니다. iTerm2 · Ghostty · WezTerm · VS Code 터미널은 지원합니다.
 
 **Q. 글자가 영어(또는 한국어)로 나와요.**
-Claude Code의 `/config` → Language 설정을 따라갑니다. 한국어로 두면 한국어, 그 밖에는 영어입니다.
+Claude Code의 `/config` → Language 설정을 따라갑니다. 한국어로 두면 한국어, 비어 있거나 그 밖에는 영어입니다. 바꾸는 방법은 [한국어로 쓰기](#한국어로-쓰기).
 
 **Q. 사이드바 새로고침을 눌렀는데 숫자가 그대로예요.**
 컨텍스트 · 비용 · 한도 숫자는 Claude가 응답을 받을 때만 바뀝니다. Claude가 쉬고 있을 때 누르면 같은 값이라 "사용량은 그대로예요" 알림이 뜹니다. 사이드바는 답이 끝날 때마다 저절로 새로 고칩니다.
@@ -364,9 +421,16 @@ Claude Code의 `/config` → Language 설정을 따라갑니다. 한국어로 �
 **Q. 잠깐 끄거나 지우려면?**
 `/plugin` → **Installed**에서 끄고 켤 수 있습니다. 셸에서는 아래처럼 합니다. 명령이 있는 mod는 `/theme-chat off`처럼 mod 안에서도 끌 수 있습니다.
 
+잠깐 끄기 (enable로 다시 켜기):
+
 ```sh
-claude plugin disable chat-theme@claude-code-mods    # 잠깐 끄기 (enable로 다시 켜기)
-claude plugin uninstall chat-theme@claude-code-mods  # 지우기
+claude plugin disable chat-theme@claude-code-mods
+```
+
+지우기:
+
+```sh
+claude plugin uninstall chat-theme@claude-code-mods
 ```
 
 **Q. 윈도우인데 예전에 `waddle-duck`을 설치했어요.**

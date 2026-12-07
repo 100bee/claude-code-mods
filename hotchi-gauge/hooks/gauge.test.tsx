@@ -210,3 +210,16 @@ test('언어가 한국어가 아니면 영어로 나온다', async ($, on) => {
   expect(r).toContain('Hotchi gauge is on')
   expect(/[가-힣]/.test(r)).toBe(false)
 })
+
+test('켜짐/꺼짐을 공개한다 (사이드바 설정 탭이 읽음), 저장해 둔 꺼짐도', async ($, on) => {
+  engine(on, { store: { isOn: false } })
+  const published: any[] = []
+  on('state.set', (_: unknown, e: any) => (published.push(e), { value: { isSet: true, version: published.length } as any }))
+  await start($)
+  const last = () => published.filter(x => x.plugin === 'hotchi-gauge' && x.key === 'isOn').at(-1)?.value
+  expect(last()).toBe(false)
+  await $.command.run({ command: 'hotchi', args: 'on' } as any)
+  expect(last()).toBe(true)
+  await $.command.run({ command: 'hotchi', args: 'off' } as any)
+  expect(last()).toBe(false)
+})

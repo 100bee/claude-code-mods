@@ -26,10 +26,13 @@ At the Claude Code prompt in your terminal:
 
 ```
 /plugin marketplace add 100bee/claude-code-mods
+```
+
+```
 /plugin install hotchi-gauge@claude-code-mods
 ```
 
-The first line (adding the marketplace) is needed only once per computer. If you've already added it, just run the second.
+The first one (adding the marketplace) is needed only once per computer. If you've already added it, just run the second.
 
 Press Enter on the `user` install scope. It works right away, no restart needed. Requires Claude Code v2.1.287 or later.
 

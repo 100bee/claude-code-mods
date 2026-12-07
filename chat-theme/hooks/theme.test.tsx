@@ -143,14 +143,18 @@ test('다른 mod용 색 역할을 공개한다: 대표색은 보통 Claude 색, 
   engine(on, { palette: 'autumn', style: 'box', isOn: true })
   const published: any[] = []
   on('state.set', (_: unknown, e: any) => {
-    published.push(e.value)
-    return { value: { version: published.length } }
+    published.push(e)
+    return { value: { isSet: true, version: published.length } as any }
   })
   await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
-  const read = async () => published.at(-1)
+  const read = async (key = 'colors') => published.filter(x => x.key === key).at(-1)?.value
   expect(await read()).toMatchObject({ palette: 'autumn', claude: { title: '#b5835a' }, user: { title: '#d9453b' }, signature: { title: '#d9453b', border: '#7c322d' } })
   await $.command.run({ command: 'theme-chat', args: 'mono' } as any)
   expect((await read()).signature).toEqual({ title: '#f2f2f2', border: '#5a5e66' })
+  // 켜짐/꺼짐도 공개 (사이드바 설정 탭이 읽음)
+  expect(await read('isOn')).toBe(true)
+  await $.command.run({ command: 'theme-chat', args: 'off' } as any)
+  expect(await read('isOn')).toBe(false)
 })
 
 for (const language of ['', 'English', 'Japanese']) {

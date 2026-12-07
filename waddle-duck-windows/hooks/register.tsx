@@ -366,6 +366,8 @@ export const register: Register = on => {
     const savedBabies = await $.store.get('babies')
     if (isBabies(savedBabies)) babies = savedBabies
     if ((await $.store.get('enabled')) === false) enabled = false
+    // 사이드바 설정 탭이 켜짐/꺼짐을 읽음
+    await $.state.set({ plugin: 'waddle-duck-windows', key: 'isOn' } as const, enabled).catch(() => {})
     return next(e)
   })
 
@@ -374,6 +376,8 @@ export const register: Register = on => {
     if (want === 'off' || want === 'on') {
       enabled = want === 'on'
       await $.store.set('enabled', enabled)
+      // 사이드바 설정 탭이 켜짐/꺼짐을 읽음
+      await $.state.set({ plugin: 'waddle-duck-windows', key: 'isOn' } as const, enabled).catch(() => {})
       if (!enabled) { timer?.cancel(); timer = undefined }
       $.ui.invalidate('ui.render')
       return { text: enabled ? t().back : t().off }

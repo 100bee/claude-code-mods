@@ -101,3 +101,16 @@ test('언어가 한국어가 아니면 영어로 나온다', async ($, on) => {
   expect(r).toContain('large duck (l)')
   expect(/[가-힣]/.test(r)).toBe(false)
 })
+
+test('켜짐/꺼짐을 공개한다 (사이드바 설정 탭이 읽음)', async ($, on) => {
+  engine(on)
+  const published: any[] = []
+  on('state.set', (_: unknown, e: any) => (published.push(e), { value: { isSet: true, version: published.length } as any }))
+  await $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
+  const last = () => published.filter(x => x.plugin === 'waddle-duck-windows' && x.key === 'isOn').at(-1)?.value
+  expect(last()).toBe(true)
+  await $.command.run({ command: 'duck', args: 'off' } as any)
+  expect(last()).toBe(false)
+  await $.command.run({ command: 'duck', args: 'on' } as any)
+  expect(last()).toBe(true)
+})
