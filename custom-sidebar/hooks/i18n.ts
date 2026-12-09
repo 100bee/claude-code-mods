@@ -262,6 +262,8 @@ export const KO = {
   uiLang: '사이드바 언어',
   uiSet: '사이드바를 한국어로 보여 줄게요',
   palette: '팔레트',
+  // 버튼 이름만 (명령은 영어 그대로). 없는 팔레트는 영어 이름으로
+  palettes: { default: '기본', spring: '봄', summer: '여름', autumn: '가을', winter: '겨울', mono: '흑백', auto: '자동' } as Record<string, string>,
   clawdStyle: 'Clawd 꾸미기',
   clawdStyles: { outfit: '옷 입히기', tint: '색 입히기', full: '풀코디', plain: '원래대로' } as Record<string, string>,
   chatStyle: '대화창 모양',
@@ -491,6 +493,7 @@ export const EN: typeof KO = {
   uiLang: 'Sidebar language',
   uiSet: 'The sidebar is now in English',
   palette: 'Palette',
+  palettes: {},
   clawdStyle: 'Clawd style',
   clawdStyles: { outfit: 'Outfit', tint: 'Tint', full: 'Full', plain: 'Plain' },
   chatStyle: 'Chat style',
