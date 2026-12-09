@@ -6,6 +6,85 @@
 
 <img src="docs/hero.png" alt="A Claude Code terminal with a sidebar on the right showing context, breakdown, cache, cost and limits, and the chat on the left wrapped in palette-colored boxes" width="100%">
 
+[Quick install](#quick-install) · [Details](#details) · [FAQ](#faq)
+
+## Quick install
+
+You need Claude Code CLI v2.1.287 or later. Check with `claude --version` in your shell; if it's older, run `claude update` first.
+
+### First install
+
+Paste the line for your shell into your shell (terminal). It installs five mods: custom-sidebar · chat-theme · season-spinner · hotchi-gauge · clawd-buddy. The legacy ducks are left out.
+
+Windows (Command Prompt, cmd):
+
+```bat
+claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & for %p in (custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy) do claude plugin install %p@claude-code-mods
+```
+
+Windows (PowerShell):
+
+```powershell
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','hotchi-gauge','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }
+```
+
+macOS (Terminal):
+
+```sh
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy; do claude plugin install "$p@claude-code-mods"; done
+```
+
+Then start Claude Code.
+
+```
+claude
+```
+
+The text is in English unless Claude Code's language is Korean ([Language](#language)).
+
+### Updating
+
+Paste the line for your shell into your shell. It refreshes the list and updates only the mods you installed.
+
+Windows (Command Prompt, cmd):
+
+```bat
+claude plugin marketplace update claude-code-mods && for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do claude plugin update %p
+```
+
+Windows (PowerShell):
+
+```powershell
+claude plugin marketplace update claude-code-mods; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
+```
+
+macOS (Terminal):
+
+```sh
+claude plugin marketplace update claude-code-mods && for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
+```
+
+Then run `/reload-plugins` in Claude Code (or restart).
+
+Updating doesn't install newly released mods. To get any you're missing, paste the [First install](#first-install) line; mods you already have stay as they are.
+
+---
+
+## Details
+
+- [What is claude-code-mods?](#what-is-claude-code-mods)
+- [What's included](#whats-included)
+- [The palette structure](#how-it-works-the-palette-structure)
+- [Installing one by one](#installing-one-by-one) · [Language](#language)
+- [The mods in detail](#the-mods-in-detail)
+- [Legacy mods](#legacy-mods)
+- [FAQ](#faq)
+- [Repository layout](#repository-layout) · [Make your own](#make-your-own-for-developers) · [Contributing](#contributing)
+
+---
+
+## What is claude-code-mods?
+
 Mods for the Claude Code CLI (terminal). At the core are **custom-sidebar**, which shows your session's status, and the **chat-theme palettes**, which set the colors; add as many of the progress indicators as you like. Each mod works right away, no restart needed.
 
 - **Status at a glance**: context usage and breakdown, session cost, 5-hour and 7-day limits, and time left on the prompt cache, all in the sidebar. Past 70% context you get a warning and a `/compact` button
@@ -13,10 +92,6 @@ Mods for the Claude Code CLI (terminal). At the core are **custom-sidebar**, whi
 - **One palette for every color**: pick a palette in chat-theme and the sidebar and the other mods follow. A new palette only needs a change in chat-theme
 - **No tokens spent**: every mod runs on your own machine
 - **English and Korean**: the text follows Claude Code's language setting
-
----
-
-## What is claude-code-mods?
 
 Claude Code can change its screen and behavior through plugins. This repository is a **marketplace** that collects such plugins (called **mods** here). Add the marketplace once, and you can install and update its mods by name.
 
@@ -87,7 +162,9 @@ To make a new palette, add it to chat-theme only. See [Make your own](#make-your
 
 ---
 
-## Getting started
+## Installing one by one
+
+Instead of the one-line command in [Quick install](#quick-install), pick the mods you want from inside Claude Code.
 
 **What you need**
 - Claude Code CLI v2.1.287 or later. Check with `claude --version` in your shell; if it's older, run `claude update`
@@ -132,32 +209,6 @@ Progress indicators (pick any):
 
 The text is in English unless Claude Code's language is Korean ([Language](#language)).
 
-### Install every mod at once
-
-Steps 1 and 2 in one line from your shell. It adds the marketplace, refreshes the list and installs the five mods (custom-sidebar · chat-theme · season-spinner · hotchi-gauge · clawd-buddy); the legacy ducks are left out. Paste it as is, even if some are already added or installed.
-
-Paste only the line for your shell.
-
-Windows (Command Prompt, cmd):
-
-```bat
-claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & for %p in (custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy) do claude plugin install %p@claude-code-mods
-```
-
-Windows (PowerShell):
-
-```powershell
-claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','hotchi-gauge','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }
-```
-
-macOS (Terminal):
-
-```sh
-claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy; do claude plugin install "$p@claude-code-mods"; done
-```
-
-Then start Claude Code, or run `/reload-plugins` if it was already open.
-
 ### 3. Try it
 
 On a wide terminal (about 144 columns or more) the sidebar opens on the right by itself; otherwise open it with `/side`. The **Usage** tab shows context, cache, cost and limits.
@@ -170,32 +221,9 @@ Then switch the palette:
 
 The sidebar accent, the message boxes and any progress indicators you installed all switch to the spring palette. To go back: `/theme-chat default`.
 
-### Updating (if you already use them)
+### Updating one at a time
 
-The marketplace list you downloaded doesn't refresh by itself. Paste the one line for your shell: it refreshes the list and updates **only the mods you installed**, so there is nothing to edit first.
-
-Windows (Command Prompt, cmd):
-
-```bat
-claude plugin marketplace update claude-code-mods && for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do claude plugin update %p
-```
-
-Windows (PowerShell):
-
-```powershell
-claude plugin marketplace update claude-code-mods; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
-```
-
-macOS (Terminal):
-
-```sh
-claude plugin marketplace update claude-code-mods && for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
-```
-
-Then run `/reload-plugins` in Claude Code (or restart). If the mods switched language after updating, see [Language](#language).
-
-<details>
-<summary>One at a time</summary>
+The marketplace list you downloaded doesn't refresh by itself. To update without the one-line command:
 
 **1. Refresh the list**
 
@@ -210,8 +238,6 @@ claude plugin update custom-sidebar@claude-code-mods
 ```
 
 **3. In Claude Code, run `/reload-plugins`** (or restart)
-
-</details>
 
 To add a newly released mod, refresh the list first (`claude plugin marketplace update claude-code-mods`), then `/plugin install`.
 
@@ -407,7 +433,7 @@ More: [clawd-buddy/README.md](clawd-buddy/README.md)
 
 ## Legacy mods
 
-These are no longer updated. They keep working if you already use them, but for a new install we recommend [clawd-buddy](#clawd-buddy) instead. They are not part of [Install every mod at once](#install-every-mod-at-once).
+These are no longer updated. They keep working if you already use them, but for a new install we recommend [clawd-buddy](#clawd-buddy) instead. They are not part of the [Quick install](#first-install) line.
 
 ### waddle-duck (ducks)
 
