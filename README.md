@@ -55,8 +55,8 @@ Claude Code can change its screen and behavior through plugins. This repository 
 |---|---|---|
 | [**season-spinner**](#season-spinner) | The working spinner in palette colors, with time and token counts highlighted | `/season-spinner` |
 | [**hotchi-gauge**](#hotchi-gauge) | To-do list progress as a gauge in the status line | `/hotchi` |
-| [**waddle-duck**](#waddle-duck) | Pixel ducks walking above the prompt, with the elapsed time (separate macOS and Windows versions) | `/duck` |
 | [**clawd-buddy**](#clawd-buddy) | Clawd acts out what Claude is doing above the prompt, beside the current tool, this turn's tool counts and a little Clawd per subagent (one mod for macOS and Windows) | `/clawd` |
+| [**waddle-duck**](#waddle-duck) | Pixel ducks walking above the prompt, with the elapsed time (separate macOS and Windows versions) | `/duck` |
 
 New here? Start with the **two core mods**.
 
@@ -80,8 +80,8 @@ chat-theme is the **color source**. When you pick a palette with `/theme-chat`, 
 | custom-sidebar | Accent color (tabs, bars, graphs), context and limit gauges (a lighter tint), the ctx bar above the prompt | Claude orange |
 | season-spinner | Spinner star · word band · numbers in the parentheses (the palette's signature color) | Current season by date |
 | hotchi-gauge | Gauge (Claude's color while filling, yours when done) | Current season by date |
-| waddle-duck | The ducks' outfits, ground and weather (spring blossoms, summer swim ring, autumn scarf, winter beanie) | No outfit + grass |
 | clawd-buddy | Nothing yet (Clawd stays orange) | Claude orange |
+| waddle-duck | The ducks' outfits, ground and weather (spring blossoms, summer swim ring, autumn scarf, winter beanie) | No outfit + grass |
 
 > The lines above and below the prompt are recolored through Claude Code's own `/color`, which only takes named colors, so each palette uses the closest one.
 
@@ -135,6 +135,12 @@ To-do progress gauge:
 /plugin install hotchi-gauge@claude-code-mods
 ```
 
+Clawd acting out Claude's work (macOS and Windows):
+
+```
+/plugin install clawd-buddy@claude-code-mods
+```
+
 Ducks (macOS):
 
 ```
@@ -145,12 +151,6 @@ Ducks (Windows):
 
 ```
 /plugin install waddle-duck-windows@claude-code-mods
-```
-
-Clawd acting out Claude's work (macOS and Windows):
-
-```
-/plugin install clawd-buddy@claude-code-mods
 ```
 
 When asked for the install scope, press Enter on **`user`** at the top (on in every project). Once you see `Installed … Plugin is now active.` it works right away. The text is in English unless Claude Code's language is Korean ([Language](#language)).
@@ -377,6 +377,23 @@ While Claude works through a to-do list, the status line shows how much is done.
 
 More: [hotchi-gauge/README.md](hotchi-gauge/README.md)
 
+### clawd-buddy
+
+<img src="docs/clawd-buddy.en.svg" alt="Above the prompt, Clawd types at a monitor; beside it the current action, this turn's tool counts and the latest tools, and below them two subagents. Under that, all eight actions" width="100%">
+
+While Claude works, Clawd, the orange character from the welcome screen, acts out what Claude is doing above the prompt: it reads a book for Read, hammers for Edit and types at a monitor for Bash. Beside it are the current tool and its target, this turn's tool counts and the latest tools, and each subagent gets a little Clawd of its own. One mod covers both systems: half blocks on Windows, colored spaces on macOS. A fan mod, not made by Anthropic.
+
+| Command | What it does |
+|---|---|
+| `/clawd s` · `m` | Clawd size (default `m` on Windows, `s` on macOS) |
+| `/clawd blocks` · `spaces` · `auto` | Drawing (default `auto`, by operating system) |
+| `/clawd on` · `off` | Turn on · off |
+| `/clawd` | Show current settings |
+
+Clawd and the ducks draw in the same place above the prompt. With both on, Clawd shows a line asking you to keep one.
+
+More: [clawd-buddy/README.md](clawd-buddy/README.md)
+
 ### waddle-duck
 
 <img src="docs/waddle-duck.en.svg" alt="The duck family in each season: cherry blossoms and drifting petals in spring, sunglasses and a striped swim ring on waves in summer, a beret and scarf on a path of leaves in autumn, a beanie and scarf in falling snow in winter" width="100%">
@@ -396,23 +413,6 @@ From the moment you send a prompt until the reply is done, a mother duck and her
 | `/duck` | Show current settings |
 
 More: [waddle-duck/README.md](waddle-duck/README.md) · [waddle-duck-windows/README.md](waddle-duck-windows/README.md)
-
-### clawd-buddy
-
-<img src="docs/clawd-buddy.en.svg" alt="Above the prompt, Clawd types at a monitor; beside it the current action, this turn's tool counts and the latest tools, and below them two subagents. Under that, all eight actions" width="100%">
-
-While Claude works, Clawd, the orange character from the welcome screen, acts out what Claude is doing above the prompt: it reads a book for Read, hammers for Edit and types at a monitor for Bash. Beside it are the current tool and its target, this turn's tool counts and the latest tools, and each subagent gets a little Clawd of its own. One mod covers both systems: half blocks on Windows, colored spaces on macOS. A fan mod, not made by Anthropic.
-
-| Command | What it does |
-|---|---|
-| `/clawd s` · `m` | Clawd size (default `m` on Windows, `s` on macOS) |
-| `/clawd blocks` · `spaces` · `auto` | Drawing (default `auto`, by operating system) |
-| `/clawd on` · `off` | Turn on · off |
-| `/clawd` | Show current settings |
-
-Clawd and the ducks draw in the same place above the prompt. With both on, Clawd shows a line asking you to keep one.
-
-More: [clawd-buddy/README.md](clawd-buddy/README.md)
 
 ---
 
@@ -483,7 +483,7 @@ claude-code-mods/
 │   └── README.md · README.ko.md      #   docs (English · Korean)
 ├── custom-sidebar/
 │   └── hooks/                        # settings.ts · i18n.ts (text) · files.ts · rooms.ts · register.tsx
-├── season-spinner/  hotchi-gauge/  waddle-duck/  waddle-duck-windows/  clawd-buddy/
+├── season-spinner/  hotchi-gauge/  clawd-buddy/  waddle-duck/  waddle-duck-windows/
 ├── docs/                             # README images
 └── LICENSE                           # MIT
 ```
