@@ -56,6 +56,7 @@ Claude Code는 플러그인으로 화면과 동작을 바꿀 수 있습니다. �
 | [**season-spinner**](#season-spinner) | 작업 중 스피너를 팔레트 색으로. 시간 · 토큰 숫자를 강조 | `/season-spinner` |
 | [**hotchi-gauge**](#hotchi-gauge) | 할 일 목록 진행률을 상태줄 게이지로 | `/hotchi` |
 | [**waddle-duck**](#waddle-duck) | 프롬프트 위로 걸어가는 픽셀 오리와 경과 시간 (맥 · 윈도우 따로) | `/duck` |
+| [**clawd-buddy**](#clawd-buddy) | 프롬프트 위에서 Clawd가 Claude의 작업을 따라 하고, 옆에 지금 쓰는 도구 · 이번 턴 도구 수 · 하위 에이전트를 보여 줌 (맥 · 윈도우 하나로) | `/clawd` |
 
 처음이라면 **핵심 두 개**부터 써 보세요.
 
@@ -80,6 +81,7 @@ chat-theme이 **색 기준**입니다. `/theme-chat`으로 팔레트를 고르�
 | season-spinner | 스피너 별표 · 단어 띠 · 괄호 안 숫자 (팔레트 대표색) | 날짜로 지금 계절 색 |
 | hotchi-gauge | 게이지 (차오를 때 Claude 색, 끝나면 내 색) | 날짜로 지금 계절 색 |
 | waddle-duck | 오리 옷과 바닥 · 날씨 (봄 벚꽃, 여름 튜브, 가을 목도리, 겨울 털모자) | 맨몸 + 잔디 |
+| clawd-buddy | 아직 없음 (Clawd는 늘 주황) | Claude 주황 |
 
 > 입력칸 위아래 줄은 Claude Code의 `/color`로 바꾸는데, 정해진 이름 색만 받아서 팔레트마다 가장 가까운 색으로 맞췄습니다.
 
@@ -143,6 +145,12 @@ Claude Code를 켜고 **프롬프트(입력칸)** 에 붙여넣으세요.
 
 ```
 /plugin install waddle-duck-windows@claude-code-mods
+```
+
+Claude의 작업을 따라 하는 Clawd (맥 · 윈도우 공통):
+
+```
+/plugin install clawd-buddy@claude-code-mods
 ```
 
 설치 범위를 물으면 맨 위 **`user`** (모든 프로젝트에서 켜짐)에서 Enter를 누르세요. `Installed … Plugin is now active.`가 나오면 바로 동작합니다. 글자는 영어가 기본이라, 한국어로 쓰려면 [한국어로 쓰기](#한국어로-쓰기)를 하세요.
@@ -389,6 +397,23 @@ Claude가 할 일 목록을 만들고 일하는 동안 상태줄에 몇 % 끝났
 
 자세히: [waddle-duck/README.ko.md](waddle-duck/README.ko.md) · [waddle-duck-windows/README.ko.md](waddle-duck-windows/README.ko.md)
 
+### clawd-buddy
+
+<img src="docs/clawd-buddy.svg" alt="프롬프트 위에서 Clawd가 모니터 앞에서 타자를 치고, 옆에 지금 하는 일 · 이번 턴 도구 수 · 방금 쓴 도구, 아래에 하위 에이전트 두 개. 그 아래 동작 8가지" width="100%">
+
+Claude가 일하는 동안 시작 화면의 주황 캐릭터 Clawd가 프롬프트 위에서 Claude가 하는 일을 따라 합니다. Read면 책을 읽고, Edit면 망치질을 하고, Bash면 모니터 앞에서 타자를 칩니다. 옆에는 지금 쓰는 도구와 대상, 이번 턴에 쓴 도구 수, 방금 쓴 도구를 적고, 하위 에이전트마다 작은 Clawd가 나옵니다. 맥과 윈도우 모두 이 mod 하나로 씁니다(윈도우는 반칸 블록, 맥은 색칠한 공백). Anthropic이 만든 것이 아닌 팬 mod입니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `/clawd s` · `m` | Clawd 크기 (기본: 윈도우 `m`, 맥 `s`) |
+| `/clawd blocks` · `spaces` · `auto` | 그리는 방식 (기본 `auto`, 운영체제에 맞춰) |
+| `/clawd on` · `off` | 켜기 · 끄기 |
+| `/clawd` | 지금 설정 보기 |
+
+Clawd와 오리는 프롬프트 위 같은 자리에 그립니다. 둘 다 켜져 있으면 하나만 켜 달라는 안내가 나옵니다.
+
+자세히: [clawd-buddy/README.ko.md](clawd-buddy/README.ko.md)
+
 ---
 
 ## 자주 묻는 질문 (FAQ)
@@ -458,7 +483,7 @@ claude-code-mods/
 │   └── README.md · README.ko.md      #   mod 설명 (영어 · 한국어)
 ├── custom-sidebar/
 │   └── hooks/                        # settings.ts 설정 · i18n.ts 글자 · files.ts · rooms.ts · register.tsx
-├── season-spinner/  hotchi-gauge/  waddle-duck/  waddle-duck-windows/
+├── season-spinner/  hotchi-gauge/  waddle-duck/  waddle-duck-windows/  clawd-buddy/
 ├── docs/                             # README 그림
 └── LICENSE                           # MIT
 ```
