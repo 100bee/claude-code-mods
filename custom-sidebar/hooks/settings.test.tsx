@@ -24,8 +24,16 @@ const THEME = { name: 'theme-chat', description: 'Chat theme: /theme-chat <defau
 const SPINNER = { name: 'season-spinner', description: 'Season spinner: /season-spinner on|off', source: 'plugin', plugin: 'season-spinner' }
 const HOTCHI = { name: 'hotchi', description: 'Hotchi gauge', source: 'plugin', plugin: 'hotchi-gauge' }
 const DUCK = { name: 'duck', description: 'Ducks', source: 'plugin', plugin: 'waddle-duck-windows' }
+const CLAWD = { name: 'clawd', description: 'Clawd', source: 'plugin', plugin: 'clawd-buddy' }
 
-type Opts = { language?: string; store?: Record<string, unknown>; commands?: any[]; palette?: string | null; spinnerOn?: boolean | null }
+type Opts = {
+  language?: string
+  store?: Record<string, unknown>
+  commands?: any[]
+  palette?: string | null
+  spinnerOn?: boolean | null
+  clawd?: { isOn: boolean; style: string; shave: boolean; rudolph: boolean }
+}
 
 function engine(on: any, opts: Opts = {}) {
   const cfg = { language: opts.language ?? '한국어' }
@@ -66,6 +74,10 @@ function engine(on: any, opts: Opts = {}) {
   on('state.get', { plugin: 'season-spinner' }, () =>
     typeof opts.spinnerOn === 'boolean' ? { value: { value: opts.spinnerOn, version: 1 } } : { value: { value: undefined, version: 0 } },
   )
+  on('state.get', { plugin: 'clawd-buddy' }, (_: unknown, e: any) => {
+    const v = (opts.clawd as Record<string, unknown> | undefined)?.[e.key]
+    return v === undefined ? { value: { value: undefined, version: 0 } } : { value: { value: v, version: 1 } }
+  })
   on('process.run', () => ({ value: OK }))
   on('fs.list', () => ({ value: [] }))
   on('fs.stat', () => ({ value: { kind: 'dir', size: 0, mtimeMs: 1 } }))
@@ -230,4 +242,41 @@ test('영어 화면: 설정 탭 글자에 한글은 언어 이름(한국어)뿐'
   }
   const bad = parts.join('\n').split('\n').filter(l => HANGUL.test(l) && l !== '한국어')
   expect(bad).toEqual([])
+})
+
+test('Clawd 꾸미기: clawd-buddy가 있으면 방식 4개, 지금 방식 강조, 누르면 /clawd style 실행', async ($, on) => {
+  const clawd = { isOn: true, style: 'outfit', shave: false, rudolph: false }
+  const { ran } = engine(on, { commands: [THEME, CLAWD], palette: 'spring', clawd })
+  await start($)
+  const ui = await settingsPane($)
+  expect(await ui.find({ type: 'Text', text: 'Clawd 꾸미기' })).toBeTruthy()
+  for (const x of ['outfit', 'tint', 'full', 'plain']) expect(await ui.find({ type: 'Button', key: 'clawd-' + x })).toBeTruthy()
+  expect(await isPicked(ui, 'clawd-outfit')).toBe(true)
+  // 겨울이 아니면 이스터에그 줄은 안 보임
+  expect(await ui.find({ type: 'Text', text: '겨울 이스터에그' })).toBeFalsy()
+  await ui.press({ key: 'clawd-full' })
+  expect(ran).toContain('clawd style full')
+  // 함께 쓰는 mod에도 clawd-buddy (켜짐이라 끄기만)
+  expect(await ui.find({ type: 'Text', text: /^clawd-buddy/ })).toBeTruthy()
+})
+
+test('겨울 이스터에그: 겨울 팔레트일 때만, 켜진 건 강조, 누르면 켜고 끔', async ($, on) => {
+  const clawd = { isOn: true, style: 'outfit', shave: true, rudolph: false }
+  const { ran } = engine(on, { commands: [THEME, CLAWD], palette: 'winter', clawd })
+  await start($)
+  const ui = await settingsPane($)
+  expect(await ui.find({ type: 'Text', text: '겨울 이스터에그' })).toBeTruthy()
+  expect(await isPicked(ui, 'egg-shave')).toBe(true)
+  expect(await isPicked(ui, 'egg-rudolph')).toBe(false)
+  await ui.press({ key: 'egg-shave' })
+  await ui.press({ key: 'egg-rudolph' })
+  expect(ran).toEqual(['shave off', 'rudolph on'])
+})
+
+test('예전 clawd-buddy(꾸미기를 공개하지 않음)면 꾸미기 줄이 안 보인다', async ($, on) => {
+  engine(on, { commands: [THEME, CLAWD], palette: 'winter' })
+  await start($)
+  const ui = await settingsPane($)
+  expect(await ui.find({ type: 'Text', text: 'Clawd 꾸미기' })).toBeFalsy()
+  expect(await ui.find({ type: 'Text', text: '겨울 이스터에그' })).toBeFalsy()
 })

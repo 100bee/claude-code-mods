@@ -1,7 +1,8 @@
 import type { EngineInterface, Register, Timer } from 'claude-code'
 
-import type { ClawdIsOn } from '../types'
+import type { ClawdIsOn, ClawdStyle } from '../types'
 import { COLORS, miniAt, sceneAt } from './sprites'
+import { BODY_ROLE, OUTFIT_COLORS, RUDOLPH_BODY, dress, dressMini, isStyle, isTheme, type Style, type Theme, type WinterLook } from './outfits'
 import type { Action, Size } from './sprites'
 
 // ── Settings · 설정 ──────────────────────────────────────
@@ -88,7 +89,23 @@ async function readLang($: EngineInterface): Promise<Lang> {
 }
 const TEXT = {
   ko: {
-    description: 'Clawd 설정: /clawd on|off, s|m 크기, blocks|spaces|auto 그리는 방식',
+    description: 'Clawd 설정: /clawd on|off, s|m 크기, blocks|spaces|auto 그리는 방식, style 꾸미기',
+    style: { outfit: '옷 입기', tint: '물들이기', full: '풀코디', plain: '원래대로' } as Record<Style, string>,
+    styleNow: (name: string) => `꾸미기: ${name}. 바꾸려면 /clawd style outfit(옷 입기), tint(물들이기), full(풀코디), plain(원래대로)`,
+    styleChanged: (name: string) => `꾸미기를 ${name}(으)로 바꿨어요.`,
+    noTheme: 'chat-theme이 없으면 꾸미기와 상관없이 원래 주황 Clawd예요.',
+    shaveDescription: 'Clawd 산타 수염 깎기 (겨울 이스터에그): /shave on|off',
+    rudolphDescription: 'Clawd를 루돌프로 변신 (겨울 이스터에그): /rudolph on|off',
+    shaveOn: '산타가 수염을 깎았어요. 다시 기르려면 /shave off',
+    shaveOff: '산타 수염이 다시 났어요.',
+    shaveNow: (on: boolean) => (on ? '산타 수염: 깎음. 다시 기르려면 /shave off' : '산타 수염: 있음. 깎으려면 /shave on'),
+    rudolphOn: 'Clawd가 루돌프로 변신했어요. 돌아오려면 /rudolph off',
+    rudolphOff: 'Clawd가 루돌프에서 돌아왔어요.',
+    rudolphNow: (on: boolean) => (on ? '루돌프: 켜짐. 돌아오려면 /rudolph off' : '루돌프: 꺼짐. 변신하려면 /rudolph on'),
+    winterOnly: '겨울 팔레트일 때만 보여요 (/theme-chat winter).',
+    plainNote: '지금은 꾸미기가 원래대로라 안 보여요 (/clawd style outfit).',
+    rudolphHides: '루돌프가 켜져 있는 동안에는 안 보여요.',
+    onOff: (want: string, cmd: string) => `'${want}'는 없는 옵션이에요. /${cmd} on 또는 /${cmd} off`,
     label: {
       think: '생각 중',
       search: '찾는 중',
@@ -104,7 +121,7 @@ const TEXT = {
     auto: '(자동)',
     describe: (size: string, draw: string) => `${size} Clawd, ${draw}`,
     now: (state: string) =>
-      `지금은 ${state}이에요. 켜기/끄기 /clawd on, off · 크기 /clawd s, m · 그리는 방식 /clawd blocks, spaces, auto`,
+      `지금은 ${state}이에요. 켜기/끄기 /clawd on, off · 크기 /clawd s, m · 그리는 방식 /clawd blocks, spaces, auto · 꾸미기 /clawd style`,
     off: '꺼진 상태',
     changed: (state: string) => `${state}(으)로 바꿨어요.`,
     turnedOn: 'Clawd가 일하러 나왔어요.',
@@ -116,10 +133,26 @@ const TEXT = {
     count: { search: '검색', read: '읽기', edit: '고치기', bash: '명령', agent: '에이전트', walk: '기타' } as Partial<Record<Action, string>>,
     agents: (n: number) => `${n}개`,
     done: '완료',
-    unknown: (want: string) => `'${want}'는 없는 옵션이에요. /clawd on, off, s, m, blocks, spaces, auto`,
+    unknown: (want: string) => `'${want}'는 없는 옵션이에요. /clawd on, off, s, m, blocks, spaces, auto, style`,
   },
   en: {
-    description: 'Clawd: /clawd on|off, s|m size, blocks|spaces|auto drawing',
+    description: 'Clawd: /clawd on|off, s|m size, blocks|spaces|auto drawing, style',
+    style: { outfit: 'Outfit', tint: 'Tint', full: 'Full', plain: 'Plain' } as Record<Style, string>,
+    styleNow: (name: string) => `Style: ${name}. Change with /clawd style outfit, tint, full, plain`,
+    styleChanged: (name: string) => `Style set to ${name}.`,
+    noTheme: 'Without chat-theme, Clawd stays the original orange in every style.',
+    shaveDescription: "Shave Clawd's Santa beard (winter easter egg): /shave on|off",
+    rudolphDescription: 'Turn Clawd into Rudolph (winter easter egg): /rudolph on|off',
+    shaveOn: 'Santa shaved his beard. Grow it back with /shave off',
+    shaveOff: "Santa's beard is back.",
+    shaveNow: (on: boolean) => (on ? 'Santa beard: shaved. Grow it back with /shave off' : 'Santa beard: on. Shave with /shave on'),
+    rudolphOn: 'Clawd turned into Rudolph. Turn back with /rudolph off',
+    rudolphOff: 'Clawd is back from being Rudolph.',
+    rudolphNow: (on: boolean) => (on ? 'Rudolph: on. Turn back with /rudolph off' : 'Rudolph: off. Transform with /rudolph on'),
+    winterOnly: 'Shows only with the winter palette (/theme-chat winter).',
+    plainNote: 'Hidden while the style is Plain (/clawd style outfit).',
+    rudolphHides: 'Hidden while Rudolph is on.',
+    onOff: (want: string, cmd: string) => `'${want}' isn't an option. /${cmd} on or /${cmd} off`,
     label: {
       think: 'Thinking',
       search: 'Searching',
@@ -134,7 +167,7 @@ const TEXT = {
     draw: { blocks: 'half blocks', spaces: 'colored spaces' } as Record<Draw, string>,
     auto: ' (auto)',
     describe: (size: string, draw: string) => `${size} Clawd, ${draw}`,
-    now: (state: string) => `Now: ${state}. On/off /clawd on, off · size /clawd s, m · drawing /clawd blocks, spaces, auto`,
+    now: (state: string) => `Now: ${state}. On/off /clawd on, off · size /clawd s, m · drawing /clawd blocks, spaces, auto · style /clawd style`,
     off: 'off',
     changed: (state: string) => `Changed to ${state}.`,
     turnedOn: 'Clawd is back at work.',
@@ -146,7 +179,7 @@ const TEXT = {
     count: { search: 'search', read: 'read', edit: 'edit', bash: 'run', agent: 'agent', walk: 'other' } as Partial<Record<Action, string>>,
     agents: (n: number) => `${n} running`,
     done: 'done',
-    unknown: (want: string) => `'${want}' isn't an option. /clawd on, off, s, m, blocks, spaces, auto`,
+    unknown: (want: string) => `'${want}' isn't an option. /clawd on, off, s, m, blocks, spaces, auto, style`,
   },
 }
 
@@ -174,13 +207,25 @@ function pack(numbers: number[]): string {
   return out
 }
 
-const colorAt = (scene: string[], x: number, y: number): number | undefined => {
+const PIXEL_COLORS: Record<string, number> = { ...COLORS, ...OUTFIT_COLORS }
+// mono 팔레트: Clawd는 흰 회색, 나머지는 밝기만 남긴 회색
+const MONO_BODY = 0xdcdcdc
+function grayOf(n: number) {
+  const v = Math.round(0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255))
+  return (v << 16) | (v << 8) | v
+}
+// body: 몸(C) 색을 바꿀 때 (물들이기 · 풀코디 · 루돌프)
+const colorAt = (scene: string[], x: number, y: number, isGray: boolean, body?: number): number | undefined => {
   const ch = scene[y]?.[x]
-  return ch && ch !== '.' ? COLORS[ch] : undefined
+  if (!ch || ch === '.') return undefined
+  if (ch === 'C' && body !== undefined) return body
+  const n = PIXEL_COLORS[ch]
+  if (n === undefined || !isGray) return n
+  return ch === 'C' ? MONO_BODY : grayOf(n)
 }
 
 // 장면을 터미널 칸으로. blocks: 한 칸에 위아래 픽셀 2개, spaces: 픽셀 하나에 공백 2칸 x 1줄
-export function toCells(scene: string[], draw: Draw, maxColumns: number) {
+export function toCells(scene: string[], draw: Draw, maxColumns: number, isGray = false, body?: number) {
   const height = scene.length
   const width = scene[0]?.length ?? 0
   const perPixel = draw === 'spaces' ? 2 : 1
@@ -190,11 +235,11 @@ export function toCells(scene: string[], draw: Draw, maxColumns: number) {
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < columns; col++) {
       if (draw === 'spaces') {
-        numbers.push(0x20, DEFAULT, colorAt(scene, Math.floor(col / 2), row) ?? DEFAULT)
+        numbers.push(0x20, DEFAULT, colorAt(scene, Math.floor(col / 2), row, isGray, body) ?? DEFAULT)
         continue
       }
-      const top = colorAt(scene, col, row * 2)
-      const bottom = colorAt(scene, col, row * 2 + 1)
+      const top = colorAt(scene, col, row * 2, isGray, body)
+      const bottom = colorAt(scene, col, row * 2 + 1, isGray, body)
       if (top === undefined && bottom === undefined) numbers.push(0x20, DEFAULT, DEFAULT)
       else if (top === undefined) numbers.push(0x2584, bottom!, DEFAULT) // ▄
       else numbers.push(0x2580, top, bottom ?? DEFAULT) // ▀
@@ -209,6 +254,10 @@ const st = {
   isOn: true as ClawdIsOn,
   savedSize: undefined as Size | undefined,
   drawChoice: 'auto' as DrawChoice,
+  // 꾸미기 방식 (/clawd style), 겨울 이스터에그 (/shave, /rudolph)
+  style: 'outfit' as ClawdStyle,
+  shave: false,
+  rudolph: false,
   autoDraw: 'blocks' as Draw,
   timer: undefined as Timer | undefined,
   action: 'think' as Action,
@@ -257,9 +306,11 @@ const describe = () => t().describe(t().size[size()], t().draw[draw()] + (st.dra
 const command = () => ({
   name: 'clawd',
   description: t().description,
-  argumentHint: '[on | off | s | m | blocks | spaces | auto]',
+  argumentHint: '[on | off | s | m | blocks | spaces | auto | style outfit|tint|full|plain]',
   immediate: true as const,
 })
+const shaveCommand = () => ({ name: 'shave', description: t().shaveDescription, argumentHint: '[on | off]', immediate: true as const })
+const rudolphCommand = () => ({ name: 'rudolph', description: t().rudolphDescription, argumentHint: '[on | off]', immediate: true as const })
 
 function setAction(now: number, next: Action, nextTarget: string) {
   if (next !== st.action) st.actionSince = now
@@ -275,8 +326,11 @@ function stopTimer() {
   st.timer = undefined
 }
 async function publish($: EngineInterface) {
-  // 사이드바 설정 탭이 켜짐/꺼짐을 읽음
+  // 사이드바 설정 탭이 켜짐/꺼짐 · 꾸미기 · 겨울 이스터에그를 읽고 버튼으로 바꿈
   await $.state.set({ plugin: 'clawd-buddy', key: 'isOn' } as const, st.isOn).catch(() => {})
+  await $.state.set({ plugin: 'clawd-buddy', key: 'style' } as const, st.style).catch(() => {})
+  await $.state.set({ plugin: 'clawd-buddy', key: 'shave' } as const, st.shave).catch(() => {})
+  await $.state.set({ plugin: 'clawd-buddy', key: 'rudolph' } as const, st.rudolph).catch(() => {})
 }
 async function setOn($: EngineInterface, want: boolean) {
   st.isOn = want
@@ -294,6 +348,47 @@ function helperSet(id: string | undefined, now: number, action: Action, target: 
   }
   return ag
 }
+// chat-theme이 공개한 팔레트: 이름으로 옷을 고르고, 글자색은 대표색, 몸 색(물들이기 · 풀코디)은 대표색 또는 나 색.
+// chat-theme이 없어도 Clawd는 나와야 해서 의존성으로 묶지 않고 직접 읽음. 없으면 꾸밈 없이 주황
+type Look = { theme: Theme; accent: string; tint?: number; hasTheme: boolean }
+const hexToNumber = (v: unknown) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? parseInt(v.slice(1), 16) : undefined)
+async function readTheme($: EngineInterface): Promise<Look> {
+  try {
+    const { value } = (await $.state.get({ plugin: 'chat-theme', key: 'colors' } as any)) as {
+      value?: { palette?: unknown; user?: { title?: string }; claude?: { title?: string }; signature?: { title?: string } }
+    }
+    if (value) {
+      const theme = isTheme(value.palette) ? value.palette : 'default'
+      const accent = value.signature?.title ?? value.claude?.title ?? ORANGE
+      const tint = hexToNumber(BODY_ROLE[theme] === 'user' ? value.user?.title : accent)
+      return { theme, accent, tint, hasTheme: true }
+    }
+  } catch {}
+  return { theme: 'default', accent: ORANGE, hasTheme: false }
+}
+// 지금 보일 모습: 겨울 이스터에그와 몸 색. undefined면 원래 주황 (mono 옷 입기는 흰 회색)
+function lookOf(l: Look): { look: WinterLook; body?: number; isGray: boolean } {
+  const style = st.style
+  const look: WinterLook = l.theme !== 'winter' ? 'santa' : st.rudolph ? 'rudolph' : st.shave ? 'shaved' : 'santa'
+  if (style === 'plain' || !l.hasTheme) return { look, isGray: false }
+  if (look === 'rudolph') return { look, body: RUDOLPH_BODY, isGray: false }
+  const body = style === 'tint' || style === 'full' ? l.tint : undefined
+  return { look, body, isGray: l.theme === 'mono' && style !== 'tint' }
+}
+// /shave · /rudolph 답 끝에 붙일 안내: 지금은 안 보이는 이유
+function hiddenWhy(l: Look, isShave: boolean): string {
+  if (st.style === 'plain') return t().plainNote
+  if (!l.hasTheme || l.theme !== 'winter') return t().winterOnly
+  if (isShave && st.rudolph) return t().rudolphHides
+  return ''
+}
+async function setFlag($: EngineInterface, key: 'shave' | 'rudolph', want: boolean) {
+  st[key] = want
+  await $.store.set(key, want)
+  await publish($)
+  $.ui.invalidate('ui.render')
+}
+
 async function duckIsOn($: EngineInterface): Promise<boolean> {
   const a = await $.state.get({ plugin: 'waddle-duck', key: 'isOn' } as any).catch(() => undefined)
   const b = await $.state.get({ plugin: 'waddle-duck-windows', key: 'isOn' } as any).catch(() => undefined)
@@ -304,6 +399,8 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     st.lang = await readLang($)
     await $.command.register(command())
+    await $.command.register(shaveCommand())
+    await $.command.register(rudolphCommand())
     const info = await $.session.info().catch(() => undefined)
     // 맥 터미널은 반칸 블록이 줄 간격·글꼴에 따라 어긋나서 색칠한 공백으로 그림
     st.autoDraw = info?.platform === 'macos' ? 'spaces' : 'blocks'
@@ -313,6 +410,10 @@ export const register: Register = on => {
     if (isSize(s)) st.savedSize = s
     const d = await $.store.get('draw')
     if (isDrawChoice(d)) st.drawChoice = d
+    const sty = await $.store.get('style')
+    if (isStyle(sty)) st.style = sty
+    st.shave = (await $.store.get('shave')) === true
+    st.rudolph = (await $.store.get('rudolph')) === true
     await publish($)
     return next(e)
   })
@@ -326,6 +427,19 @@ export const register: Register = on => {
     if (want === 'off') {
       await setOn($, false)
       return { text: t().turnedOff }
+    }
+    // 꾸미기: /clawd style <방식>, 방식 이름만 써도 됨 (/clawd tint)
+    const styleWant = want.replace(/^style\s*/, '')
+    if (want === 'style') return { text: t().styleNow(t().style[st.style]) }
+    if (want.startsWith('style ') || isStyle(want)) {
+      if (!isStyle(styleWant)) return { text: t().unknown(want) }
+      st.style = styleWant
+      await $.store.set('style', styleWant)
+      await publish($)
+      $.ui.invalidate('ui.render')
+      const { hasTheme } = await readTheme($)
+      const note = !hasTheme && styleWant !== 'plain' ? `\n${t().noTheme}` : ''
+      return { text: t().styleChanged(t().style[styleWant]) + note }
     }
     if (isSize(want)) {
       st.savedSize = want
@@ -342,6 +456,26 @@ export const register: Register = on => {
     return { text: t().changed(describe()) }
   })
 
+  // 겨울 이스터에그: /shave on|off (수염 깎은 산타), /rudolph on|off (루돌프로 변신)
+  on('command.run', { command: 'shave' }, async ($, e) => {
+    const want = e.args.trim().toLowerCase()
+    const why = hiddenWhy(await readTheme($), true)
+    const withWhy = (text: string) => (why ? `${text}\n${why}` : text)
+    if (want === '') return { text: withWhy(t().shaveNow(st.shave)) }
+    if (want !== 'on' && want !== 'off') return { text: t().onOff(want, 'shave') }
+    await setFlag($, 'shave', want === 'on')
+    return { text: withWhy(want === 'on' ? t().shaveOn : t().shaveOff) }
+  })
+  on('command.run', { command: 'rudolph' }, async ($, e) => {
+    const want = e.args.trim().toLowerCase()
+    const why = hiddenWhy(await readTheme($), false)
+    const withWhy = (text: string) => (why ? `${text}\n${why}` : text)
+    if (want === '') return { text: withWhy(t().rudolphNow(st.rudolph)) }
+    if (want !== 'on' && want !== 'off') return { text: t().onOff(want, 'rudolph') }
+    await setFlag($, 'rudolph', want === 'on')
+    return { text: withWhy(want === 'on' ? t().rudolphOn : t().rudolphOff) }
+  })
+
   // 오리와 Clawd는 같은 자리(프롬프트 위)에 그려서, 둘 다 켜지면 하나를 꺼 달라고 알림
   on('command.run', { command: 'duck' }, async ($, e, next) => {
     const r = await next(e)
@@ -356,6 +490,8 @@ export const register: Register = on => {
     if (e.key === 'language' && !r.deny) {
       st.lang = langOf(e.value)
       await $.command.register(command()).catch(() => {})
+      await $.command.register(shaveCommand()).catch(() => {})
+      await $.command.register(rudolphCommand()).catch(() => {})
     }
     return r
   })
@@ -504,9 +640,11 @@ export const register: Register = on => {
     const tx = t()
 
     // 오리도 켜져 있으면 Clawd 대신 안내 한 줄 (오리는 그대로 걸음)
+    const palette = await readTheme($)
+    const { theme, accent } = palette
     if (await duckIsOn($)) {
       return (
-        <Text wrap="truncate-end" color={ORANGE}>
+        <Text wrap="truncate-end" color={accent}>
           {tx.conflict}
         </Text>
       )
@@ -517,7 +655,9 @@ export const register: Register = on => {
     const frame = Math.floor(now / FRAME_MS)
     const blink = frame % BLINK_EVERY === BLINK_EVERY - 1
     const tick = Math.max(0, Math.floor((now - st.actionSince) / FRAME_MS))
-    const scene = toCells(sceneAt(size(), st.action, tick, blink), draw(), cols)
+    const { look, body, isGray } = lookOf(palette)
+    const style: Style = palette.hasTheme ? st.style : 'plain'
+    const scene = toCells(dress(sceneAt(size(), st.action, tick, blink), size(), theme, frame, style, look), draw(), cols, isGray, body)
 
     // 1줄: 지금 하는 일 · 대상 · 경과 시간 · 받은 토큰
     for (const [id, ag] of st.agents) if (ag.doneAt !== undefined && now - ag.doneAt > AGENT_LINGER_MS) st.agents.delete(id)
@@ -533,7 +673,7 @@ export const register: Register = on => {
     const boardWidth = beside ? cols - scene.columns - 2 : cols
     const board = [
       <Text key="now" wrap="truncate-end">
-        <Text color={ORANGE}>{tx.label[st.action]}</Text>
+        <Text color={accent}>{tx.label[st.action]}</Text>
         {target ? `  ${target}` : ''}
         <Text dimColor>{meta}</Text>
       </Text>,
@@ -559,14 +699,14 @@ export const register: Register = on => {
         <Box key="agents" flexDirection="row">
           {shown.map((ag, i) => {
             const done = ag.doneAt !== undefined
-            const mini = toCells(miniAt(frame + i * 2, done, blink), draw(), AGENT_SLOT)
+            const mini = toCells(dressMini(miniAt(frame + i * 2, done, blink), done), draw(), AGENT_SLOT, isGray, body)
             const secs = elapsedText((ag.doneAt ?? now) - ag.startedAt)
             return (
               <Box key={`a${i}`} flexDirection="row" width={AGENT_SLOT}>
                 <Raster key={`agent-${i}`} columns={mini.columns} rows={mini.rows} cells={mini.cells} />
                 <Box flexDirection="column" marginLeft={1} width={AGENT_SLOT - mini.columns - 2}>
                   <Text wrap="truncate-end">
-                    {done ? <Text dimColor>{ag.type}</Text> : <Text color={ORANGE}>{ag.type}</Text>}
+                    {done ? <Text dimColor>{ag.type}</Text> : <Text color={accent}>{ag.type}</Text>}
                     <Text dimColor>{ag.description ? ` ${ag.description}` : ''}</Text>
                   </Text>
                   {done ? (

@@ -1,5 +1,7 @@
 **English** | [한국어](README.ko.md)
 
+> **Legacy**: this mod is no longer updated. It keeps working if you already use it, but for a new install we recommend [clawd-buddy](../clawd-buddy/README.md), which acts out what Claude is doing.
+
 # waddle-duck-windows
 
 [waddle-duck](../waddle-duck) for terminals on Windows. On Mac, use `waddle-duck`.

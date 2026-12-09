@@ -18,17 +18,7 @@
     {
       "name": "clawd-buddy",
       "source": "./clawd-buddy",
-      "description": "Claude가 지금 하는 일을 Clawd가 프롬프트 위에서 따라 하고, 옆에 이번 턴 도구 기록과 하위 에이전트를 보여 줍니다"
-    },
-    {
-      "name": "waddle-duck",
-      "source": "./waddle-duck",
-      "description": "맥 터미널용: Claude가 작업하는 동안 프롬프트 위에서 픽셀 오리 가족이 뒤뚱뒤뚱 걸어갑니다"
-    },
-    {
-      "name": "waddle-duck-windows",
-      "source": "./waddle-duck-windows",
-      "description": "윈도우 터미널용: Claude가 작업하는 동안 프롬프트 위에서 픽셀 오리 가족이 뒤뚱뒤뚱 걸어갑니다"
+      "description": "Claude가 지금 하는 일을 Clawd가 프롬프트 위에서 따라 하고, 옆에 이번 턴 도구 기록과 하위 에이전트를 보여 줍니다. chat-theme 팔레트에 맞춰 계절 모습으로 바뀝니다"
     },
     {
       "name": "hotchi-gauge",
@@ -39,6 +29,16 @@
       "name": "season-spinner",
       "source": "./season-spinner",
       "description": "작업 중 스피너 단어 위로 계절 색 띠가 물결처럼 지나가고, 괄호 안 시간·토큰도 계절 색으로 칠합니다"
+    },
+    {
+      "name": "waddle-duck",
+      "source": "./waddle-duck",
+      "description": "[레거시] 더 이상 고치지 않음, 대신 clawd-buddy. 맥 터미널용: Claude가 작업하는 동안 프롬프트 위에서 픽셀 오리 가족이 뒤뚱뒤뚱 걸어갑니다"
+    },
+    {
+      "name": "waddle-duck-windows",
+      "source": "./waddle-duck-windows",
+      "description": "[레거시] 더 이상 고치지 않음, 대신 clawd-buddy. 윈도우 터미널용: Claude가 작업하는 동안 프롬프트 위에서 픽셀 오리 가족이 뒤뚱뒤뚱 걸어갑니다"
     }
   ]
 }

@@ -41,6 +41,38 @@ If you already use another mod, run `claude plugin marketplace update claude-cod
 
 Clawd blinks now and then. The big Clawd follows the main conversation's tools; what subagents do shows in the agent row.
 
+## Seasonal looks
+
+When you pick a palette in chat-theme (fixed like `/theme-chat spring`, or `auto`), Clawd follows it and the board's text takes the palette's signature color. Change the palette and Clawd changes right away. A style decides how Clawd follows it.
+
+| Style | Command | Clawd |
+|---|---|---|
+| Outfit (default) | `/clawd style outfit` | orange Clawd in seasonal clothes |
+| Tint | `/clawd style tint` | no clothes, body in the palette color |
+| Full | `/clawd style full` | palette-colored body and clothes; clothes that would match the body take another palette color |
+| Plain | `/clawd style plain` | the original orange Clawd, ignoring the palette |
+
+| Palette | Clothes | Tint · Full body | Weather |
+|---|---|---|---|
+| `default` | none | orange | none |
+| `spring` | a cherry blossom and a leaf on its head (white blossom in Full) | cherry pink | falling petals |
+| `summer` | sunglasses, a blue striped swim ring | sunflower yellow | none |
+| `autumn` | a tilted beret, a red scarf (brown and mustard in Full) | maple red | falling leaves |
+| `winter` | a Santa hat, a blinking red nose, a white beard | ice blue | falling snow |
+| `mono` | an off-white Clawd, props in grey | white | none |
+
+- The little Clawds in the agent row wear no clothes; they only follow the body color
+- Petals, leaves and snow fall through empty space only, never over Clawd or its props
+- Without chat-theme, Clawd is the original orange in every style
+- You can also pick the style with buttons in custom-sidebar's Settings tab
+
+### Winter easter eggs
+
+Only with the winter palette. custom-sidebar's Settings tab can toggle them too.
+
+- `/shave on`: Santa shaves his beard, leaving the hat and the red nose. `/shave off` grows it back
+- `/rudolph on`: Clawd turns into Rudolph: cream antlers, a glowing red nose, a gold bell on a crimson collar, and twinkling stars instead of snow. The same reindeer brown in every style. `/rudolph off` turns back
+
 ## The board beside Clawd
 
 ```
@@ -78,6 +110,7 @@ If Clawd looks squashed or striped, switch to the other one. `/clawd auto` goes 
 | `m` medium Clawd, more detail | 30 x 5 (Windows default) | 60 x 10 |
 
 - Until you pick a size, Clawd uses the one of similar height for the drawing in use
+- With `m`, the spring, autumn and winter palettes (Rudolph's antlers too) add room above the head (`blocks` +1 row, `spaces` +2). Tint and Plain don't
 - The board sits beside Clawd and adds no rows
 - The agent row goes beside Clawd when there is room, and under it otherwise (size `s`): 2 rows with `blocks`, 4 with `spaces`
 - In a narrow window the board moves under Clawd
@@ -89,11 +122,13 @@ Your choices stay for the next session.
 - `/clawd on`, `/clawd off`: turn on, off
 - `/clawd s`, `/clawd m`: size
 - `/clawd blocks`, `/clawd spaces`, `/clawd auto`: drawing
+- `/clawd style outfit`, `tint`, `full`, `plain`: style
+- `/shave on`, `/shave off`, `/rudolph on`, `/rudolph off`: winter easter eggs
 - `/clawd`: show the current settings
 
-## With waddle-duck
+## With waddle-duck (legacy)
 
-Both draw in the same place above the prompt. When both are on, Clawd shows one line asking you to turn one off, and the ducks keep walking.
+The duck mods are legacy and no longer updated. Both draw in the same place above the prompt. When both are on, Clawd shows one line asking you to turn one off, and the ducks keep walking.
 
 ```
 Clawd and the ducks are both on. Keep one: /clawd off or /duck off
@@ -105,6 +140,7 @@ Clawd and the ducks are both on. Keep one: /clawd off or /duck off
 
 - `hooks/register.tsx`: `FRAME_MS` (how long each frame stays), `BLINK_EVERY` (how often Clawd blinks), `AGENT_LINGER_MS` (how long a finished agent stays), `ACTION_OF` (which tool plays which action)
 - `hooks/sprites.ts`: `COLORS` and the pixel art for each size
+- `hooks/outfits.ts`: the outfits `OUTFITS`, Rudolph `RUDOLPH`, their colors `OUTFIT_COLORS`, the weather `WEATHER`, the Full recolors `FULL_SWAP`, which palette color becomes the body `BODY_ROLE`
 
 ## Notes
 

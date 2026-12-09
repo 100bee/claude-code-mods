@@ -143,8 +143,11 @@ const COMPANIONS = [
   { id: 'chat-theme', command: 'theme-chat' },
   { id: 'season-spinner', command: 'season-spinner' },
   { id: 'hotchi-gauge', command: 'hotchi' },
+  { id: 'clawd-buddy', command: 'clawd' },
   { id: 'waddle-duck', command: 'duck' },
 ] as const
+// clawd-buddy 꾸미기 방식 (/clawd style <방식>)
+const CLAWD_STYLES = ['outfit', 'tint', 'full', 'plain'] as const
 
 // chat-theme 명령 설명의 <default|spring|…|box|line|on|off> 에서 팔레트 이름만 (팔레트가 늘어도 여기는 안 고쳐도 됨)
 const palettesOf = (description: string) => {
@@ -161,6 +164,17 @@ async function chatPalette($: EngineInterface): Promise<string | null> {
     | undefined
   return typeof colors?.palette === 'string' ? colors.palette : null
 }
+// clawd-buddy가 공개한 꾸미기 방식과 겨울 이스터에그 (예전 버전이라 공개하지 않으면 undefined)
+async function clawdLook($: EngineInterface) {
+  const style = valueOf(await $.state.get({ plugin: 'clawd-buddy', key: 'style' } as any).catch(() => undefined))
+  const shave = valueOf(await $.state.get({ plugin: 'clawd-buddy', key: 'shave' } as any).catch(() => undefined))
+  const rudolph = valueOf(await $.state.get({ plugin: 'clawd-buddy', key: 'rudolph' } as any).catch(() => undefined))
+  return {
+    style: typeof style === 'string' ? style : undefined,
+    shave: typeof shave === 'boolean' ? shave : undefined,
+    rudolph: typeof rudolph === 'boolean' ? rudolph : undefined,
+  }
+}
 // 켜짐/꺼짐을 isOn 으로 공개한 mod만 true/false, 모르면 null
 async function companionIsOn($: EngineInterface, plugin: string): Promise<boolean | null> {
   const get = async () => {
@@ -171,6 +185,8 @@ async function companionIsOn($: EngineInterface, plugin: string): Promise<boolea
         return $.state.get({ plugin: 'season-spinner', key: 'isOn' } as any)
       case 'hotchi-gauge':
         return $.state.get({ plugin: 'hotchi-gauge', key: 'isOn' } as any)
+      case 'clawd-buddy':
+        return $.state.get({ plugin: 'clawd-buddy', key: 'isOn' } as any)
       case 'waddle-duck':
         return $.state.get({ plugin: 'waddle-duck', key: 'isOn' } as any)
       case 'waddle-duck-windows':
@@ -1271,7 +1287,7 @@ export const register: Register = on => {
     }
 
     // ── 탭 6: 설정 ──
-    // 답변 언어(/config Language) · 사이드바 언어 · 팔레트(chat-theme) · 함께 쓰는 mod 켜기/끄기
+    // 답변 언어(/config Language) · 사이드바 언어 · 팔레트(chat-theme) · Clawd 꾸미기(clawd-buddy) · 함께 쓰는 mod 켜기/끄기
     const settingsTab = async () => {
       // 고른 것: 강조색 + 굵게 + 밑줄, 나머지는 흐리게 (탭 버튼과 같은 모양)
       const choice = (key: string, label: string, isPicked: boolean, onPress: () => unknown) =>
@@ -1352,6 +1368,8 @@ export const register: Register = on => {
       const theme = commands.find(c => c.name === 'theme-chat')
       const palettes = theme ? palettesOf(theme.description) : []
       const curPalette = theme ? await chatPalette($) : null
+      // clawd-buddy: 꾸미기 방식을 공개할 때만 줄을 그림, 겨울 이스터에그는 겨울 팔레트일 때만
+      const clawd = commands.some(c => c.name === 'clawd') ? await clawdLook($) : undefined
       const mods: { label: string; command: string; isOn: boolean | null }[] = []
       for (const m of COMPANIONS) {
         const c = commands.find(x => x.name === m.command)
@@ -1400,6 +1418,23 @@ export const register: Register = on => {
               {palettes.map(x => choice(`palette-${x}`, x, x === curPalette, () => runCommand('theme-chat', x)))}
             </Box>
           )}
+
+          {clawd?.style !== undefined && heading(T().clawdStyle)}
+          {clawd?.style !== undefined && (
+            <Box flexDirection="row" columnGap={2} flexWrap="wrap">
+              {CLAWD_STYLES.map(x =>
+                choice(`clawd-${x}`, T().clawdStyles[x] ?? x, x === clawd.style, () => runCommand('clawd', `style ${x}`)),
+              )}
+            </Box>
+          )}
+          {curPalette === 'winter' && clawd?.shave !== undefined && heading(T().winterEggs)}
+          {curPalette === 'winter' && clawd?.shave !== undefined && (
+            <Box flexDirection="row" columnGap={2} flexWrap="wrap">
+              {choice('egg-shave', T().shave, clawd.shave === true, () => runCommand('shave', clawd.shave ? 'off' : 'on'))}
+              {choice('egg-rudolph', T().rudolph, clawd.rudolph === true, () => runCommand('rudolph', clawd.rudolph ? 'off' : 'on'))}
+            </Box>
+          )}
+          {curPalette === 'winter' && clawd?.shave !== undefined && <Text dimColor>{T().eggsHint}</Text>}
 
           {mods.length > 0 && heading(T().companions)}
           {mods.map((m, i) => (

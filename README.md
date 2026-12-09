@@ -55,10 +55,9 @@ Claude Code can change its screen and behavior through plugins. This repository 
 |---|---|---|
 | [**season-spinner**](#season-spinner) | The working spinner in palette colors, with time and token counts highlighted | `/season-spinner` |
 | [**hotchi-gauge**](#hotchi-gauge) | To-do list progress as a gauge in the status line | `/hotchi` |
-| [**clawd-buddy**](#clawd-buddy) | Clawd acts out what Claude is doing above the prompt, beside the current tool, this turn's tool counts and a little Clawd per subagent (one mod for macOS and Windows) | `/clawd` |
-| [**waddle-duck**](#waddle-duck) | Pixel ducks walking above the prompt, with the elapsed time (separate macOS and Windows versions) | `/duck` |
+| [**clawd-buddy**](#clawd-buddy) | Clawd acts out what Claude is doing above the prompt, beside the current tool, this turn's tool counts and a little Clawd per subagent. Dresses for the season with the palette (one mod for macOS and Windows) | `/clawd` |
 
-New here? Start with the **two core mods**.
+New here? Start with the **two core mods**. The ducks (waddle-duck) are now [legacy](#legacy-mods) and no longer updated.
 
 ---
 
@@ -80,8 +79,7 @@ chat-theme is the **color source**. When you pick a palette with `/theme-chat`, 
 | custom-sidebar | Accent color (tabs, bars, graphs), context and limit gauges (a lighter tint), the ctx bar above the prompt | Claude orange |
 | season-spinner | Spinner star · word band · numbers in the parentheses (the palette's signature color) | Current season by date |
 | hotchi-gauge | Gauge (Claude's color while filling, yours when done) | Current season by date |
-| clawd-buddy | Nothing yet (Clawd stays orange) | Claude orange |
-| waddle-duck | The ducks' outfits, ground and weather (spring blossoms, summer swim ring, autumn scarf, winter beanie) | No outfit + grass |
+| clawd-buddy | Clawd's outfit, body color and weather (spring blossom, summer sunglasses, autumn beret, winter Santa; by style), board text color | The original orange Clawd |
 
 > The lines above and below the prompt are recolored through Claude Code's own `/color`, which only takes named colors, so each palette uses the closest one.
 
@@ -91,27 +89,24 @@ To make a new palette, add it to chat-theme only. See [Make your own](#make-your
 
 ## Getting started
 
-### 0. What you need
-
-- **Claude Code CLI v2.1.287 or later**. Check with `claude --version` in your shell; if it's older, run `claude update`
-- A terminal with **24-bit color (truecolor)** is recommended: Windows Terminal, iTerm2, Ghostty, WezTerm, the VS Code terminal. The built-in macOS Terminal.app may show the colors differently
-- OS: **Windows and macOS**. Linux works too, but hasn't been fully checked on a real Linux desktop (for example the sidebar opening a new terminal window). If something doesn't work, please open an Issue
+**What you need**
+- Claude Code CLI v2.1.287 or later. Check with `claude --version` in your shell; if it's older, run `claude update`
+- A terminal with 24-bit color (truecolor): Windows Terminal, iTerm2, Ghostty, WezTerm, the VS Code terminal. The built-in macOS Terminal.app may show the colors differently
+- Checked on Windows and macOS. Linux hasn't been fully checked, so please open an Issue if something doesn't work
 
 ### 1. Add the marketplace (once)
 
-Start Claude Code and paste this at the **prompt**:
+Start Claude Code and paste this at the prompt.
 
 ```
 /plugin marketplace add 100bee/claude-code-mods
 ```
 
-When it says the `claude-code-mods` marketplace was added, you're done. You only do this **once per computer**.
-
-> From the shell instead, without starting Claude Code: `claude plugin marketplace add 100bee/claude-code-mods`
-
 ### 2. Install mods
 
-Paste the two core mods at the prompt first, one at a time:
+Paste the ones you want at the prompt, one at a time. When asked for the install scope, press Enter on **`user`** at the top. They work right away, no restart.
+
+Core (recommended first):
 
 ```
 /plugin install custom-sidebar@claude-code-mods
@@ -121,41 +116,47 @@ Paste the two core mods at the prompt first, one at a time:
 /plugin install chat-theme@claude-code-mods
 ```
 
-Then add any progress indicators you like. For the ducks, install **only the one** for your operating system.
-
-Spinner in palette colors:
+Progress indicators (pick any):
 
 ```
 /plugin install season-spinner@claude-code-mods
 ```
 
-To-do progress gauge:
-
 ```
 /plugin install hotchi-gauge@claude-code-mods
 ```
-
-Clawd acting out Claude's work (macOS and Windows):
 
 ```
 /plugin install clawd-buddy@claude-code-mods
 ```
 
-Ducks (macOS):
+The text is in English unless Claude Code's language is Korean ([Language](#language)).
 
+### Install every mod at once
+
+Steps 1 and 2 in one line from your shell. It adds the marketplace, refreshes the list and installs the five mods (custom-sidebar · chat-theme · season-spinner · hotchi-gauge · clawd-buddy); the legacy ducks are left out. Paste it as is, even if some are already added or installed.
+
+Paste only the line for your shell.
+
+Windows (Command Prompt, cmd):
+
+```bat
+claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & for %p in (custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy) do claude plugin install %p@claude-code-mods
 ```
-/plugin install waddle-duck@claude-code-mods
+
+Windows (PowerShell):
+
+```powershell
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','hotchi-gauge','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }
 ```
 
-Ducks (Windows):
+macOS (Terminal):
 
+```sh
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy; do claude plugin install "$p@claude-code-mods"; done
 ```
-/plugin install waddle-duck-windows@claude-code-mods
-```
 
-When asked for the install scope, press Enter on **`user`** at the top (on in every project). Once you see `Installed … Plugin is now active.` it works right away. The text is in English unless Claude Code's language is Korean ([Language](#language)).
-
-> In the shell, drop the `/` and add `claude`: `claude plugin install chat-theme@claude-code-mods`
+Then start Claude Code, or run `/reload-plugins` if it was already open.
 
 ### 3. Try it
 
@@ -312,13 +313,14 @@ Click a tab to see what it looks like and what it does.
 </details>
 
 <details>
-<summary><b>6. Settings</b>: languages · palette · companion mods</summary>
+<summary><b>6. Settings</b>: languages · palette · Clawd style · companion mods</summary>
 
 <img src="docs/sidebar-settings.en.svg" alt="Settings tab: reply language, sidebar language, palette, companion mods on and off" width="440">
 
 - **Reply language**: `한국어` · `English` · `+ Add language`. Changes `/config` → Language; Claude's answers switch from the next chat you start
 - **Sidebar language**: `한국어` · `English`, picked apart from the reply language
 - **Palette**: with chat-theme, pick a palette with a button (same as `/theme-chat`)
+- **Clawd style**: with clawd-buddy, `Outfit` · `Tint` · `Full` · `Plain` buttons. On the winter palette, the `Shave` and `Rudolph` easter eggs toggle here too
 - **Companion mods**: only installed ones are listed; turn them on and off with a button
 
 </details>
@@ -383,18 +385,31 @@ More: [hotchi-gauge/README.md](hotchi-gauge/README.md)
 
 While Claude works, Clawd, the orange character from the welcome screen, acts out what Claude is doing above the prompt: it reads a book for Read, hammers for Edit and types at a monitor for Bash. Beside it are the current tool and its target, this turn's tool counts and the latest tools, and each subagent gets a little Clawd of its own. One mod covers both systems: half blocks on Windows, colored spaces on macOS. A fan mod, not made by Anthropic.
 
+<img src="docs/clawd-buddy-seasons.en.svg" alt="Clawd on each palette: default orange, spring blossom, summer sunglasses and swim ring, autumn beret and scarf, winter Santa hat with a beard and Rudolph nose, mono. Below, the four styles and the two winter easter eggs" width="100%">
+
+Clawd follows the chat-theme palette into a seasonal look. Pick clothes only (Outfit), body color only (Tint), both (Full) or the original orange (Plain); winter has two easter eggs.
+
 | Command | What it does |
 |---|---|
 | `/clawd s` · `m` | Clawd size (default `m` on Windows, `s` on macOS) |
 | `/clawd blocks` · `spaces` · `auto` | Drawing (default `auto`, by operating system) |
+| `/clawd style outfit` · `tint` · `full` · `plain` | Style: Outfit (default) · Tint · Full · Plain |
+| `/shave on` · `off` | Winter easter egg: Santa without the beard |
+| `/rudolph on` · `off` | Winter easter egg: turn into Rudolph (the same Rudolph in every style) |
 | `/clawd on` · `off` | Turn on · off |
 | `/clawd` | Show current settings |
 
-Clawd and the ducks draw in the same place above the prompt. With both on, Clawd shows a line asking you to keep one.
+With the legacy ducks also on, Clawd shows a line asking you to keep one.
 
 More: [clawd-buddy/README.md](clawd-buddy/README.md)
 
-### waddle-duck
+---
+
+## Legacy mods
+
+These are no longer updated. They keep working if you already use them, but for a new install we recommend [clawd-buddy](#clawd-buddy) instead. They are not part of [Install every mod at once](#install-every-mod-at-once).
+
+### waddle-duck (ducks)
 
 <img src="docs/waddle-duck.en.svg" alt="The duck family in each season: cherry blossoms and drifting petals in spring, sunglasses and a striped swim ring on waves in summer, a beret and scarf on a path of leaves in autumn, a beanie and scarf in falling snow in winter" width="100%">
 
@@ -413,6 +428,30 @@ From the moment you send a prompt until the reply is done, a mother duck and her
 | `/duck` | Show current settings |
 
 More: [waddle-duck/README.md](waddle-duck/README.md) · [waddle-duck-windows/README.md](waddle-duck-windows/README.md)
+
+Install only the one for your operating system.
+
+macOS:
+
+```
+/plugin install waddle-duck@claude-code-mods
+```
+
+Windows:
+
+```
+/plugin install waddle-duck-windows@claude-code-mods
+```
+
+On Windows with the macOS `waddle-duck` installed earlier, remove it from your shell, install the Windows one and pick your `/duck` settings again.
+
+```sh
+claude plugin uninstall waddle-duck@claude-code-mods
+```
+
+```sh
+claude plugin install waddle-duck-windows@claude-code-mods
+```
 
 ---
 
@@ -460,14 +499,6 @@ Remove:
 claude plugin uninstall chat-theme@claude-code-mods
 ```
 
-**Q. I'm on Windows and installed `waddle-duck` earlier.**
-`waddle-duck` is the macOS version. Switch to the Windows one and pick your `/duck` settings again.
-
-```sh
-claude plugin uninstall waddle-duck@claude-code-mods
-claude plugin install waddle-duck-windows@claude-code-mods
-```
-
 ---
 
 ## Repository layout
@@ -483,7 +514,8 @@ claude-code-mods/
 │   └── README.md · README.ko.md      #   docs (English · Korean)
 ├── custom-sidebar/
 │   └── hooks/                        # settings.ts · i18n.ts (text) · files.ts · rooms.ts · register.tsx
-├── season-spinner/  hotchi-gauge/  clawd-buddy/  waddle-duck/  waddle-duck-windows/
+├── season-spinner/  hotchi-gauge/  clawd-buddy/
+├── waddle-duck/  waddle-duck-windows/  # legacy (no longer updated)
 ├── docs/                             # README images
 └── LICENSE                           # MIT
 ```
@@ -503,7 +535,7 @@ If you change an existing mod, bump `version` in its `plugin.json`. People who i
 
 When the sidebar's screens change, `python docs/tools/sidebar-shots/make.py` regenerates the tab images in the README (`docs/sidebar-*.svg`): it draws the real sidebar in a test and turns that into images.
 
-**Adding a palette:** add it to `PALETTES` and `PROMPT_COLOR` in `chat-theme/hooks/register.tsx`, and that's it. chat-theme publishes the picked palette's colors (you · Claude · signature, see [`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), and the sidebar, spinner and gauge follow those colors rather than palette names, so they need no change. Only the duck outfits are drawn per palette; on a new palette the ducks go without one.
+**Adding a palette:** add it to `PALETTES` and `PROMPT_COLOR` in `chat-theme/hooks/register.tsx`, and that's it. chat-theme publishes the picked palette's colors (you · Claude · signature, see [`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), and the sidebar, spinner and gauge follow those colors rather than palette names, so they need no change. Only Clawd's outfits (and the legacy ducks') are drawn per palette; on a new palette they go without one. Clawd's body color (Tint · Full) and text color still follow a new palette.
 
 **A new mod that follows chat-theme:** read `$.state.get({ plugin: 'chat-theme', key: 'colors' })` and use the `claude` · `user` · `signature` colors instead of the palette name. To work without chat-theme, fall back to your own colors when the read fails or is empty.
 

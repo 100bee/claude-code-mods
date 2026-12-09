@@ -55,10 +55,9 @@ Claude Code는 플러그인으로 화면과 동작을 바꿀 수 있습니다. �
 |---|---|---|
 | [**season-spinner**](#season-spinner) | 작업 중 스피너를 팔레트 색으로. 시간 · 토큰 숫자를 강조 | `/season-spinner` |
 | [**hotchi-gauge**](#hotchi-gauge) | 할 일 목록 진행률을 상태줄 게이지로 | `/hotchi` |
-| [**clawd-buddy**](#clawd-buddy) | 프롬프트 위에서 Clawd가 Claude의 작업을 따라 하고, 옆에 지금 쓰는 도구 · 이번 턴 도구 수 · 하위 에이전트를 보여 줌 (맥 · 윈도우 하나로) | `/clawd` |
-| [**waddle-duck**](#waddle-duck) | 프롬프트 위로 걸어가는 픽셀 오리와 경과 시간 (맥 · 윈도우 따로) | `/duck` |
+| [**clawd-buddy**](#clawd-buddy) | 프롬프트 위에서 Clawd가 Claude의 작업을 따라 하고, 옆에 지금 쓰는 도구 · 이번 턴 도구 수 · 하위 에이전트를 보여 줌. 팔레트에 맞춰 계절 모습으로 (맥 · 윈도우 하나로) | `/clawd` |
 
-처음이라면 **핵심 두 개**부터 써 보세요.
+처음이라면 **핵심 두 개**부터 써 보세요. 오리(waddle-duck)는 [레거시](#레거시-mod)가 되어 더 이상 고치지 않습니다.
 
 ---
 
@@ -80,8 +79,7 @@ chat-theme이 **색 기준**입니다. `/theme-chat`으로 팔레트를 고르�
 | custom-sidebar | 강조색(탭, 막대, 그래프), 컨텍스트 · 한도 게이지(같은 색을 밝게), 프롬프트 위 ctx 막대 | Claude 주황 |
 | season-spinner | 스피너 별표 · 단어 띠 · 괄호 안 숫자 (팔레트 대표색) | 날짜로 지금 계절 색 |
 | hotchi-gauge | 게이지 (차오를 때 Claude 색, 끝나면 내 색) | 날짜로 지금 계절 색 |
-| clawd-buddy | 아직 없음 (Clawd는 늘 주황) | Claude 주황 |
-| waddle-duck | 오리 옷과 바닥 · 날씨 (봄 벚꽃, 여름 튜브, 가을 목도리, 겨울 털모자) | 맨몸 + 잔디 |
+| clawd-buddy | Clawd 옷 · 몸 색 · 날씨 (봄 벚꽃, 여름 선글라스, 가을 베레모, 겨울 산타. 꾸미기 방식에 따라), 정보판 글자색 | 원래 주황 Clawd |
 
 > 입력칸 위아래 줄은 Claude Code의 `/color`로 바꾸는데, 정해진 이름 색만 받아서 팔레트마다 가장 가까운 색으로 맞췄습니다.
 
@@ -91,27 +89,24 @@ chat-theme이 **색 기준**입니다. `/theme-chat`으로 팔레트를 고르�
 
 ## 시작하기
 
-### 0. 준비물
+**준비물**
+- Claude Code CLI v2.1.287 이상. 셸에서 `claude --version`으로 확인하고, 낮으면 `claude update`
+- 24비트 색(truecolor) 터미널: Windows Terminal, iTerm2, Ghostty, WezTerm, VS Code 터미널 등. 맥 기본 터미널(Terminal.app)은 색이 다르게 보일 수 있습니다
+- Windows · macOS에서 확인했습니다. Linux는 충분히 확인하지 못했으니 안 되는 게 있으면 Issue로 알려 주세요
 
-- **Claude Code CLI v2.1.287 이상**. 셸에서 `claude --version`으로 확인하고, 낮으면 `claude update`
-- 터미널: Windows Terminal, iTerm2, Ghostty, WezTerm, VS Code 터미널 등 **24비트 색(truecolor)** 을 지원하는 터미널을 추천합니다. 맥 기본 터미널(Terminal.app)은 색이 다르게 보일 수 있습니다
-- 운영체제: **Windows · macOS**. Linux에서도 쓸 수 있지만 실제 리눅스 데스크톱에서는 충분히 확인하지 못했습니다(사이드바의 새 창 열기 등). 안 되는 게 있으면 Issue로 알려 주세요
+### 1. 마켓플레이스 등록 (처음 한 번)
 
-### 1. 마켓플레이스 등록 (최초 1회)
-
-Claude Code를 켜고 **프롬프트(입력칸)** 에 붙여넣으세요.
+Claude Code를 켜고 프롬프트(입력칸)에 붙여넣으세요.
 
 ```
 /plugin marketplace add 100bee/claude-code-mods
 ```
 
-`claude-code-mods` 마켓플레이스가 추가되었다는 안내가 나오면 끝입니다. 이 단계는 컴퓨터마다 **처음 한 번만** 하면 됩니다.
-
-> Claude Code를 켜지 않고 셸에서 하려면 `claude plugin marketplace add 100bee/claude-code-mods`
-
 ### 2. mod 설치
 
-먼저 핵심 두 가지를 하나씩 프롬프트에 붙여넣으세요.
+원하는 것만 하나씩 프롬프트에 붙여넣으세요. 설치 범위를 물으면 맨 위 **`user`** 에서 Enter. 재시작 없이 바로 동작합니다.
+
+핵심 (먼저 추천):
 
 ```
 /plugin install custom-sidebar@claude-code-mods
@@ -121,41 +116,47 @@ Claude Code를 켜고 **프롬프트(입력칸)** 에 붙여넣으세요.
 /plugin install chat-theme@claude-code-mods
 ```
 
-작업 중 표시는 원하는 것만 더하세요. 오리는 운영체제에 맞는 것 **하나만** 설치합니다.
-
-팔레트 색 스피너:
+작업 중 표시 (원하는 것만):
 
 ```
 /plugin install season-spinner@claude-code-mods
 ```
 
-할 일 진행률 게이지:
-
 ```
 /plugin install hotchi-gauge@claude-code-mods
 ```
-
-Claude의 작업을 따라 하는 Clawd (맥 · 윈도우 공통):
 
 ```
 /plugin install clawd-buddy@claude-code-mods
 ```
 
-오리 (맥):
+글자는 영어가 기본이라, 한국어로 쓰려면 [한국어로 쓰기](#한국어로-쓰기)를 하세요.
 
+### 모든 mod 한 번에 설치
+
+1 · 2단계를 셸에서 한 줄로 합니다. 마켓플레이스 등록, 목록 새로 받기, mod 다섯 개(custom-sidebar · chat-theme · season-spinner · hotchi-gauge · clawd-buddy) 설치를 차례로 하고, 레거시인 오리는 빠져 있습니다. 이미 등록했거나 설치한 것이 있어도 그대로 붙여넣으면 됩니다.
+
+쓰는 셸에 맞는 한 줄만 붙여넣으세요.
+
+윈도우 (명령 프롬프트 cmd):
+
+```bat
+claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & for %p in (custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy) do claude plugin install %p@claude-code-mods
 ```
-/plugin install waddle-duck@claude-code-mods
+
+윈도우 (PowerShell):
+
+```powershell
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','hotchi-gauge','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }
 ```
 
-오리 (윈도우):
+맥 (터미널):
 
+```sh
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy; do claude plugin install "$p@claude-code-mods"; done
 ```
-/plugin install waddle-duck-windows@claude-code-mods
-```
 
-설치 범위를 물으면 맨 위 **`user`** (모든 프로젝트에서 켜짐)에서 Enter를 누르세요. `Installed … Plugin is now active.`가 나오면 바로 동작합니다. 글자는 영어가 기본이라, 한국어로 쓰려면 [한국어로 쓰기](#한국어로-쓰기)를 하세요.
-
-> 셸에서는 `claude plugin install chat-theme@claude-code-mods`처럼 앞에 `/` 없이 `claude`를 붙입니다.
+끝나면 Claude Code를 켜세요. 이미 켜져 있었다면 `/reload-plugins`.
 
 ### 3. 써 보기
 
@@ -312,13 +313,14 @@ mod 글자는 바로 바뀌고, Claude 답변 언어는 새로 시작한 세션�
 </details>
 
 <details>
-<summary><b>6. 설정</b>: 언어 · 팔레트 · 함께 쓰는 mod</summary>
+<summary><b>6. 설정</b>: 언어 · 팔레트 · Clawd 꾸미기 · 함께 쓰는 mod</summary>
 
 <img src="docs/sidebar-settings.svg" alt="설정 탭: 답변 언어, 사이드바 언어, 팔레트, 함께 쓰는 mod 켜기·끄기" width="440">
 
 - **답변 언어**: `한국어` · `English` · `+ 언어 추가`. `/config` → Language를 바꿉니다. Claude 답변은 새로 시작한 채팅부터
 - **사이드바 언어**: `한국어` · `English`. 답변 언어와 따로 고릅니다
 - **팔레트**: chat-theme이 있으면 버튼으로 고릅니다 (`/theme-chat`과 같음)
+- **Clawd 꾸미기**: clawd-buddy가 있으면 `옷 입기` · `물들이기` · `풀코디` · `원래대로` 버튼. 겨울 팔레트에서는 `수염 깎기` · `루돌프` 이스터에그도 켜고 끕니다
 - **함께 쓰는 mod**: 설치된 mod만 보이고, 버튼으로 켜고 끕니다
 
 </details>
@@ -383,18 +385,31 @@ Claude가 할 일 목록을 만들고 일하는 동안 상태줄에 몇 % 끝났
 
 Claude가 일하는 동안 시작 화면의 주황 캐릭터 Clawd가 프롬프트 위에서 Claude가 하는 일을 따라 합니다. Read면 책을 읽고, Edit면 망치질을 하고, Bash면 모니터 앞에서 타자를 칩니다. 옆에는 지금 쓰는 도구와 대상, 이번 턴에 쓴 도구 수, 방금 쓴 도구를 적고, 하위 에이전트마다 작은 Clawd가 나옵니다. 맥과 윈도우 모두 이 mod 하나로 씁니다(윈도우는 반칸 블록, 맥은 색칠한 공백). Anthropic이 만든 것이 아닌 팬 mod입니다.
 
+<img src="docs/clawd-buddy-seasons.svg" alt="팔레트별 Clawd: 기본 주황, 봄 벚꽃, 여름 선글라스와 튜브, 가을 베레모와 목도리, 겨울 산타 모자와 턱수염과 루돌프 코, 무채색. 아래에 꾸미기 방식 네 가지와 겨울 이스터에그 두 가지" width="100%">
+
+chat-theme 팔레트를 따라 계절 모습으로 바뀝니다. 옷만 입힐지(옷 입기), 몸 색만 바꿀지(물들이기), 둘 다 할지(풀코디), 원래 주황으로 둘지(원래대로) 고를 수 있고, 겨울에는 이스터에그가 두 개 있습니다.
+
 | 명령 | 하는 일 |
 |---|---|
 | `/clawd s` · `m` | Clawd 크기 (기본: 윈도우 `m`, 맥 `s`) |
 | `/clawd blocks` · `spaces` · `auto` | 그리는 방식 (기본 `auto`, 운영체제에 맞춰) |
+| `/clawd style outfit` · `tint` · `full` · `plain` | 꾸미기: 옷 입기(기본) · 물들이기 · 풀코디 · 원래대로 |
+| `/shave on` · `off` | 겨울 이스터에그: 수염 깎은 산타 |
+| `/rudolph on` · `off` | 겨울 이스터에그: 루돌프로 변신 (꾸미기 방식과 상관없이 같은 루돌프) |
 | `/clawd on` · `off` | 켜기 · 끄기 |
 | `/clawd` | 지금 설정 보기 |
 
-Clawd와 오리는 프롬프트 위 같은 자리에 그립니다. 둘 다 켜져 있으면 하나만 켜 달라는 안내가 나옵니다.
+레거시인 오리와 둘 다 켜져 있으면 하나만 켜 달라는 안내가 나옵니다.
 
 자세히: [clawd-buddy/README.ko.md](clawd-buddy/README.ko.md)
 
-### waddle-duck
+---
+
+## 레거시 mod
+
+더 이상 고치지 않는 mod입니다. 이미 쓰고 있다면 그대로 동작하지만, 새로 설치한다면 대신 [clawd-buddy](#clawd-buddy)를 추천합니다. [모든 mod 한 번에 설치](#모든-mod-한-번에-설치)에도 들어 있지 않습니다.
+
+### waddle-duck (오리)
 
 <img src="docs/waddle-duck.svg" alt="계절별 오리 가족: 봄은 벚꽃과 날리는 꽃잎, 여름은 선글라스와 줄무늬 튜브에 물결, 가을은 베레모와 목도리에 낙엽 길, 겨울은 털모자와 목도리에 내리는 눈" width="100%">
 
@@ -414,6 +429,30 @@ Clawd와 오리는 프롬프트 위 같은 자리에 그립니다. 둘 다 켜�
 
 자세히: [waddle-duck/README.ko.md](waddle-duck/README.ko.md) · [waddle-duck-windows/README.ko.md](waddle-duck-windows/README.ko.md)
 
+설치는 운영체제에 맞는 것 하나만 하세요.
+
+맥:
+
+```
+/plugin install waddle-duck@claude-code-mods
+```
+
+윈도우:
+
+```
+/plugin install waddle-duck-windows@claude-code-mods
+```
+
+윈도우인데 예전에 맥용 `waddle-duck`을 설치했다면, 셸에서 지우고 윈도우용을 설치한 뒤 `/duck` 설정을 다시 고르세요.
+
+```sh
+claude plugin uninstall waddle-duck@claude-code-mods
+```
+
+```sh
+claude plugin install waddle-duck-windows@claude-code-mods
+```
+
 ---
 
 ## 자주 묻는 질문 (FAQ)
@@ -431,7 +470,7 @@ Clawd와 오리는 프롬프트 위 같은 자리에 그립니다. 둘 다 켜�
 Claude Code에서 `/reload-plugins`를 하거나 다시 시작하세요. 버전이 v2.1.287 이상인지 `claude --version`으로 확인하세요.
 
 **Q. `Marketplace 'claude-code-mods' not found`가 나와요.**
-마켓플레이스가 아직 등록되지 않았습니다. [1단계](#1-마켓플레이스-등록-최초-1회)의 `/plugin marketplace add 100bee/claude-code-mods`를 먼저 하세요.
+마켓플레이스가 아직 등록되지 않았습니다. [1단계](#1-마켓플레이스-등록-처음-한-번)의 `/plugin marketplace add 100bee/claude-code-mods`를 먼저 하세요.
 
 **Q. 새 mod를 설치하려는데 `not found`가 나와요.**
 예전에 받아 둔 목록이라 새 mod가 없습니다. 셸에서 `claude plugin marketplace update claude-code-mods` 뒤에 다시 설치하세요.
@@ -460,14 +499,6 @@ claude plugin disable chat-theme@claude-code-mods
 claude plugin uninstall chat-theme@claude-code-mods
 ```
 
-**Q. 윈도우인데 예전에 `waddle-duck`을 설치했어요.**
-`waddle-duck`은 맥용입니다. 윈도우용으로 바꾸고 `/duck` 설정은 다시 고르세요.
-
-```sh
-claude plugin uninstall waddle-duck@claude-code-mods
-claude plugin install waddle-duck-windows@claude-code-mods
-```
-
 ---
 
 ## 저장소 구조
@@ -483,7 +514,8 @@ claude-code-mods/
 │   └── README.md · README.ko.md      #   mod 설명 (영어 · 한국어)
 ├── custom-sidebar/
 │   └── hooks/                        # settings.ts 설정 · i18n.ts 글자 · files.ts · rooms.ts · register.tsx
-├── season-spinner/  hotchi-gauge/  clawd-buddy/  waddle-duck/  waddle-duck-windows/
+├── season-spinner/  hotchi-gauge/  clawd-buddy/
+├── waddle-duck/  waddle-duck-windows/  # 레거시 (더 이상 고치지 않음)
 ├── docs/                             # README 그림
 └── LICENSE                           # MIT
 ```
@@ -503,7 +535,7 @@ claude-code-mods/
 
 사이드바 화면이 바뀌면 `python docs/tools/sidebar-shots/make.py`로 README의 탭 그림(`docs/sidebar-*.svg`)을 다시 만들 수 있습니다. 테스트로 실제 사이드바를 그려서 그대로 그림으로 바꿉니다.
 
-**새 팔레트 추가:** `chat-theme/hooks/register.tsx`의 `PALETTES`와 `PROMPT_COLOR`에만 넣으면 됩니다. chat-theme이 고른 팔레트의 색(나 · Claude · 대표색)을 공개하고([`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), 사이드바 · 스피너 · 게이지는 팔레트 이름이 아니라 그 색을 따라가서 고칠 필요가 없습니다. 오리 옷만 팔레트마다 그림이라, 새 팔레트에서는 맨몸으로 나옵니다.
+**새 팔레트 추가:** `chat-theme/hooks/register.tsx`의 `PALETTES`와 `PROMPT_COLOR`에만 넣으면 됩니다. chat-theme이 고른 팔레트의 색(나 · Claude · 대표색)을 공개하고([`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), 사이드바 · 스피너 · 게이지는 팔레트 이름이 아니라 그 색을 따라가서 고칠 필요가 없습니다. Clawd 옷(과 레거시 오리 옷)만 팔레트마다 그림이라, 새 팔레트에서는 옷 없이 나옵니다. Clawd 몸 색(물들이기 · 풀코디)과 글자색은 새 팔레트도 따라갑니다.
 
 **chat-theme 색을 쓰는 새 mod:** `$.state.get({ plugin: 'chat-theme', key: 'colors' })`로 읽고, 팔레트 이름 대신 `claude` · `user` · `signature` 색을 쓰세요. chat-theme이 없어도 동작하도록 읽기 실패나 빈 값이면 자기 기본색을 쓰면 됩니다.
 

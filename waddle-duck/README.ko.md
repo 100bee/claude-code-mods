@@ -1,5 +1,7 @@
 [English](README.md) | **한국어**
 
+> **레거시**: 이 mod는 더 이상 고치지 않습니다. 지금 쓰고 있다면 그대로 동작하지만, 새로 설치한다면 Claude의 작업을 따라 하는 [clawd-buddy](../clawd-buddy/README.ko.md)를 추천합니다.
+
 # waddle-duck (맥용)
 
 맥 터미널용입니다. 윈도우에서는 [waddle-duck-windows](../waddle-duck-windows)를 쓰세요.

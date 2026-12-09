@@ -1,6 +1,6 @@
 {
   "name": "clawd-buddy",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "types": "./types/index.d.ts",
   "description": "Claude가 지금 하는 일을 Clawd가 프롬프트 위에서 따라 하고, 옆에 이번 턴 도구 기록과 하위 에이전트를 보여 줍니다"
 }
