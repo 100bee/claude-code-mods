@@ -12,29 +12,33 @@
 
 You need Claude Code CLI v2.1.287 or later. Check with `claude --version` in your shell; if it's older, run `claude update` first.
 
-### First install
+### Install or update (one line for both)
 
-Paste the line for your shell into your shell (terminal). It installs five mods: custom-sidebar · chat-theme · season-spinner · hotchi-gauge · clawd-buddy. The legacy ducks are left out.
+Paste the line for your shell into your shell (terminal). It's the same line for a first install, for updates and for newly released mods:
+
+- refreshes the list
+- installs any missing mods (custom-sidebar · chat-theme · season-spinner · hotchi-gauge · clawd-buddy; the legacy ducks are left out)
+- updates every installed mod to the latest version
 
 Windows (Command Prompt, cmd):
 
 ```bat
-claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & for %p in (custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy) do claude plugin install %p@claude-code-mods
+claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & (for %p in (custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy) do @claude plugin install %p@claude-code-mods) & for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do @claude plugin update %p
 ```
 
 Windows (PowerShell):
 
 ```powershell
-claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','hotchi-gauge','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','hotchi-gauge','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
 ```
 
 macOS (Terminal):
 
 ```sh
-claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy; do claude plugin install "$p@claude-code-mods"; done
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy; do claude plugin install "$p@claude-code-mods"; done; for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
 ```
 
-Then start Claude Code.
+**First time?** Start Claude Code.
 
 ```
 claude
@@ -42,31 +46,9 @@ claude
 
 The text is in English unless Claude Code's language is Korean ([Language](#language)).
 
-### Updating
+**Updating?** Run `/reload-plugins` in Claude Code (or restart).
 
-Paste the line for your shell into your shell. It refreshes the list and updates only the mods you installed.
-
-Windows (Command Prompt, cmd):
-
-```bat
-claude plugin marketplace update claude-code-mods && for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do claude plugin update %p
-```
-
-Windows (PowerShell):
-
-```powershell
-claude plugin marketplace update claude-code-mods; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
-```
-
-macOS (Terminal):
-
-```sh
-claude plugin marketplace update claude-code-mods && for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
-```
-
-Then run `/reload-plugins` in Claude Code (or restart).
-
-Updating doesn't install newly released mods. To get any you're missing, paste the [First install](#first-install) line; mods you already have stay as they are.
+To use only the mods you pick (so a mod you removed doesn't come back), see [Installing one by one](#installing-one-by-one) and [Updating one at a time](#updating-one-at-a-time).
 
 ---
 
@@ -433,7 +415,7 @@ More: [clawd-buddy/README.md](clawd-buddy/README.md)
 
 ## Legacy mods
 
-These are no longer updated. They keep working if you already use them, but for a new install we recommend [clawd-buddy](#clawd-buddy) instead. They are not part of the [Quick install](#first-install) line.
+These are no longer updated. They keep working if you already use them, but for a new install we recommend [clawd-buddy](#clawd-buddy) instead. They are not part of the [Quick install](#quick-install) line.
 
 ### waddle-duck (ducks)
 

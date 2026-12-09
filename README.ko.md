@@ -12,29 +12,33 @@
 
 Claude Code CLI v2.1.287 이상이 필요합니다. 셸에서 `claude --version`으로 확인하고, 낮으면 `claude update`를 먼저 하세요.
 
-### 처음 설치하는 사람
+### 처음 설치 · 업데이트 (같은 한 줄)
 
-쓰는 셸에 맞는 한 줄을 셸(터미널)에 붙여넣으세요. custom-sidebar · chat-theme · season-spinner · hotchi-gauge · clawd-buddy 다섯 개를 설치합니다. 레거시인 오리는 빠져 있습니다.
+쓰는 셸에 맞는 한 줄을 셸(터미널)에 붙여넣으세요. 처음 설치할 때도, 업데이트할 때도, 새 mod가 나왔을 때도 같은 줄입니다.
+
+- 목록을 새로 받고
+- 빠진 mod를 설치하고 (custom-sidebar · chat-theme · season-spinner · hotchi-gauge · clawd-buddy, 레거시인 오리는 빠짐)
+- 설치된 mod를 모두 최신으로 올립니다
 
 윈도우 (명령 프롬프트 cmd):
 
 ```bat
-claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & for %p in (custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy) do claude plugin install %p@claude-code-mods
+claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & (for %p in (custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy) do @claude plugin install %p@claude-code-mods) & for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do @claude plugin update %p
 ```
 
 윈도우 (PowerShell):
 
 ```powershell
-claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','hotchi-gauge','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','hotchi-gauge','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
 ```
 
 맥 (터미널):
 
 ```sh
-claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy; do claude plugin install "$p@claude-code-mods"; done
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy; do claude plugin install "$p@claude-code-mods"; done; for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
 ```
 
-끝나면 Claude Code를 켜세요.
+**처음이라면** Claude Code를 켜세요.
 
 ```
 claude
@@ -42,31 +46,9 @@ claude
 
 한국어로 쓰려면 사이드바 6번 **설정** 탭에서 `한국어`를 누르세요. 다른 방법은 [한국어로 쓰기](#한국어로-쓰기)에 있습니다.
 
-### 업데이트하는 사람
+**업데이트라면** Claude Code에서 `/reload-plugins` (또는 다시 시작).
 
-쓰는 셸에 맞는 한 줄을 셸에 붙여넣으세요. 목록을 새로 받고, 설치한 mod만 골라 업데이트합니다.
-
-윈도우 (명령 프롬프트 cmd):
-
-```bat
-claude plugin marketplace update claude-code-mods && for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do claude plugin update %p
-```
-
-윈도우 (PowerShell):
-
-```powershell
-claude plugin marketplace update claude-code-mods; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
-```
-
-맥 (터미널):
-
-```sh
-claude plugin marketplace update claude-code-mods && for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
-```
-
-끝나면 Claude Code에서 `/reload-plugins` (또는 다시 시작).
-
-새로 나온 mod는 업데이트로는 설치되지 않습니다. 빠진 mod까지 받으려면 [처음 설치하는 사람](#처음-설치하는-사람)의 한 줄을 붙여넣으세요. 이미 설치한 mod는 그대로 둡니다.
+원하는 mod만 골라 쓰고 싶다면(지운 mod가 다시 설치되지 않게) [하나씩 설치하기](#하나씩-설치하기)와 [하나씩 업데이트하기](#하나씩-업데이트하기)를 보세요.
 
 ---
 
@@ -433,7 +415,7 @@ chat-theme 팔레트를 따라 계절 모습으로 바뀝니다. 옷만 입힐�
 
 ## 레거시 mod
 
-더 이상 고치지 않는 mod입니다. 이미 쓰고 있다면 그대로 동작하지만, 새로 설치한다면 대신 [clawd-buddy](#clawd-buddy)를 추천합니다. [빠른 설치](#처음-설치하는-사람) 한 줄 명령에도 들어 있지 않습니다.
+더 이상 고치지 않는 mod입니다. 이미 쓰고 있다면 그대로 동작하지만, 새로 설치한다면 대신 [clawd-buddy](#clawd-buddy)를 추천합니다. [빠른 설치](#빠른-설치) 한 줄 명령에도 들어 있지 않습니다.
 
 ### waddle-duck (오리)
 
