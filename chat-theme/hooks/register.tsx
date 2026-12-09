@@ -146,9 +146,9 @@ export const register: Register = on => {
       description: `채팅 테마: /theme-chat <${ARGS}>`,
       state: () =>
         isOn
-          ? `팔레트 ${palette}${choice === 'auto' ? '(지금 계절 자동)' : ''}, ${style === 'line' ? '줄(line)' : '상자(box)'} 방식`
+          ? `팔레트 ${palette}${choice === 'auto' ? '(지금 계절 자동)' : ''}, 대화창 ${style === 'line' ? '라인' : '상자'}(${style})`
           : '꺼져 있음',
-      options: `팔레트: ${PALETTE_NAMES.join(', ')}, auto(지금 계절) / 방식: box, line / on, off`,
+      options: `팔레트: ${PALETTE_NAMES.join(', ')}, auto(지금 계절) / 대화창: box(상자), line(라인) / on, off`,
       now: (state: string, options: string) => `지금은 ${state}이에요. ${options}`,
       unknown: (want: string, options: string) => `'${want}'는 없는 옵션이에요. ${options}`,
       changed: (state: string) => `채팅 테마를 바꿨어요: ${state}`,
