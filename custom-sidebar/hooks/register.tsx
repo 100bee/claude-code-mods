@@ -1432,7 +1432,7 @@ export const register: Register = on => {
           {palettes.length > 0 && heading(T().palette)}
           {palettes.length > 0 && (
             <Box flexDirection="row" columnGap={2} flexWrap="wrap">
-              {palettes.map(x => choice(`palette-${x}`, x, x === curPalette, () => runCommand('theme-chat', x)))}
+              {palettes.map(x => choice(`palette-${x}`, T().palettes[x] ?? x, x === curPalette, () => runCommand('theme-chat', x)))}
             </Box>
           )}
           {curStyle !== undefined && heading(T().chatStyle)}

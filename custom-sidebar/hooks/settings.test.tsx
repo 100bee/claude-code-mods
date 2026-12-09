@@ -197,6 +197,8 @@ test('팔레트: chat-theme 명령에서 팔레트를 읽어 버튼으로, 지�
   expect(await ui.find({ type: 'Button', key: 'palette-box' })).toBeFalsy()
   expect(await ui.find({ type: 'Button', key: 'palette-on' })).toBeFalsy()
   expect(await isPicked(ui, 'palette-spring')).toBe(true)
+  // 버튼 이름은 한국어
+  expect(JSON.stringify(await ui.find({ type: 'Button', key: 'palette-spring' }))).toContain('봄')
   await ui.press({ key: 'palette-winter' })
   expect(ran).toContain('theme-chat winter')
   expect(toasts.at(-1)).toBe('ran /theme-chat winter')

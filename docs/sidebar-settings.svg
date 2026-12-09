@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="439" height="528" viewBox="0 0 439.2 528.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'D2Coding', 'Noto Sans Mono CJK KR', monospace" font-size="14">
-  <rect x="0.5" y="0.5" width="438.2" height="527.0" rx="10" fill="#16171a" stroke="#2c2e33"/>
-  <rect x="8.5" y="12.5" width="422.2" height="507.0" rx="6" fill="none" stroke="#3a3d43" stroke-width="1.4"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="439" height="508" viewBox="0 0 439.2 508.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'D2Coding', 'Noto Sans Mono CJK KR', monospace" font-size="14">
+  <rect x="0.5" y="0.5" width="438.2" height="507.0" rx="10" fill="#16171a" stroke="#2c2e33"/>
+  <rect x="8.5" y="12.5" width="422.2" height="487.0" rx="6" fill="none" stroke="#3a3d43" stroke-width="1.4"/>
   <rect x="18" y="4" width="84.0" height="16" fill="#16171a"/>
   <text x="18" y="16.4" fill="#d4d4d4" xml:space="preserve"> 사이드바 </text>
   <text x="22.0" y="44.4" fill="#d97757" xml:space="preserve">▣ </text>
@@ -35,31 +35,31 @@
   <text x="122.8" y="264.4" fill="#6e737b" xml:space="preserve">길게</text>
   <text x="22.0" y="284.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">팔레트</text>
   <text x="72.4" y="284.4" fill="#7b4a3a" xml:space="preserve"> ───────────────────────────────────────</text>
-  <text x="22.0" y="304.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">default</text>
-  <text x="97.6" y="304.4" fill="#6e737b" xml:space="preserve">spring</text>
-  <text x="164.8" y="304.4" fill="#6e737b" xml:space="preserve">summer</text>
-  <text x="232.0" y="304.4" fill="#6e737b" xml:space="preserve">autumn</text>
-  <text x="299.2" y="304.4" fill="#6e737b" xml:space="preserve">winter</text>
-  <text x="366.4" y="304.4" fill="#6e737b" xml:space="preserve">mono</text>
-  <text x="22.0" y="324.4" fill="#6e737b" xml:space="preserve">auto</text>
-  <text x="22.0" y="344.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">대화창 모양</text>
-  <text x="114.4" y="344.4" fill="#7b4a3a" xml:space="preserve"> ──────────────────────────────────</text>
-  <text x="22.0" y="364.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">상자</text>
-  <text x="72.4" y="364.4" fill="#6e737b" xml:space="preserve">라인</text>
-  <text x="22.0" y="384.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">설치된 mod</text>
-  <text x="106.0" y="384.4" fill="#7b4a3a" xml:space="preserve"> ───────────────────────────────────</text>
-  <text x="22.0" y="404.4" fill="#d4d4d4" xml:space="preserve">chat-theme     </text>
+  <text x="22.0" y="304.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">기본</text>
+  <text x="72.4" y="304.4" fill="#6e737b" xml:space="preserve">봄</text>
+  <text x="106.0" y="304.4" fill="#6e737b" xml:space="preserve">여름</text>
+  <text x="156.4" y="304.4" fill="#6e737b" xml:space="preserve">가을</text>
+  <text x="206.8" y="304.4" fill="#6e737b" xml:space="preserve">겨울</text>
+  <text x="257.2" y="304.4" fill="#6e737b" xml:space="preserve">흑백</text>
+  <text x="307.6" y="304.4" fill="#6e737b" xml:space="preserve">자동</text>
+  <text x="22.0" y="324.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">대화창 모양</text>
+  <text x="114.4" y="324.4" fill="#7b4a3a" xml:space="preserve"> ──────────────────────────────────</text>
+  <text x="22.0" y="344.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">상자</text>
+  <text x="72.4" y="344.4" fill="#6e737b" xml:space="preserve">라인</text>
+  <text x="22.0" y="364.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">설치된 mod</text>
+  <text x="106.0" y="364.4" fill="#7b4a3a" xml:space="preserve"> ───────────────────────────────────</text>
+  <text x="22.0" y="384.4" fill="#d4d4d4" xml:space="preserve">chat-theme     </text>
+  <text x="164.8" y="384.4" fill="#d97757" xml:space="preserve">켜짐</text>
+  <text x="215.2" y="384.4" fill="#6e737b" xml:space="preserve">끄기</text>
+  <text x="22.0" y="404.4" fill="#d4d4d4" xml:space="preserve">season-spinner </text>
   <text x="164.8" y="404.4" fill="#d97757" xml:space="preserve">켜짐</text>
   <text x="215.2" y="404.4" fill="#6e737b" xml:space="preserve">끄기</text>
-  <text x="22.0" y="424.4" fill="#d4d4d4" xml:space="preserve">season-spinner </text>
-  <text x="164.8" y="424.4" fill="#d97757" xml:space="preserve">켜짐</text>
-  <text x="215.2" y="424.4" fill="#6e737b" xml:space="preserve">끄기</text>
-  <text x="22.0" y="444.4" fill="#d4d4d4" xml:space="preserve">hotchi-gauge   </text>
-  <text x="164.8" y="444.4" fill="#6e737b" xml:space="preserve">꺼짐</text>
-  <text x="215.2" y="444.4" fill="#6e737b" xml:space="preserve">켜기</text>
-  <text x="22.0" y="464.4" fill="#d4d4d4" xml:space="preserve">waddle-duck    </text>
-  <text x="164.8" y="464.4" fill="#d97757" xml:space="preserve">켜짐</text>
-  <text x="215.2" y="464.4" fill="#6e737b" xml:space="preserve">끄기</text>
-  <text x="22.0" y="484.4" fill="#6e737b" xml:space="preserve">끄면 그리기만 멈춰요. 완전히 끄거나 지우려면</text>
-  <text x="22.0" y="504.4" fill="#6e737b" xml:space="preserve">/plugin</text>
+  <text x="22.0" y="424.4" fill="#d4d4d4" xml:space="preserve">hotchi-gauge   </text>
+  <text x="164.8" y="424.4" fill="#6e737b" xml:space="preserve">꺼짐</text>
+  <text x="215.2" y="424.4" fill="#6e737b" xml:space="preserve">켜기</text>
+  <text x="22.0" y="444.4" fill="#d4d4d4" xml:space="preserve">waddle-duck    </text>
+  <text x="164.8" y="444.4" fill="#d97757" xml:space="preserve">켜짐</text>
+  <text x="215.2" y="444.4" fill="#6e737b" xml:space="preserve">끄기</text>
+  <text x="22.0" y="464.4" fill="#6e737b" xml:space="preserve">끄면 그리기만 멈춰요. 완전히 끄거나 지우려면</text>
+  <text x="22.0" y="484.4" fill="#6e737b" xml:space="preserve">/plugin</text>
 </svg>
