@@ -315,13 +315,15 @@ mod 글자는 바로 바뀌고, Claude 답변 언어는 새로 시작한 세션�
 </details>
 
 <details>
-<summary><b>6. 설정</b>: 언어 · 팔레트 · Clawd 꾸미기 · 함께 쓰는 mod</summary>
+<summary><b>6. 설정</b>: 언어 · ctx 막대 길이 · 팔레트 · 대화 모양 · Clawd 꾸미기 · 함께 쓰는 mod</summary>
 
-<img src="docs/sidebar-settings.svg" alt="설정 탭: 답변 언어, 사이드바 언어, 팔레트, 함께 쓰는 mod 켜기·끄기" width="440">
+<img src="docs/sidebar-settings.svg" alt="설정 탭: 답변 언어, 사이드바 언어, ctx 막대 길이, 팔레트, 대화 모양, 함께 쓰는 mod 켜기·끄기" width="440">
 
 - **답변 언어**: `한국어` · `English` · `+ 언어 추가`. `/config` → Language를 바꿉니다. Claude 답변은 새로 시작한 채팅부터
 - **사이드바 언어**: `한국어` · `English`. 답변 언어와 따로 고릅니다
+- **ctx 막대 길이**: `짧게` · `중간` · `줄 폭만큼` (`/side ctx`와 같음)
 - **팔레트**: chat-theme이 있으면 버튼으로 고릅니다 (`/theme-chat`과 같음)
+- **대화 모양**: chat-theme이 있으면 `상자` · `위아래 줄` (`/theme-chat box|line`과 같음)
 - **Clawd 꾸미기**: clawd-buddy가 있으면 `옷 입기` · `물들이기` · `풀코디` · `원래대로` 버튼. 겨울 팔레트에서는 `수염 깎기` · `루돌프` 이스터에그도 켜고 끕니다
 - **함께 쓰는 mod**: 설치된 mod만 보이고, 버튼으로 켜고 끕니다
 

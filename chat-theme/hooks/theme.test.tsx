@@ -155,6 +155,10 @@ test('다른 mod용 색 역할을 공개한다: 대표색은 보통 Claude 색, 
   expect(await read('isOn')).toBe(true)
   await $.command.run({ command: 'theme-chat', args: 'off' } as any)
   expect(await read('isOn')).toBe(false)
+  // 대화 모양도 공개
+  expect(await read('style')).toBe('box')
+  await $.command.run({ command: 'theme-chat', args: 'line' } as any)
+  expect(await read('style')).toBe('line')
 })
 
 for (const language of ['', 'English', 'Japanese']) {

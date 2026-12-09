@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-// 설정 탭: 답변 언어(/config Language) · 사이드바 언어 · 팔레트(chat-theme) · 함께 쓰는 mod 켜기/끄기
+// 설정 탭: 답변 언어(/config Language) · 사이드바 언어 · ctx 막대 길이 · 팔레트 · 대화 모양(chat-theme) · 함께 쓰는 mod 켜기/끄기
 
 const PANE = {
   plugin: 'custom-sidebar',
@@ -31,6 +31,7 @@ type Opts = {
   store?: Record<string, unknown>
   commands?: any[]
   palette?: string | null
+  chatStyle?: string
   spinnerOn?: boolean | null
   clawd?: { isOn: boolean; style: string; shave: boolean; rudolph: boolean }
 }
@@ -69,7 +70,9 @@ function engine(on: any, opts: Opts = {}) {
   on('state.get', { plugin: 'chat-theme' }, (_: unknown, e: any) =>
     e.key === 'colors' && opts.palette
       ? { value: { value: { palette: opts.palette, user: { title: '#fff', border: '#777' }, claude: { title: '#d97757', border: '#7b4a3a' } }, version: 1 } }
-      : { value: { value: undefined, version: 0 } },
+      : e.key === 'style' && opts.chatStyle
+        ? { value: { value: opts.chatStyle, version: 1 } }
+        : { value: { value: undefined, version: 0 } },
   )
   on('state.get', { plugin: 'season-spinner' }, () =>
     typeof opts.spinnerOn === 'boolean' ? { value: { value: opts.spinnerOn, version: 1 } } : { value: { value: undefined, version: 0 } },
@@ -279,4 +282,34 @@ test('예전 clawd-buddy(꾸미기를 공개하지 않음)면 꾸미기 줄이 �
   const ui = await settingsPane($)
   expect(await ui.find({ type: 'Text', text: 'Clawd 꾸미기' })).toBeFalsy()
   expect(await ui.find({ type: 'Text', text: '겨울 이스터에그' })).toBeFalsy()
+})
+
+test('대화 모양: chat-theme이 공개하면 상자 · 위아래 줄, 지금 모양 강조, 누르면 /theme-chat 실행', async ($, on) => {
+  const { ran } = engine(on, { commands: [THEME], palette: 'spring', chatStyle: 'box' })
+  await start($)
+  const ui = await settingsPane($)
+  expect(await ui.find({ type: 'Text', text: '대화 모양' })).toBeTruthy()
+  expect(await isPicked(ui, 'chat-box')).toBe(true)
+  expect(await isPicked(ui, 'chat-line')).toBe(false)
+  await ui.press({ key: 'chat-line' })
+  expect(ran).toContain('theme-chat line')
+})
+
+test('예전 chat-theme(대화 모양을 공개하지 않음)이면 대화 모양 줄이 안 보인다', async ($, on) => {
+  engine(on, { commands: [THEME], palette: 'spring' })
+  await start($)
+  const ui = await settingsPane($)
+  expect(await ui.find({ type: 'Text', text: '대화 모양' })).toBeFalsy()
+  expect(await ui.find({ type: 'Button', key: 'chat-box' })).toBeFalsy()
+})
+
+test('ctx 막대 길이: 지금 길이 강조, 누르면 바뀌고 다음 세션에도 유지', async ($, on) => {
+  const { store } = engine(on)
+  await start($)
+  const ui = await settingsPane($)
+  expect(await isPicked(ui, 'ctx-m')).toBe(true)
+  await ui.press({ key: 'ctx-l' })
+  expect(await isPicked(ui, 'ctx-l')).toBe(true)
+  expect(await isPicked(ui, 'ctx-m')).toBe(false)
+  expect(store.ctxSize).toBe('l')
 })

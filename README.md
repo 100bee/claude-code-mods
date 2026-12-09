@@ -315,13 +315,15 @@ Click a tab to see what it looks like and what it does.
 </details>
 
 <details>
-<summary><b>6. Settings</b>: languages · palette · Clawd style · companion mods</summary>
+<summary><b>6. Settings</b>: languages · ctx bar length · palette · chat style · Clawd style · companion mods</summary>
 
-<img src="docs/sidebar-settings.en.svg" alt="Settings tab: reply language, sidebar language, palette, companion mods on and off" width="440">
+<img src="docs/sidebar-settings.en.svg" alt="Settings tab: reply language, sidebar language, ctx bar length, palette, chat style, companion mods on and off" width="440">
 
 - **Reply language**: `한국어` · `English` · `+ Add language`. Changes `/config` → Language; Claude's answers switch from the next chat you start
 - **Sidebar language**: `한국어` · `English`, picked apart from the reply language
+- **ctx bar length**: `short` · `medium` · `full width` (same as `/side ctx`)
 - **Palette**: with chat-theme, pick a palette with a button (same as `/theme-chat`)
+- **Chat style**: with chat-theme, `Box` · `Lines` (same as `/theme-chat box|line`)
 - **Clawd style**: with clawd-buddy, `Outfit` · `Tint` · `Full` · `Plain` buttons. On the winter palette, the `Shave` and `Rudolph` easter eggs toggle here too
 - **Companion mods**: only installed ones are listed; turn them on and off with a button
 

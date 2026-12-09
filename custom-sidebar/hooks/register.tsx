@@ -60,6 +60,10 @@ const showAllTurns = atom({ plugin: 'custom-sidebar', key: 'showAllTurns' } as c
 const tick = atom({ plugin: 'custom-sidebar', key: 'tick' } as const, 0)
 // ctx 막대 길이 (/side ctx s|m|l). 저장소에도 둬서 다음 세션에도 유지
 const ctxSize = atom({ plugin: 'custom-sidebar', key: 'ctxSize' } as const, 'm' as CtxSize)
+async function setCtxSize($: EngineInterface, want: CtxSize) {
+  await update($, ctxSize, () => want)
+  await $.store.set('ctxSize', want)
+}
 // 설정 탭: 답변 언어 목록에 직접 추가한 언어, 추가 칸이 열려 있는지
 const replyLangs = atom({ plugin: 'custom-sidebar', key: 'replyLangs' } as const, [] as string[])
 const langAdding = atom({ plugin: 'custom-sidebar', key: 'langAdding' } as const, false)
@@ -148,6 +152,8 @@ const COMPANIONS = [
 ] as const
 // clawd-buddy 꾸미기 방식 (/clawd style <방식>)
 const CLAWD_STYLES = ['outfit', 'tint', 'full', 'plain'] as const
+// chat-theme 대화 모양 (/theme-chat box|line)
+const CHAT_STYLES = ['box', 'line'] as const
 
 // chat-theme 명령 설명의 <default|spring|…|box|line|on|off> 에서 팔레트 이름만 (팔레트가 늘어도 여기는 안 고쳐도 됨)
 const palettesOf = (description: string) => {
@@ -163,6 +169,11 @@ async function chatPalette($: EngineInterface): Promise<string | null> {
     | { palette?: unknown }
     | undefined
   return typeof colors?.palette === 'string' ? colors.palette : null
+}
+// chat-theme이 공개한 대화 모양 (예전 버전이라 공개하지 않으면 undefined)
+async function chatStyle($: EngineInterface) {
+  const v = valueOf(await $.state.get({ plugin: 'chat-theme', key: 'style' } as any).catch(() => undefined))
+  return typeof v === 'string' ? v : undefined
 }
 // clawd-buddy가 공개한 꾸미기 방식과 겨울 이스터에그 (예전 버전이라 공개하지 않으면 undefined)
 async function clawdLook($: EngineInterface) {
@@ -341,8 +352,7 @@ export const register: Register = on => {
         const cur = await read($, ctxSize)
         return { text: T().ctxNow(cur, names[cur]) }
       }
-      await update($, ctxSize, () => want)
-      await $.store.set('ctxSize', want)
+      await setCtxSize($, want)
       return { text: T().ctxSet(want, names[want]) }
     }
     if (arg) {
@@ -1368,6 +1378,8 @@ export const register: Register = on => {
       const theme = commands.find(c => c.name === 'theme-chat')
       const palettes = theme ? palettesOf(theme.description) : []
       const curPalette = theme ? await chatPalette($) : null
+      const curStyle = theme ? await chatStyle($) : undefined
+      const curCtx = await read($, ctxSize)
       // clawd-buddy: 꾸미기 방식을 공개할 때만 줄을 그림, 겨울 이스터에그는 겨울 팔레트일 때만
       const clawd = commands.some(c => c.name === 'clawd') ? await clawdLook($) : undefined
       const mods: { label: string; command: string; isOn: boolean | null }[] = []
@@ -1412,10 +1424,21 @@ export const register: Register = on => {
             {choice('ui-en', 'English', lang === 'en', () => setUiLang('en'))}
           </Box>
 
+          {heading(T().ctxBar)}
+          <Box flexDirection="row" columnGap={2}>
+            {(['s', 'm', 'l'] as const).map(x => choice(`ctx-${x}`, T().ctxNames[x], x === curCtx, () => setCtxSize($, x)))}
+          </Box>
+
           {palettes.length > 0 && heading(T().palette)}
           {palettes.length > 0 && (
             <Box flexDirection="row" columnGap={2} flexWrap="wrap">
               {palettes.map(x => choice(`palette-${x}`, x, x === curPalette, () => runCommand('theme-chat', x)))}
+            </Box>
+          )}
+          {curStyle !== undefined && heading(T().chatStyle)}
+          {curStyle !== undefined && (
+            <Box flexDirection="row" columnGap={2}>
+              {CHAT_STYLES.map(x => choice(`chat-${x}`, T().chatStyles[x] ?? x, x === curStyle, () => runCommand('theme-chat', x)))}
             </Box>
           )}
 

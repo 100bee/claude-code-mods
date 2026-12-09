@@ -105,13 +105,15 @@ const displayWidth = (s: string) => {
 // 고른 팔레트 색을 공개: 다른 mod는 팔레트 이름 대신 이 색(역할)만 쓰면 된다.
 // 그래서 팔레트를 새로 만들 때 chat-theme만 고치면 된다 (types/index.d.ts 참고)
 // isOn 도 공개: 사이드바 설정 탭이 켜짐/꺼짐을 보고 켜기·끄기 버튼 하나만 보여 줌
-async function publishColors($: EngineInterface, palette: PaletteName, isOn: boolean) {
+// style 도 공개: 사이드바 설정 탭이 지금 대화 모양(상자 · 위아래 줄)을 강조
+async function publishColors($: EngineInterface, palette: PaletteName, isOn: boolean, style: Style) {
   const p = PALETTES[palette]
   const signature = p.signature === 'user' ? p.user : p.claude
   await $.state
     .set({ plugin: 'chat-theme', key: 'colors' } as const, { palette, user: p.user, claude: p.claude, signature })
     .catch(() => {})
   await $.state.set({ plugin: 'chat-theme', key: 'isOn' } as const, isOn).catch(() => {})
+  await $.state.set({ plugin: 'chat-theme', key: 'style' } as const, style).catch(() => {})
 }
 
 // Prompt line color per palette, set with Claude Code's /color (current conversation only).
@@ -187,7 +189,7 @@ export const register: Register = on => {
     await $.store.delete('layout').catch(() => {})
     const savedOn = await $.store.get('isOn')
     if (typeof savedOn === 'boolean') isOn = savedOn
-    await publishColors($, palette, isOn)
+    await publishColors($, palette, isOn, style)
     // 새 대화는 줄 색이 기본으로 시작하므로 팔레트 색으로 다시 맞춤 (기본색이면 손대지 않음)
     if (e.surface === 'terminal' && isOn && PROMPT_COLOR[palette] !== 'default') {
       void applyPromptColor($, PROMPT_COLOR[palette])
@@ -215,7 +217,7 @@ export const register: Register = on => {
       return { text: t().unknown(want, t().options) }
     }
     await $.store.set('isOn', isOn)
-    await publishColors($, palette, isOn)
+    await publishColors($, palette, isOn, style)
     // 팔레트를 고르거나 켜고 끌 때만 줄 색도 바꿈 (box/line은 그대로). 끄면 기본색
     if (!isStyle(want)) {
       // 명령 안에서 바로 부르면 /color가 안 불려서(테스트에서 확인), 이 명령이 끝난 다음에 실행
