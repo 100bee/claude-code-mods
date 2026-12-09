@@ -380,7 +380,6 @@ Clawd follows the chat-theme palette into a seasonal look. Pick clothes only (Ou
 
 | Command | What it does |
 |---|---|
-| `/clawd s` · `m` | Clawd size (default `m` on Windows, `s` on macOS) |
 | `/clawd blocks` · `spaces` · `auto` | Drawing (default `auto`, by operating system) |
 | `/clawd style outfit` · `tint` · `full` · `plain` | Style: Outfit (default) · Tint · Full · Plain |
 | `/shave on` · `off` | Winter easter egg: Santa without the beard |

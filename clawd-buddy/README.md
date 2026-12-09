@@ -104,15 +104,11 @@ If Clawd looks squashed or striped, switch to the other one. `/clawd auto` goes 
 
 ## Size
 
-| Size | `blocks` | `spaces` |
-|---|---|---|
-| `s` small Clawd | 17 columns x 3 rows | 34 x 6 (macOS default) |
-| `m` medium Clawd, more detail | 30 x 5 (Windows default) | 60 x 10 |
+Clawd is 30 columns x 5 rows with `blocks` (Windows default) and 60 x 10 with `spaces` (macOS default).
 
-- Until you pick a size, Clawd uses the one of similar height for the drawing in use
-- With `m`, the spring, autumn and winter palettes (Rudolph's antlers too) add room above the head (`blocks` +1 row, `spaces` +2). Tint and Plain don't
+- The spring, autumn and winter palettes (Rudolph's antlers too) add room above the head (`blocks` +1 row, `spaces` +2). Tint and Plain don't
 - The board sits beside Clawd and adds no rows
-- The agent row goes beside Clawd when there is room, and under it otherwise (size `s`): 2 rows with `blocks`, 4 with `spaces`
+- The agent row goes beside Clawd when there is room, and under it otherwise: 2 rows with `blocks`, 4 with `spaces`
 - In a narrow window the board moves under Clawd
 
 ## Commands
@@ -120,7 +116,6 @@ If Clawd looks squashed or striped, switch to the other one. `/clawd auto` goes 
 Your choices stay for the next session.
 
 - `/clawd on`, `/clawd off`: turn on, off
-- `/clawd s`, `/clawd m`: size
 - `/clawd blocks`, `/clawd spaces`, `/clawd auto`: drawing
 - `/clawd style outfit`, `tint`, `full`, `plain`: style
 - `/shave on`, `/shave off`, `/rudolph on`, `/rudolph off`: winter easter eggs

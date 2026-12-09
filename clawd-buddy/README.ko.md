@@ -104,15 +104,11 @@ chat-theme에서 팔레트를 고르면(`/theme-chat spring` 같은 고정이든
 
 ## 크기
 
-| 크기 | `blocks` | `spaces` |
-|---|---|---|
-| `s` 작은 Clawd | 17칸 x 3줄 | 34칸 x 6줄 (맥 기본) |
-| `m` 중간 Clawd, 더 세밀함 | 30칸 x 5줄 (윈도우 기본) | 60칸 x 10줄 |
+Clawd는 `blocks`(윈도우 기본)면 30칸 x 5줄, `spaces`(맥 기본)면 60칸 x 10줄입니다.
 
-- 크기를 고르지 않았으면 그리는 방식에 맞춰 높이가 비슷한 쪽을 씁니다
-- `m`은 머리에 무언가 쓰는 봄 · 가을 · 겨울 팔레트(루돌프 뿔 포함)에서 그만큼 높아집니다 (`blocks` +1줄, `spaces` +2줄). 물들이기와 원래대로는 그대로입니다
+- 머리에 무언가 쓰는 봄 · 가을 · 겨울 팔레트(루돌프 뿔 포함)에서 그만큼 높아집니다 (`blocks` +1줄, `spaces` +2줄). 물들이기와 원래대로는 그대로입니다
 - 정보판은 Clawd 옆에 붙어서 줄이 늘지 않습니다
-- 에이전트 줄은 Clawd 옆에 자리가 있으면 옆에, 모자라면(`s` 크기) 아래에 붙습니다 (`blocks` 2줄, `spaces` 4줄)
+- 에이전트 줄은 Clawd 옆에 자리가 있으면 옆에, 모자라면 아래에 붙습니다 (`blocks` 2줄, `spaces` 4줄)
 - 창이 좁으면 정보판이 Clawd 아래로 내려갑니다
 
 ## 명령
@@ -120,7 +116,6 @@ chat-theme에서 팔레트를 고르면(`/theme-chat spring` 같은 고정이든
 고른 값은 다음 세션에도 유지됩니다.
 
 - `/clawd on`, `/clawd off`: 켜기, 끄기
-- `/clawd s`, `/clawd m`: 크기
 - `/clawd blocks`, `/clawd spaces`, `/clawd auto`: 그리는 방식
 - `/clawd style outfit`, `tint`, `full`, `plain`: 꾸미기 (옷 입기, 물들이기, 풀코디, 원래대로)
 - `/shave on`, `/shave off`, `/rudolph on`, `/rudolph off`: 겨울 이스터에그
