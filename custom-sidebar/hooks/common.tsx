@@ -1,5 +1,5 @@
 // Small helpers, colors, the ctx bar above the prompt, and usage / Git data.
-// 작은 도우미, 색, 프롬프트 위 ctx 막대, 사용량 · Git 데이터.
+// 작은 도우미, 색, 프롬프트 위 ctx 바, 사용량 · Git 데이터.
 
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
@@ -173,7 +173,7 @@ export async function readAccent($: EngineInterface): Promise<Accent> {
   return FALLBACK_ACCENT
 }
 
-// 프롬프트 위 ctx 막대: `ctx ▕████░░░░░░░░…░░░░▏ 6%`
+// 프롬프트 위 ctx 바: `ctx ▕████░░░░░░░░…░░░░▏ 6%`
 // 길이는 줄 폭에 맞춰 늘고 줄어듦 (사이드바를 옆에 붙여 열면 그만큼 짧아짐)
 // 평소엔 chat-theme의 Claude 색(찬 칸 title, 빈 칸 border), WARN_AT부터 노랑, DANGER_AT부터 빨강
 export const CTX_BAR_MIN = 10

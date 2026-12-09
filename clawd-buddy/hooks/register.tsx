@@ -89,8 +89,8 @@ async function readLang($: EngineInterface): Promise<Lang> {
 const TEXT = {
   ko: {
     description: 'Clawd 설정: /clawd on|off, blocks|spaces|auto 그리는 방식, style 꾸미기',
-    style: { outfit: '옷 입기', tint: '물들이기', full: '풀코디', plain: '원래대로' } as Record<Style, string>,
-    styleNow: (name: string) => `꾸미기: ${name}. 바꾸려면 /clawd style outfit(옷 입기), tint(물들이기), full(풀코디), plain(원래대로)`,
+    style: { outfit: '옷 입히기', tint: '색 입히기', full: '풀코디', plain: '원래대로' } as Record<Style, string>,
+    styleNow: (name: string) => `꾸미기: ${name}. 바꾸려면 /clawd style outfit(옷 입히기), tint(색 입히기), full(풀코디), plain(원래대로)`,
     styleChanged: (name: string) => `꾸미기를 ${name}(으)로 바꿨어요.`,
     noTheme: 'chat-theme이 없으면 꾸미기와 상관없이 원래 주황 Clawd예요.',
     shaveDescription: 'Clawd 산타 수염 깎기 (겨울 이스터에그): /shave on|off',
@@ -211,7 +211,7 @@ function grayOf(n: number) {
   const v = Math.round(0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255))
   return (v << 16) | (v << 8) | v
 }
-// body: 몸(C) 색을 바꿀 때 (물들이기 · 풀코디 · 루돌프)
+// body: 몸(C) 색을 바꿀 때 (색 입히기 · 풀코디 · 루돌프)
 const colorAt = (scene: string[], x: number, y: number, isGray: boolean, body?: number): number | undefined => {
   const ch = scene[y]?.[x]
   if (!ch || ch === '.') return undefined
@@ -342,7 +342,7 @@ function helperSet(id: string | undefined, now: number, action: Action, target: 
   }
   return ag
 }
-// chat-theme이 공개한 팔레트: 이름으로 옷을 고르고, 글자색은 대표색, 몸 색(물들이기 · 풀코디)은 대표색 또는 나 색.
+// chat-theme이 공개한 팔레트: 이름으로 옷을 고르고, 글자색은 대표색, 몸 색(색 입히기 · 풀코디)은 대표색 또는 나 색.
 // chat-theme이 없어도 Clawd는 나와야 해서 의존성으로 묶지 않고 직접 읽음. 없으면 꾸밈 없이 주황
 type Look = { theme: Theme; accent: string; tint?: number; hasTheme: boolean }
 const hexToNumber = (v: unknown) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? parseInt(v.slice(1), 16) : undefined)
@@ -360,7 +360,7 @@ async function readTheme($: EngineInterface): Promise<Look> {
   } catch {}
   return { theme: 'default', accent: ORANGE, hasTheme: false }
 }
-// 지금 보일 모습: 겨울 이스터에그와 몸 색. undefined면 원래 주황 (mono 옷 입기는 흰 회색)
+// 지금 보일 모습: 겨울 이스터에그와 몸 색. undefined면 원래 주황 (mono 옷 입히기는 흰 회색)
 function lookOf(l: Look): { look: WinterLook; body?: number; isGray: boolean } {
   const style = st.style
   const look: WinterLook = l.theme !== 'winter' ? 'santa' : st.rudolph ? 'rudolph' : st.shave ? 'shaved' : 'santa'

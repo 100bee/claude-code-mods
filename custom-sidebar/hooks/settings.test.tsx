@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-// 설정 탭: 답변 언어(/config Language) · 사이드바 언어 · ctx 막대 길이 · 팔레트 · 대화 모양(chat-theme) · 함께 쓰는 mod 켜기/끄기
+// 설정 탭: 답변 언어(/config Language) · 사이드바 언어 · ctx 바 길이 · 팔레트 · 대화창 모양(chat-theme) · 설치된 mod 켜기/끄기
 
 const PANE = {
   plugin: 'custom-sidebar',
@@ -202,11 +202,11 @@ test('팔레트: chat-theme 명령에서 팔레트를 읽어 버튼으로, 지�
   expect(toasts.at(-1)).toBe('ran /theme-chat winter')
 })
 
-test('함께 쓰는 mod: 설치된 것만, 켜짐을 아는 mod는 버튼 하나, 모르면 켜기·끄기 둘 다', async ($, on) => {
+test('설치된 mod: 설치된 것만, 켜짐을 아는 mod는 버튼 하나, 모르면 켜기·끄기 둘 다', async ($, on) => {
   const { ran } = engine(on, { commands: [THEME, SPINNER, HOTCHI, DUCK], palette: 'default', spinnerOn: true })
   await start($)
   const ui = await settingsPane($)
-  expect(await ui.find({ type: 'Text', text: '함께 쓰는 mod' })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: '설치된 mod' })).toBeTruthy()
   // 순서: chat-theme, season-spinner, hotchi-gauge, 오리 (플러그인 이름 그대로)
   expect(await ui.find({ type: 'Text', text: /^waddle-duck-windows/ })).toBeTruthy()
   // season-spinner(1): 켜져 있으니 끄기만
@@ -222,12 +222,12 @@ test('함께 쓰는 mod: 설치된 것만, 켜짐을 아는 mod는 버튼 하나
   expect(ran).toEqual(['season-spinner off', 'hotchi on', 'duck off'])
 })
 
-test('chat-theme 도 다른 mod 도 없으면 팔레트·함께 쓰는 mod 칸이 안 보인다', async ($, on) => {
+test('chat-theme 도 다른 mod 도 없으면 팔레트·설치된 mod 칸이 안 보인다', async ($, on) => {
   engine(on, { commands: [] })
   await start($)
   const ui = await settingsPane($)
   expect(await ui.find({ type: 'Text', text: '팔레트' })).toBeFalsy()
-  expect(await ui.find({ type: 'Text', text: '함께 쓰는 mod' })).toBeFalsy()
+  expect(await ui.find({ type: 'Text', text: '설치된 mod' })).toBeFalsy()
   expect(await ui.find({ type: 'Button', key: 'mod-on-0' })).toBeFalsy()
 })
 
@@ -259,7 +259,7 @@ test('Clawd 꾸미기: clawd-buddy가 있으면 방식 4개, 지금 방식 강�
   expect(await ui.find({ type: 'Text', text: '겨울 이스터에그' })).toBeFalsy()
   await ui.press({ key: 'clawd-full' })
   expect(ran).toContain('clawd style full')
-  // 함께 쓰는 mod에도 clawd-buddy (켜짐이라 끄기만)
+  // 설치된 mod에도 clawd-buddy (켜짐이라 끄기만)
   expect(await ui.find({ type: 'Text', text: /^clawd-buddy/ })).toBeTruthy()
 })
 
@@ -284,26 +284,26 @@ test('예전 clawd-buddy(꾸미기를 공개하지 않음)면 꾸미기 줄이 �
   expect(await ui.find({ type: 'Text', text: '겨울 이스터에그' })).toBeFalsy()
 })
 
-test('대화 모양: chat-theme이 공개하면 상자 · 위아래 줄, 지금 모양 강조, 누르면 /theme-chat 실행', async ($, on) => {
+test('대화창 모양: chat-theme이 공개하면 상자 · 라인, 지금 모양 강조, 누르면 /theme-chat 실행', async ($, on) => {
   const { ran } = engine(on, { commands: [THEME], palette: 'spring', chatStyle: 'box' })
   await start($)
   const ui = await settingsPane($)
-  expect(await ui.find({ type: 'Text', text: '대화 모양' })).toBeTruthy()
+  expect(await ui.find({ type: 'Text', text: '대화창 모양' })).toBeTruthy()
   expect(await isPicked(ui, 'chat-box')).toBe(true)
   expect(await isPicked(ui, 'chat-line')).toBe(false)
   await ui.press({ key: 'chat-line' })
   expect(ran).toContain('theme-chat line')
 })
 
-test('예전 chat-theme(대화 모양을 공개하지 않음)이면 대화 모양 줄이 안 보인다', async ($, on) => {
+test('예전 chat-theme(대화창 모양을 공개하지 않음)이면 대화창 모양 줄이 안 보인다', async ($, on) => {
   engine(on, { commands: [THEME], palette: 'spring' })
   await start($)
   const ui = await settingsPane($)
-  expect(await ui.find({ type: 'Text', text: '대화 모양' })).toBeFalsy()
+  expect(await ui.find({ type: 'Text', text: '대화창 모양' })).toBeFalsy()
   expect(await ui.find({ type: 'Button', key: 'chat-box' })).toBeFalsy()
 })
 
-test('ctx 막대 길이: 지금 길이 강조, 누르면 바뀌고 다음 세션에도 유지', async ($, on) => {
+test('ctx 바 길이: 지금 길이 강조, 누르면 바뀌고 다음 세션에도 유지', async ($, on) => {
   const { store } = engine(on)
   await start($)
   const ui = await settingsPane($)

@@ -132,7 +132,7 @@ chat-theme이 **색 기준**입니다. `/theme-chat`으로 팔레트를 고르�
 
 | mod | chat-theme을 따라 바뀌는 것 | chat-theme이 없을 때 |
 |---|---|---|
-| custom-sidebar | 강조색(탭, 막대, 그래프), 컨텍스트 · 한도 게이지(같은 색을 밝게), 프롬프트 위 ctx 막대 | Claude 주황 |
+| custom-sidebar | 강조색(탭, 막대, 그래프), 컨텍스트 · 한도 게이지(같은 색을 밝게), 프롬프트 위 ctx 바 | Claude 주황 |
 | season-spinner | 스피너 별표 · 단어 띠 · 괄호 안 숫자 (팔레트 대표색) | 날짜로 지금 계절 색 |
 | clawd-buddy | Clawd 옷 · 몸 색 · 날씨 (봄 벚꽃, 여름 선글라스, 가을 베레모, 겨울 산타. 꾸미기 방식에 따라), 정보판 글자색 | 원래 주황 Clawd |
 
@@ -246,7 +246,7 @@ mod 글자는 바로 바뀌고, Claude 답변 언어는 새로 시작한 세션�
 
 ### custom-sidebar
 
-<img src="docs/custom-sidebar.svg" alt="오른쪽에 붙은 사이드바: 현재 폴더, 지금 하는 일, 컨텍스트·캐시·한도 막대, 프롬프트 위 ctx 막대" width="100%">
+<img src="docs/custom-sidebar.svg" alt="오른쪽에 붙은 사이드바: 현재 폴더, 지금 하는 일, 컨텍스트·캐시·한도 막대, 프롬프트 위 ctx 바" width="100%">
 
 넓은 터미널(약 144칸 이상)에서는 세션을 시작하면 오른쪽에 저절로 붙습니다. 탭은 사용량 · 채팅방 · 변경 · 활동 · 파일 · 설정 여섯 개입니다.
 
@@ -315,17 +315,17 @@ mod 글자는 바로 바뀌고, Claude 답변 언어는 새로 시작한 세션�
 </details>
 
 <details>
-<summary><b>6. 설정</b>: 언어 · ctx 막대 길이 · 팔레트 · 대화 모양 · Clawd 꾸미기 · 함께 쓰는 mod</summary>
+<summary><b>6. 설정</b>: 언어 · ctx 바 길이 · 팔레트 · 대화창 모양 · Clawd 꾸미기 · 설치된 mod</summary>
 
-<img src="docs/sidebar-settings.svg" alt="설정 탭: 답변 언어, 사이드바 언어, ctx 막대 길이, 팔레트, 대화 모양, 함께 쓰는 mod 켜기·끄기" width="440">
+<img src="docs/sidebar-settings.svg" alt="설정 탭: 답변 언어, 사이드바 언어, ctx 바 길이, 팔레트, 대화창 모양, 설치된 mod 켜기·끄기" width="440">
 
 - **답변 언어**: `한국어` · `English` · `+ 언어 추가`. `/config` → Language를 바꿉니다. Claude 답변은 새로 시작한 채팅부터
 - **사이드바 언어**: `한국어` · `English`. 답변 언어와 따로 고릅니다
-- **ctx 막대 길이**: `짧게` · `중간` · `줄 폭만큼` (`/side ctx`와 같음)
+- **ctx 바 길이**: `짧게` · `보통` · `길게` (`/side ctx`와 같음)
 - **팔레트**: chat-theme이 있으면 버튼으로 고릅니다 (`/theme-chat`과 같음)
-- **대화 모양**: chat-theme이 있으면 `상자` · `위아래 줄` (`/theme-chat box|line`과 같음)
-- **Clawd 꾸미기**: clawd-buddy가 있으면 `옷 입기` · `물들이기` · `풀코디` · `원래대로` 버튼. 겨울 팔레트에서는 `수염 깎기` · `루돌프` 이스터에그도 켜고 끕니다
-- **함께 쓰는 mod**: 설치된 mod만 보이고, 버튼으로 켜고 끕니다
+- **대화창 모양**: chat-theme이 있으면 `상자` · `라인` (`/theme-chat box|line`과 같음)
+- **Clawd 꾸미기**: clawd-buddy가 있으면 `옷 입히기` · `색 입히기` · `풀코디` · `원래대로` 버튼. 겨울 팔레트에서는 `수염 깎기` · `루돌프` 이스터에그도 켜고 끕니다
+- **설치된 mod**: 설치된 mod만 보이고, 버튼으로 켜고 끕니다
 
 </details>
 
@@ -333,7 +333,7 @@ mod 글자는 바로 바뀌고, Claude 답변 언어는 새로 시작한 세션�
 |---|---|
 | 열기 · 닫기 | `/side` 또는 프롬프트 위 `◧ 사이드바` 버튼 |
 | 탭 이동 | `/side 번호` 또는 `/side 파일`처럼 탭 이름. 사이드바 안에선 숫자 키, `Esc`는 입력칸으로 |
-| 프롬프트 위 ctx 막대 길이 | `/side ctx s`(10칸) · `m`(30칸, 기본) · `l`(줄 끝까지). 50% 노랑, 70% 빨강 |
+| 프롬프트 위 ctx 바 길이 | `/side ctx s`(10칸) · `m`(30칸, 기본) · `l`(줄 끝까지). 50% 노랑, 70% 빨강 |
 | 지금 채팅에 이름 붙여 저장 | `/room + 로그인 버그` 또는 채팅방 탭에서 입력 |
 | 저장한 채팅으로 이동 | `/room 로그인` (앞 글자만 쳐도 됨) |
 
@@ -378,12 +378,12 @@ Claude가 일하는 동안 시작 화면의 주황 캐릭터 Clawd가 프롬프�
 
 <img src="docs/clawd-buddy-seasons.svg" alt="팔레트별 Clawd: 기본 주황, 봄 벚꽃, 여름 선글라스와 튜브, 가을 베레모와 목도리, 겨울 산타 모자와 턱수염과 루돌프 코, 무채색. 아래에 꾸미기 방식 네 가지와 겨울 이스터에그 두 가지" width="100%">
 
-chat-theme 팔레트를 따라 계절 모습으로 바뀝니다. 옷만 입힐지(옷 입기), 몸 색만 바꿀지(물들이기), 둘 다 할지(풀코디), 원래 주황으로 둘지(원래대로) 고를 수 있고, 겨울에는 이스터에그가 두 개 있습니다.
+chat-theme 팔레트를 따라 계절 모습으로 바뀝니다. 옷만 입힐지(옷 입히기), 몸 색만 바꿀지(색 입히기), 둘 다 할지(풀코디), 원래 주황으로 둘지(원래대로) 고를 수 있고, 겨울에는 이스터에그가 두 개 있습니다.
 
 | 명령 | 하는 일 |
 |---|---|
 | `/clawd blocks` · `spaces` · `auto` | 그리는 방식 (기본 `auto`, 운영체제에 맞춰) |
-| `/clawd style outfit` · `tint` · `full` · `plain` | 꾸미기: 옷 입기(기본) · 물들이기 · 풀코디 · 원래대로 |
+| `/clawd style outfit` · `tint` · `full` · `plain` | 꾸미기: 옷 입히기(기본) · 색 입히기 · 풀코디 · 원래대로 |
 | `/shave on` · `off` | 겨울 이스터에그: 수염 깎은 산타 |
 | `/rudolph on` · `off` | 겨울 이스터에그: 루돌프로 변신 (꾸미기 방식과 상관없이 같은 루돌프) |
 | `/clawd on` · `off` | 켜기 · 끄기 |
@@ -546,7 +546,7 @@ claude-code-mods/
 
 사이드바 화면이 바뀌면 `python docs/tools/sidebar-shots/make.py`로 README의 탭 그림(`docs/sidebar-*.svg`)을 다시 만들 수 있습니다. 테스트로 실제 사이드바를 그려서 그대로 그림으로 바꿉니다.
 
-**새 팔레트 추가:** `chat-theme/hooks/register.tsx`의 `PALETTES`와 `PROMPT_COLOR`에만 넣으면 됩니다. chat-theme이 고른 팔레트의 색(나 · Claude · 대표색)을 공개하고([`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), 사이드바 · 스피너는 팔레트 이름이 아니라 그 색을 따라가서 고칠 필요가 없습니다. Clawd 옷(과 레거시 오리 옷)만 팔레트마다 그림이라, 새 팔레트에서는 옷 없이 나옵니다. Clawd 몸 색(물들이기 · 풀코디)과 글자색은 새 팔레트도 따라갑니다.
+**새 팔레트 추가:** `chat-theme/hooks/register.tsx`의 `PALETTES`와 `PROMPT_COLOR`에만 넣으면 됩니다. chat-theme이 고른 팔레트의 색(나 · Claude · 대표색)을 공개하고([`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), 사이드바 · 스피너는 팔레트 이름이 아니라 그 색을 따라가서 고칠 필요가 없습니다. Clawd 옷(과 레거시 오리 옷)만 팔레트마다 그림이라, 새 팔레트에서는 옷 없이 나옵니다. Clawd 몸 색(색 입히기 · 풀코디)과 글자색은 새 팔레트도 따라갑니다.
 
 **chat-theme 색을 쓰는 새 mod:** `$.state.get({ plugin: 'chat-theme', key: 'colors' })`로 읽고, 팔레트 이름 대신 `claude` · `user` · `signature` 색을 쓰세요. chat-theme이 없어도 동작하도록 읽기 실패나 빈 값이면 자기 기본색을 쓰면 됩니다.
 
