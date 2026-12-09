@@ -3,7 +3,7 @@ import type { EngineInterface, Register, Timer } from 'claude-code'
 import type { ClawdIsOn, ClawdStyle } from '../types'
 import { COLORS, miniAt, sceneAt } from './sprites'
 import { BODY_ROLE, OUTFIT_COLORS, RUDOLPH_BODY, dress, dressMini, isStyle, isTheme, type Style, type Theme, type WinterLook } from './outfits'
-import type { Action, Size } from './sprites'
+import type { Action } from './sprites'
 
 // ── Settings · 설정 ──────────────────────────────────────
 // Time per animation frame (ms) · 그림 한 장이 머무는 시간
@@ -29,7 +29,6 @@ const GREEN = '#7fbf7f'
 // spaces = 픽셀마다 배경색 칠한 공백 2칸, 어떤 터미널 설정에서도 같은 모양 (맥 기본값).
 type Draw = 'blocks' | 'spaces'
 type DrawChoice = Draw | 'auto'
-const isSize = (v: unknown): v is Size => v === 's' || v === 'm'
 const isDrawChoice = (v: unknown): v is DrawChoice => v === 'blocks' || v === 'spaces' || v === 'auto'
 
 // ── 도구 → 동작 ──────────────────────────────────────────
@@ -89,7 +88,7 @@ async function readLang($: EngineInterface): Promise<Lang> {
 }
 const TEXT = {
   ko: {
-    description: 'Clawd 설정: /clawd on|off, s|m 크기, blocks|spaces|auto 그리는 방식, style 꾸미기',
+    description: 'Clawd 설정: /clawd on|off, blocks|spaces|auto 그리는 방식, style 꾸미기',
     style: { outfit: '옷 입기', tint: '물들이기', full: '풀코디', plain: '원래대로' } as Record<Style, string>,
     styleNow: (name: string) => `꾸미기: ${name}. 바꾸려면 /clawd style outfit(옷 입기), tint(물들이기), full(풀코디), plain(원래대로)`,
     styleChanged: (name: string) => `꾸미기를 ${name}(으)로 바꿨어요.`,
@@ -116,12 +115,11 @@ const TEXT = {
       agent: '에이전트에게 맡기는 중',
       walk: '작업 중',
     } as Record<Action, string>,
-    size: { s: '작은', m: '중간' } as Record<Size, string>,
     draw: { blocks: '반칸 블록', spaces: '색칠한 공백' } as Record<Draw, string>,
     auto: '(자동)',
-    describe: (size: string, draw: string) => `${size} Clawd, ${draw}`,
+    describe: (draw: string) => `Clawd, ${draw}`,
     now: (state: string) =>
-      `지금은 ${state}이에요. 켜기/끄기 /clawd on, off · 크기 /clawd s, m · 그리는 방식 /clawd blocks, spaces, auto · 꾸미기 /clawd style`,
+      `지금은 ${state}이에요. 켜기/끄기 /clawd on, off · 그리는 방식 /clawd blocks, spaces, auto · 꾸미기 /clawd style`,
     off: '꺼진 상태',
     changed: (state: string) => `${state}(으)로 바꿨어요.`,
     turnedOn: 'Clawd가 일하러 나왔어요.',
@@ -136,7 +134,7 @@ const TEXT = {
     unknown: (want: string) => `'${want}'는 없는 옵션이에요. /clawd on, off, s, m, blocks, spaces, auto, style`,
   },
   en: {
-    description: 'Clawd: /clawd on|off, s|m size, blocks|spaces|auto drawing, style',
+    description: 'Clawd: /clawd on|off, blocks|spaces|auto drawing, style',
     style: { outfit: 'Outfit', tint: 'Tint', full: 'Full', plain: 'Plain' } as Record<Style, string>,
     styleNow: (name: string) => `Style: ${name}. Change with /clawd style outfit, tint, full, plain`,
     styleChanged: (name: string) => `Style set to ${name}.`,
@@ -163,11 +161,10 @@ const TEXT = {
       agent: 'Delegating',
       walk: 'Working',
     } as Record<Action, string>,
-    size: { s: 'small', m: 'medium' } as Record<Size, string>,
     draw: { blocks: 'half blocks', spaces: 'colored spaces' } as Record<Draw, string>,
     auto: ' (auto)',
-    describe: (size: string, draw: string) => `${size} Clawd, ${draw}`,
-    now: (state: string) => `Now: ${state}. On/off /clawd on, off · size /clawd s, m · drawing /clawd blocks, spaces, auto · style /clawd style`,
+    describe: (draw: string) => `Clawd, ${draw}`,
+    now: (state: string) => `Now: ${state}. On/off /clawd on, off · drawing /clawd blocks, spaces, auto · style /clawd style`,
     off: 'off',
     changed: (state: string) => `Changed to ${state}.`,
     turnedOn: 'Clawd is back at work.',
@@ -252,7 +249,6 @@ export function toCells(scene: string[], draw: Draw, maxColumns: number, isGray 
 const st = {
   lang: 'en' as Lang,
   isOn: true as ClawdIsOn,
-  savedSize: undefined as Size | undefined,
   drawChoice: 'auto' as DrawChoice,
   // 꾸미기 방식 (/clawd style), 겨울 이스터에그 (/shave, /rudolph)
   style: 'outfit' as ClawdStyle,
@@ -299,14 +295,12 @@ function recentLabel(tool: string, args: Record<string, unknown>): string {
 
 const t = () => TEXT[st.lang]
 const draw = (): Draw => (st.drawChoice === 'auto' ? st.autoDraw : st.drawChoice)
-// 크기를 고른 적 없으면 맥 · 윈도우 모두 m
-const size = (): Size => st.savedSize ?? 'm'
-const describe = () => t().describe(t().size[size()], t().draw[draw()] + (st.drawChoice === 'auto' ? t().auto : ''))
+const describe = () => t().describe(t().draw[draw()] + (st.drawChoice === 'auto' ? t().auto : ''))
 
 const command = () => ({
   name: 'clawd',
   description: t().description,
-  argumentHint: '[on | off | s | m | blocks | spaces | auto | style outfit|tint|full|plain]',
+  argumentHint: '[on | off | blocks | spaces | auto | style outfit|tint|full|plain]',
   immediate: true as const,
 })
 const shaveCommand = () => ({ name: 'shave', description: t().shaveDescription, argumentHint: '[on | off]', immediate: true as const })
@@ -406,8 +400,6 @@ export const register: Register = on => {
     st.autoDraw = info?.platform === 'macos' ? 'spaces' : 'blocks'
     const on0 = await $.store.get('isOn')
     if (typeof on0 === 'boolean') st.isOn = on0
-    const s = await $.store.get('size')
-    if (isSize(s)) st.savedSize = s
     const d = await $.store.get('draw')
     if (isDrawChoice(d)) st.drawChoice = d
     const sty = await $.store.get('style')
@@ -441,10 +433,7 @@ export const register: Register = on => {
       const note = !hasTheme && styleWant !== 'plain' ? `\n${t().noTheme}` : ''
       return { text: t().styleChanged(t().style[styleWant]) + note }
     }
-    if (isSize(want)) {
-      st.savedSize = want
-      await $.store.set('size', want)
-    } else if (isDrawChoice(want)) {
+    if (isDrawChoice(want)) {
       st.drawChoice = want
       await $.store.set('draw', want)
     } else if (want === '') {
@@ -657,7 +646,7 @@ export const register: Register = on => {
     const tick = Math.max(0, Math.floor((now - st.actionSince) / FRAME_MS))
     const { look, body, isGray } = lookOf(palette)
     const style: Style = palette.hasTheme ? st.style : 'plain'
-    const scene = toCells(dress(sceneAt(size(), st.action, tick, blink), size(), theme, frame, style, look), draw(), cols, isGray, body)
+    const scene = toCells(dress(sceneAt(st.action, tick, blink), theme, frame, style, look), draw(), cols, isGray, body)
 
     // 1줄: 지금 하는 일 · 대상 · 경과 시간 · 받은 토큰
     for (const [id, ag] of st.agents) if (ag.doneAt !== undefined && now - ag.doneAt > AGENT_LINGER_MS) st.agents.delete(id)

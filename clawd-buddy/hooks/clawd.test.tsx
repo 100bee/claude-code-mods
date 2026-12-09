@@ -39,21 +39,13 @@ test('윈도우: 반칸 블록 중간 크기(30칸 x 5줄)로 생각하는 Clawd
   await ui.unmount()
 })
 
-test('맥: 색칠한 공백, 크기를 안 골랐으면 중간 Clawd(60칸 x 10줄)', async ($, on) => {
+test('맥: 색칠한 공백 60칸 x 10줄, blocks를 고르면 반칸 블록', async ($, on) => {
   engine(on, { platform: 'macos' })
   await start($)
-  const ui = await $.ui.mount({ ...ABOVE, surface: 'terminal' })
+  let ui = await $.ui.mount({ ...ABOVE, surface: 'terminal' })
   const raster = await ui.find({ type: 'Raster' })
   expect(raster?.props.columns).toBe(60)
   expect(raster?.props.rows).toBe(10)
-  await ui.unmount()
-})
-
-test('맥에서 m을 고르면 60칸 x 10줄, blocks를 고르면 반칸 블록', async ($, on) => {
-  engine(on, { platform: 'macos', store: { size: 'm' } })
-  await start($)
-  let ui = await $.ui.mount({ ...ABOVE, surface: 'terminal' })
-  expect((await ui.find({ type: 'Raster' }))?.props.rows).toBe(10)
   await ui.unmount()
   await $.command.run({ command: 'clawd', args: 'blocks' } as any)
   ui = await $.ui.mount({ ...ABOVE, surface: 'terminal' })
@@ -195,16 +187,12 @@ async function clawdColors(ui: any) {
 }
 const ORANGE = 0xd97757
 
-test('겨울 팔레트: m은 털모자 자리만큼 한 줄 높고(6줄), s는 그대로(3줄)', async ($, on) => {
+test('겨울 팔레트: 털모자 자리만큼 한 줄 높음(6줄)', async ($, on) => {
   engine(on)
   palette(on, 'winter', '#a8d8f0')
   await start($)
   let ui = await $.ui.mount({ ...ABOVE, surface: 'terminal' })
   expect((await ui.find({ type: 'Raster', key: 'clawd' }))?.props.rows).toBe(6)
-  await ui.unmount()
-  await $.command.run({ command: 'clawd', args: 's' } as any)
-  ui = await $.ui.mount({ ...ABOVE, surface: 'terminal' })
-  expect((await ui.find({ type: 'Raster', key: 'clawd' }))?.props.rows).toBe(3)
   await ui.unmount()
 })
 

@@ -380,7 +380,6 @@ chat-theme 팔레트를 따라 계절 모습으로 바뀝니다. 옷만 입힐�
 
 | 명령 | 하는 일 |
 |---|---|
-| `/clawd s` · `m` | Clawd 크기 (기본: 윈도우 `m`, 맥 `s`) |
 | `/clawd blocks` · `spaces` · `auto` | 그리는 방식 (기본 `auto`, 운영체제에 맞춰) |
 | `/clawd style outfit` · `tint` · `full` · `plain` | 꾸미기: 옷 입기(기본) · 물들이기 · 풀코디 · 원래대로 |
 | `/shave on` · `off` | 겨울 이스터에그: 수염 깎은 산타 |
