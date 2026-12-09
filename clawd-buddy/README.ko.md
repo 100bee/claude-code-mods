@@ -47,12 +47,12 @@ chat-theme에서 팔레트를 고르면(`/theme-chat spring` 같은 고정이든
 
 | 꾸미기 | 명령 | Clawd |
 |---|---|---|
-| 옷 입기 (기본) | `/clawd style outfit` | 주황 Clawd에 계절 옷 |
-| 물들이기 | `/clawd style tint` | 옷 없이 몸 색만 팔레트 색 |
+| 옷 입히기 (기본) | `/clawd style outfit` | 주황 Clawd에 계절 옷 |
+| 색 입히기 | `/clawd style tint` | 옷 없이 몸 색만 팔레트 색 |
 | 풀코디 | `/clawd style full` | 몸 색도 바뀌고 옷도 입음. 몸과 겹치는 옷은 그 팔레트의 다른 색으로 |
 | 원래대로 | `/clawd style plain` | 팔레트를 따라가지 않는 원래 주황 Clawd |
 
-| 팔레트 | 옷 | 물들이기 · 풀코디 몸 색 | 날씨 |
+| 팔레트 | 옷 | 색 입히기 · 풀코디 몸 색 | 날씨 |
 |---|---|---|---|
 | `default` | 없음 | 주황 | 없음 |
 | `spring` 봄 | 머리에 벚꽃 한 송이와 잎 (풀코디는 흰 벚꽃) | 벚꽃 분홍 | 꽃잎이 떨어짐 |
@@ -106,7 +106,7 @@ chat-theme에서 팔레트를 고르면(`/theme-chat spring` 같은 고정이든
 
 Clawd는 `blocks`(윈도우 기본)면 30칸 x 5줄, `spaces`(맥 기본)면 60칸 x 10줄입니다.
 
-- 머리에 무언가 쓰는 봄 · 가을 · 겨울 팔레트(루돌프 뿔 포함)에서 그만큼 높아집니다 (`blocks` +1줄, `spaces` +2줄). 물들이기와 원래대로는 그대로입니다
+- 머리에 무언가 쓰는 봄 · 가을 · 겨울 팔레트(루돌프 뿔 포함)에서 그만큼 높아집니다 (`blocks` +1줄, `spaces` +2줄). 색 입히기와 원래대로는 그대로입니다
 - 정보판은 Clawd 옆에 붙어서 줄이 늘지 않습니다
 - 에이전트 줄은 Clawd 옆에 자리가 있으면 옆에, 모자라면 아래에 붙습니다 (`blocks` 2줄, `spaces` 4줄)
 - 창이 좁으면 정보판이 Clawd 아래로 내려갑니다
@@ -117,7 +117,7 @@ Clawd는 `blocks`(윈도우 기본)면 30칸 x 5줄, `spaces`(맥 기본)면 60�
 
 - `/clawd on`, `/clawd off`: 켜기, 끄기
 - `/clawd blocks`, `/clawd spaces`, `/clawd auto`: 그리는 방식
-- `/clawd style outfit`, `tint`, `full`, `plain`: 꾸미기 (옷 입기, 물들이기, 풀코디, 원래대로)
+- `/clawd style outfit`, `tint`, `full`, `plain`: 꾸미기 (옷 입히기, 색 입히기, 풀코디, 원래대로)
 - `/shave on`, `/shave off`, `/rudolph on`, `/rudolph off`: 겨울 이스터에그
 - `/clawd`: 지금 설정 확인
 

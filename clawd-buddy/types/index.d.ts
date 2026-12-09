@@ -4,7 +4,7 @@
 // On or off (/clawd on|off) · 켜짐/꺼짐
 export type ClawdIsOn = boolean
 // How Clawd follows the chat-theme palette (/clawd style) · 꾸미기 방식
-// outfit: seasonal clothes · 옷 입기, tint: body color only · 물들이기, full: both · 풀코디, plain: original orange · 원래대로
+// outfit: seasonal clothes · 옷 입히기, tint: body color only · 색 입히기, full: both · 풀코디, plain: original orange · 원래대로
 export type ClawdStyle = 'outfit' | 'tint' | 'full' | 'plain'
 
 declare module 'claude-code' {

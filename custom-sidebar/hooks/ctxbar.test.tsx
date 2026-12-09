@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-// 프롬프트 위 ctx 막대: 사이드바를 열든 닫든 `ctx ▕█░░░…░░▏ 6%` 로 그리고 (길이는 /side ctx s|m|l, 기본 m = 30칸),
+// 프롬프트 위 ctx 바: 사이드바를 열든 닫든 `ctx ▕█░░░…░░▏ 6%` 로 그리고 (길이는 /side ctx s|m|l, 기본 m = 30칸),
 // 평소엔 chat-theme 팔레트 색, 50%부터 노랑, 70%부터 빨강
 
 const THEME = { palette: 'winter', user: { title: '#111111', border: '#222222' }, claude: { title: '#a8d8f0', border: '#334455' } }

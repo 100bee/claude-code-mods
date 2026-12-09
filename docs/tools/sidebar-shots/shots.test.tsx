@@ -65,7 +65,7 @@ function engine(on: any, language: string) {
   on('session.usage', () => ({ value: usage() }))
   on('session.id', () => ({ value: 'sess-A' }))
   on('session.cwd', () => ({ value: CWD }))
-  // 설정 탭: 함께 쓰는 mod 들이 설치된 모습
+  // 설정 탭: 설치된 mod 들이 설치된 모습
   on('command.list', () => ({
     value: [
       { name: 'rename' },

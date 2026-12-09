@@ -28,11 +28,11 @@
   <text x="131.2" y="204.4" fill="#7b4a3a" xml:space="preserve"> ────────────────────────────────</text>
   <text x="22.0" y="224.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">한국어</text>
   <text x="89.2" y="224.4" fill="#6e737b" xml:space="preserve">English</text>
-  <text x="22.0" y="244.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">ctx 막대 길이</text>
-  <text x="131.2" y="244.4" fill="#7b4a3a" xml:space="preserve"> ────────────────────────────────</text>
+  <text x="22.0" y="244.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">ctx 바 길이</text>
+  <text x="114.4" y="244.4" fill="#7b4a3a" xml:space="preserve"> ──────────────────────────────────</text>
   <text x="22.0" y="264.4" fill="#6e737b" xml:space="preserve">짧게</text>
-  <text x="72.4" y="264.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">중간</text>
-  <text x="122.8" y="264.4" fill="#6e737b" xml:space="preserve">줄 폭만큼</text>
+  <text x="72.4" y="264.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">보통</text>
+  <text x="122.8" y="264.4" fill="#6e737b" xml:space="preserve">길게</text>
   <text x="22.0" y="284.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">팔레트</text>
   <text x="72.4" y="284.4" fill="#7b4a3a" xml:space="preserve"> ───────────────────────────────────────</text>
   <text x="22.0" y="304.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">default</text>
@@ -42,12 +42,12 @@
   <text x="299.2" y="304.4" fill="#6e737b" xml:space="preserve">winter</text>
   <text x="366.4" y="304.4" fill="#6e737b" xml:space="preserve">mono</text>
   <text x="22.0" y="324.4" fill="#6e737b" xml:space="preserve">auto</text>
-  <text x="22.0" y="344.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">대화 모양</text>
-  <text x="97.6" y="344.4" fill="#7b4a3a" xml:space="preserve"> ────────────────────────────────────</text>
+  <text x="22.0" y="344.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">대화창 모양</text>
+  <text x="114.4" y="344.4" fill="#7b4a3a" xml:space="preserve"> ──────────────────────────────────</text>
   <text x="22.0" y="364.4" fill="#d97757" font-weight="700" text-decoration="underline" xml:space="preserve">상자</text>
-  <text x="72.4" y="364.4" fill="#6e737b" xml:space="preserve">위아래 줄</text>
-  <text x="22.0" y="384.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">함께 쓰는 mod</text>
-  <text x="131.2" y="384.4" fill="#7b4a3a" xml:space="preserve"> ────────────────────────────────</text>
+  <text x="72.4" y="364.4" fill="#6e737b" xml:space="preserve">라인</text>
+  <text x="22.0" y="384.4" fill="#d4d4d4" font-weight="700" xml:space="preserve">설치된 mod</text>
+  <text x="106.0" y="384.4" fill="#7b4a3a" xml:space="preserve"> ───────────────────────────────────</text>
   <text x="22.0" y="404.4" fill="#d4d4d4" xml:space="preserve">chat-theme     </text>
   <text x="164.8" y="404.4" fill="#d97757" xml:space="preserve">켜짐</text>
   <text x="215.2" y="404.4" fill="#6e737b" xml:space="preserve">끄기</text>

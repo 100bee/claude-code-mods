@@ -220,7 +220,7 @@ test('/clawd style tint: 옷 없이 몸만 팔레트 대표색', async ($, on) =
   palette(on, 'winter', '#a8d8f0')
   await start($)
   const r = await $.command.run({ command: 'clawd', args: 'style tint' } as any)
-  expect(r.text).toContain('물들이기')
+  expect(r.text).toContain('색 입히기')
   const ui = await $.ui.mount({ ...ABOVE, surface: 'terminal' })
   // 모자가 없어서 5줄, 몸은 얼음 하늘색
   expect((await ui.find({ type: 'Raster', key: 'clawd' }))?.props.rows).toBe(5)
@@ -278,7 +278,7 @@ test('겨울 /shave on: 턱수염(입)이 사라지고 산타 모자 · 코는 �
   await ui.unmount()
 })
 
-test('겨울 /rudolph on: 물들이기여도 순록 갈색 몸에 뿔(6줄)', async ($, on) => {
+test('겨울 /rudolph on: 색 입히기여도 순록 갈색 몸에 뿔(6줄)', async ($, on) => {
   engine(on, { store: { style: 'tint' } })
   palette(on, 'winter', '#a8d8f0')
   await start($)

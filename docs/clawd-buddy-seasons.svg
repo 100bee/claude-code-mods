@@ -10,7 +10,7 @@
 <text x="625" y="62" font-size="13" fill="#d9453b" text-anchor="middle">가을</text>
 <text x="775" y="62" font-size="13" fill="#a8d8f0" text-anchor="middle">겨울</text>
 <text x="925" y="62" font-size="13" fill="#f2f2f2" text-anchor="middle">무채색</text>
-<text x="20" y="110" font-size="12" fill="#d4d4d4" text-anchor="start">옷 입기 (기본)</text>
+<text x="20" y="110" font-size="12" fill="#d4d4d4" text-anchor="start">옷 입히기 (기본)</text>
 <rect x="145" y="82" width="5" height="5" fill="#d97757"/>
 <rect x="150" y="82" width="5" height="5" fill="#d97757"/>
 <rect x="155" y="82" width="5" height="5" fill="#d97757"/>
@@ -1614,7 +1614,7 @@
 <rect x="195" y="318" width="5" height="5" fill="#d97757"/>
 <rect x="160" y="323" width="5" height="5" fill="#d97757"/>
 <rect x="195" y="323" width="5" height="5" fill="#d97757"/>
-<text x="175" y="348" font-size="12" fill="#a8d8f0" text-anchor="middle">옷 입기</text>
+<text x="175" y="348" font-size="12" fill="#a8d8f0" text-anchor="middle">옷 입히기</text>
 <text x="175" y="364" font-size="11" fill="#6e737b" text-anchor="middle">/clawd style outfit</text>
 <rect x="295" y="278" width="5" height="5" fill="#a8d8f0"/>
 <rect x="300" y="278" width="5" height="5" fill="#a8d8f0"/>
@@ -1726,7 +1726,7 @@
 <rect x="345" y="318" width="5" height="5" fill="#a8d8f0"/>
 <rect x="310" y="323" width="5" height="5" fill="#a8d8f0"/>
 <rect x="345" y="323" width="5" height="5" fill="#a8d8f0"/>
-<text x="325" y="348" font-size="12" fill="#a8d8f0" text-anchor="middle">물들이기</text>
+<text x="325" y="348" font-size="12" fill="#a8d8f0" text-anchor="middle">색 입히기</text>
 <text x="325" y="364" font-size="11" fill="#6e737b" text-anchor="middle">/clawd style tint</text>
 <rect x="450" y="268" width="5" height="5" fill="#e8eef2"/>
 <rect x="455" y="268" width="5" height="5" fill="#d9453b"/>

@@ -58,7 +58,7 @@ const cacheTtl = atom({ plugin: 'custom-sidebar', key: 'cacheTtl' } as const, CA
 const openTurns = atom({ plugin: 'custom-sidebar', key: 'openTurns' } as const, [] as number[])
 const showAllTurns = atom({ plugin: 'custom-sidebar', key: 'showAllTurns' } as const, false)
 const tick = atom({ plugin: 'custom-sidebar', key: 'tick' } as const, 0)
-// ctx 막대 길이 (/side ctx s|m|l). 저장소에도 둬서 다음 세션에도 유지
+// ctx 바 길이 (/side ctx s|m|l). 저장소에도 둬서 다음 세션에도 유지
 const ctxSize = atom({ plugin: 'custom-sidebar', key: 'ctxSize' } as const, 'm' as CtxSize)
 async function setCtxSize($: EngineInterface, want: CtxSize) {
   await update($, ctxSize, () => want)
@@ -142,7 +142,7 @@ const REPLY_MAX = 8
 const replyKey = (v: string) =>
   langOf(v) === 'ko' ? 'ko' : /^\s*(en|eng|english|영어)\b/i.test(v) ? 'en' : v.trim().toLowerCase()
 
-// 함께 쓰는 mod: 그 mod의 명령이 있을 때(설치돼서 켜져 있을 때)만 줄을 그림. 켜기·끄기는 그 mod 명령의 on/off 그대로
+// 설치된 mod: 그 mod의 명령이 있을 때(설치돼서 켜져 있을 때)만 줄을 그림. 켜기·끄기는 그 mod 명령의 on/off 그대로
 const COMPANIONS = [
   { id: 'chat-theme', command: 'theme-chat' },
   { id: 'season-spinner', command: 'season-spinner' },
@@ -152,7 +152,7 @@ const COMPANIONS = [
 ] as const
 // clawd-buddy 꾸미기 방식 (/clawd style <방식>)
 const CLAWD_STYLES = ['outfit', 'tint', 'full', 'plain'] as const
-// chat-theme 대화 모양 (/theme-chat box|line)
+// chat-theme 대화창 모양 (/theme-chat box|line)
 const CHAT_STYLES = ['box', 'line'] as const
 
 // chat-theme 명령 설명의 <default|spring|…|box|line|on|off> 에서 팔레트 이름만 (팔레트가 늘어도 여기는 안 고쳐도 됨)
@@ -170,7 +170,7 @@ async function chatPalette($: EngineInterface): Promise<string | null> {
     | undefined
   return typeof colors?.palette === 'string' ? colors.palette : null
 }
-// chat-theme이 공개한 대화 모양 (예전 버전이라 공개하지 않으면 undefined)
+// chat-theme이 공개한 대화창 모양 (예전 버전이라 공개하지 않으면 undefined)
 async function chatStyle($: EngineInterface) {
   const v = valueOf(await $.state.get({ plugin: 'chat-theme', key: 'style' } as any).catch(() => undefined))
   return typeof v === 'string' ? v : undefined
@@ -343,7 +343,7 @@ export const register: Register = on => {
     if (!surfaces.includes('terminal')) return { text: T().cliOnly }
     const arg = (e.args ?? '').trim()
     // /side 번호, /side 탭이름: 그 탭으로 바꾸고 사이드바를 열어 키보드를 넘김 (Esc 로 입력창)
-    // /side ctx s|m|l: 프롬프트 위 ctx 막대 길이
+    // /side ctx s|m|l: 프롬프트 위 ctx 바 길이
     const ctxArg = /^ctx(?:\s+(\S+))?$/i.exec(arg)
     if (ctxArg) {
       const want = (ctxArg[1] ?? '').toLowerCase()
@@ -579,7 +579,7 @@ export const register: Register = on => {
   })
   // ── 프롬프트 위 띠: 사이드바 버튼 + 컨텍스트 한 줄 ─────────
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    // CLI(터미널) 전용: 데스크톱 앱 · VS Code · 모바일에서는 버튼·ctx 막대를 그리지 않음
+    // CLI(터미널) 전용: 데스크톱 앱 · VS Code · 모바일에서는 버튼·ctx 바를 그리지 않음
     if (e.props.hasSurvey || e.surface !== 'terminal') return next(e)
     const { Box, Text, Button } = $.ui.resolve(e)
     const open = await read($, isOpen)
@@ -1297,7 +1297,7 @@ export const register: Register = on => {
     }
 
     // ── 탭 6: 설정 ──
-    // 답변 언어(/config Language) · 사이드바 언어 · 팔레트(chat-theme) · Clawd 꾸미기(clawd-buddy) · 함께 쓰는 mod 켜기/끄기
+    // 답변 언어(/config Language) · 사이드바 언어 · 팔레트(chat-theme) · Clawd 꾸미기(clawd-buddy) · 설치된 mod 켜기/끄기
     const settingsTab = async () => {
       // 고른 것: 강조색 + 굵게 + 밑줄, 나머지는 흐리게 (탭 버튼과 같은 모양)
       const choice = (key: string, label: string, isPicked: boolean, onPress: () => unknown) =>
