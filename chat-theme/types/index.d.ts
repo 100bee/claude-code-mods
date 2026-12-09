@@ -21,6 +21,9 @@ declare module 'claude-code' {
       // On or off (/theme-chat on|off). Since 0.6.0
       // 켜짐/꺼짐 (/theme-chat on|off). 0.6.0부터
       isOn: boolean
+      // Chat style (/theme-chat box|line). Since 0.7.0
+      // 대화 모양 (/theme-chat box|line). 0.7.0부터
+      style: 'box' | 'line'
     }
   }
 }

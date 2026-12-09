@@ -99,7 +99,7 @@ Widen the sidebar and the layout follows.
      - The latest 5 are shown, `Show more` goes up to 30
    - The history lives only in this session (cleared on restart), and is also cleared when `/clear` or `/resume` switches the conversation
 5. **Files**: the files in the current folder (see below)
-6. **Settings**: reply language, sidebar language, palette, turning companion mods on and off (see below)
+6. **Settings**: reply language, sidebar language, ctx bar length, palette, chat style, turning companion mods on and off (see below)
 
 **Keyboard**
 - Type `/side <number>` (or a tab name such as `/side rooms`) at the prompt to open that tab and move into the sidebar.
@@ -180,7 +180,9 @@ Rooms in the same folder switch right in this window. It won't switch while Clau
   - Type a language such as `Français` in `+ Add language` to get a button for it and switch to it (up to 8 are kept). Remove one with `× Remove` while it is picked
   - A language you typed in `/config` yourself shows up as a button too
 - **Sidebar language**: `한국어` · `English`. Picked apart from the reply language and kept for the next session. Until you pick one, it follows the reply language
+- **ctx bar length**: `short` · `medium` · `full width`, for the ctx bar above the prompt. Same as `/side ctx s|m|l`
 - **Palette**: shown only with chat-theme. A button does what `/theme-chat <palette>` does, and the current palette is highlighted. The list comes from chat-theme, so new palettes show up by themselves
+- **Chat style**: shown with chat-theme 0.7.0 or later. `Box` · `Lines` do what `/theme-chat box|line` does, and the current one is highlighted
 - **Companion mods**: only the ones installed among chat-theme · season-spinner · hotchi-gauge · the ducks. The buttons run each mod's `on` · `off` command. When it's on you see only `Turn off`, when it's off only `Turn on` (both for older versions that don't publish their state)
   - Off only stops drawing. To disable or remove a mod, use `/plugin`
 

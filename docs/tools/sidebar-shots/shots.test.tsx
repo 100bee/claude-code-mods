@@ -117,7 +117,7 @@ function engine(on: any, language: string) {
   // 설정 탭 그림 때만 다른 mod 가 공개한 값을 줌 (팔레트 default, 홋치만 꺼짐).
   // 색은 다른 그림과 같게 팔레트 이름만 줌 (Claude 색이 없으면 기본 강조색)
   const st = (value: unknown) => ({ value: { value: showMods ? value : undefined, version: showMods ? 1 : 0 } })
-  on('state.get', { plugin: 'chat-theme' }, (_: unknown, e: any) => st(e.key === 'colors' ? { palette: 'default' } : true))
+  on('state.get', { plugin: 'chat-theme' }, (_: unknown, e: any) => st(e.key === 'colors' ? { palette: 'default' } : e.key === 'style' ? 'box' : true))
   on('state.get', { plugin: 'season-spinner' }, () => st(true))
   on('state.get', { plugin: 'hotchi-gauge' }, () => st(false))
   on('state.get', { plugin: 'waddle-duck' }, () => st(true))
