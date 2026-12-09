@@ -106,10 +106,10 @@ If Clawd looks squashed or striped, switch to the other one. `/clawd auto` goes 
 
 | Size | `blocks` | `spaces` |
 |---|---|---|
-| `s` small Clawd | 17 columns x 3 rows | 34 x 6 (macOS default) |
-| `m` medium Clawd, more detail | 30 x 5 (Windows default) | 60 x 10 |
+| `s` small Clawd | 17 columns x 3 rows | 34 x 6 |
+| `m` medium Clawd, more detail (default) | 30 x 5 (Windows default) | 60 x 10 (macOS default) |
 
-- Until you pick a size, Clawd uses the one of similar height for the drawing in use
+- Until you pick a size, Clawd uses `m` on both macOS and Windows
 - With `m`, the spring, autumn and winter palettes (Rudolph's antlers too) add room above the head (`blocks` +1 row, `spaces` +2). Tint and Plain don't
 - The board sits beside Clawd and adds no rows
 - The agent row goes beside Clawd when there is room, and under it otherwise (size `s`): 2 rows with `blocks`, 4 with `spaces`

@@ -299,8 +299,8 @@ function recentLabel(tool: string, args: Record<string, unknown>): string {
 
 const t = () => TEXT[st.lang]
 const draw = (): Draw => (st.drawChoice === 'auto' ? st.autoDraw : st.drawChoice)
-// 크기를 고른 적 없으면: 반칸 블록은 m(5줄), 색칠한 공백은 s(6줄)로 비슷한 높이
-const size = (): Size => st.savedSize ?? (draw() === 'spaces' ? 's' : 'm')
+// 크기를 고른 적 없으면 맥 · 윈도우 모두 m
+const size = (): Size => st.savedSize ?? 'm'
 const describe = () => t().describe(t().size[size()], t().draw[draw()] + (st.drawChoice === 'auto' ? t().auto : ''))
 
 const command = () => ({

@@ -39,13 +39,13 @@ test('윈도우: 반칸 블록 중간 크기(30칸 x 5줄)로 생각하는 Clawd
   await ui.unmount()
 })
 
-test('맥: 색칠한 공백, 크기를 안 골랐으면 작은 Clawd(34칸 x 6줄)', async ($, on) => {
+test('맥: 색칠한 공백, 크기를 안 골랐으면 중간 Clawd(60칸 x 10줄)', async ($, on) => {
   engine(on, { platform: 'macos' })
   await start($)
   const ui = await $.ui.mount({ ...ABOVE, surface: 'terminal' })
   const raster = await ui.find({ type: 'Raster' })
-  expect(raster?.props.columns).toBe(34)
-  expect(raster?.props.rows).toBe(6)
+  expect(raster?.props.columns).toBe(60)
+  expect(raster?.props.rows).toBe(10)
   await ui.unmount()
 })
 
