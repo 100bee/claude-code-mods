@@ -1,5 +1,7 @@
 **English** | [한국어](README.ko.md)
 
+> **Legacy**: this mod is no longer updated. Since Claude Code v2.1.233 (August 2026), the to-do list tools are off by default on the newest models, so with default settings the gauge never shows. It works only if you turn the to-do tools on with the environment variable `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`.
+
 # Hotchi Gauge (hotchi-gauge)
 
 A mod that shows a gauge in the status line of **what percentage is done** while Claude makes a to-do list and works through it. Each cell fills in 8 steps, so the gauge rises smoothly even with many tasks.

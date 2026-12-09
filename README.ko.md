@@ -17,25 +17,25 @@ Claude Code CLI v2.1.287 이상이 필요합니다. 셸에서 `claude --version`
 쓰는 셸에 맞는 한 줄을 셸(터미널)에 붙여넣으세요. 처음 설치할 때도, 업데이트할 때도, 새 mod가 나왔을 때도 같은 줄입니다.
 
 - 목록을 새로 받고
-- 빠진 mod를 설치하고 (custom-sidebar · chat-theme · season-spinner · hotchi-gauge · clawd-buddy, 레거시인 오리는 빠짐)
+- 빠진 mod를 설치하고 (custom-sidebar · chat-theme · season-spinner · clawd-buddy, 레거시인 오리 · 홋치 게이지는 빠짐)
 - 설치된 mod를 모두 최신으로 올립니다
 
 윈도우 (명령 프롬프트 cmd):
 
 ```bat
-claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & (for %p in (custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy) do @claude plugin install %p@claude-code-mods) & for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do @claude plugin update %p
+claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & (for %p in (custom-sidebar chat-theme season-spinner clawd-buddy) do @claude plugin install %p@claude-code-mods) & for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do @claude plugin update %p
 ```
 
 윈도우 (PowerShell):
 
 ```powershell
-claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','hotchi-gauge','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
 ```
 
 맥 (터미널):
 
 ```sh
-claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy; do claude plugin install "$p@claude-code-mods"; done; for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner clawd-buddy; do claude plugin install "$p@claude-code-mods"; done; for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
 ```
 
 **처음이라면** Claude Code를 켜세요.
@@ -111,10 +111,9 @@ Claude Code는 플러그인으로 화면과 동작을 바꿀 수 있습니다. �
 | mod | 하는 일 | 명령 |
 |---|---|---|
 | [**season-spinner**](#season-spinner) | 작업 중 스피너를 팔레트 색으로. 시간 · 토큰 숫자를 강조 | `/season-spinner` |
-| [**hotchi-gauge**](#hotchi-gauge) | 할 일 목록 진행률을 상태줄 게이지로 | `/hotchi` |
 | [**clawd-buddy**](#clawd-buddy) | 프롬프트 위에서 Clawd가 Claude의 작업을 따라 하고, 옆에 지금 쓰는 도구 · 이번 턴 도구 수 · 하위 에이전트를 보여 줌. 팔레트에 맞춰 계절 모습으로 (맥 · 윈도우 하나로) | `/clawd` |
 
-처음이라면 **핵심 두 개**부터 써 보세요. 오리(waddle-duck)는 [레거시](#레거시-mod)가 되어 더 이상 고치지 않습니다.
+처음이라면 **핵심 두 개**부터 써 보세요. 오리(waddle-duck)와 홋치 게이지(hotchi-gauge)는 [레거시](#레거시-mod)가 되어 더 이상 고치지 않습니다.
 
 ---
 
@@ -135,7 +134,6 @@ chat-theme이 **색 기준**입니다. `/theme-chat`으로 팔레트를 고르�
 |---|---|---|
 | custom-sidebar | 강조색(탭, 막대, 그래프), 컨텍스트 · 한도 게이지(같은 색을 밝게), 프롬프트 위 ctx 막대 | Claude 주황 |
 | season-spinner | 스피너 별표 · 단어 띠 · 괄호 안 숫자 (팔레트 대표색) | 날짜로 지금 계절 색 |
-| hotchi-gauge | 게이지 (차오를 때 Claude 색, 끝나면 내 색) | 날짜로 지금 계절 색 |
 | clawd-buddy | Clawd 옷 · 몸 색 · 날씨 (봄 벚꽃, 여름 선글라스, 가을 베레모, 겨울 산타. 꾸미기 방식에 따라), 정보판 글자색 | 원래 주황 Clawd |
 
 > 입력칸 위아래 줄은 Claude Code의 `/color`로 바꾸는데, 정해진 이름 색만 받아서 팔레트마다 가장 가까운 색으로 맞췄습니다.
@@ -179,10 +177,6 @@ Claude Code를 켜고 프롬프트(입력칸)에 붙여넣으세요.
 
 ```
 /plugin install season-spinner@claude-code-mods
-```
-
-```
-/plugin install hotchi-gauge@claude-code-mods
 ```
 
 ```
@@ -374,19 +368,6 @@ token-weather를 쓰고 있었다면 이 mod가 대신하므로 `/plugin` › In
 
 자세히: [season-spinner/README.ko.md](season-spinner/README.ko.md)
 
-### hotchi-gauge
-
-<img src="docs/hotchi-gauge.svg" alt="할 일 목록 아래 상태줄에 40% 찬 게이지, 그리고 계절마다 차오를 때와 다 끝났을 때의 게이지 색" width="100%">
-
-Claude가 할 일 목록을 만들고 일하는 동안 상태줄에 몇 % 끝났는지 보여줍니다. 한 칸을 8단계로 나눠 부드럽게 차오르고, 다 끝나면 `✓ 완료`가 남았다가 다음 요청 때 사라집니다. 할 일 목록이 없으면 그리지 않습니다.
-
-| 명령 | 하는 일 |
-|---|---|
-| `/hotchi on` · `off` | 켜기 · 끄기 |
-| `/hotchi` | 지금 설정 보기 |
-
-자세히: [hotchi-gauge/README.ko.md](hotchi-gauge/README.ko.md)
-
 ### clawd-buddy
 
 <img src="docs/clawd-buddy.svg" alt="프롬프트 위에서 Clawd가 모니터 앞에서 타자를 치고, 옆에 지금 하는 일 · 이번 턴 도구 수 · 방금 쓴 도구, 아래에 하위 에이전트 두 개. 그 아래 동작 8가지" width="100%">
@@ -415,7 +396,7 @@ chat-theme 팔레트를 따라 계절 모습으로 바뀝니다. 옷만 입힐�
 
 ## 레거시 mod
 
-더 이상 고치지 않는 mod입니다. 이미 쓰고 있다면 그대로 동작하지만, 새로 설치한다면 대신 [clawd-buddy](#clawd-buddy)를 추천합니다. [빠른 설치](#빠른-설치) 한 줄 명령에도 들어 있지 않습니다.
+더 이상 고치지 않는 mod입니다. 이미 쓰고 있다면 그대로 동작하지만, [빠른 설치](#빠른-설치) 한 줄 명령에는 들어 있지 않습니다. 오리 대신에는 [clawd-buddy](#clawd-buddy)를 추천합니다.
 
 ### waddle-duck (오리)
 
@@ -461,6 +442,27 @@ claude plugin uninstall waddle-duck@claude-code-mods
 claude plugin install waddle-duck-windows@claude-code-mods
 ```
 
+### hotchi-gauge (홋치 게이지)
+
+<img src="docs/hotchi-gauge.svg" alt="할 일 목록 아래 상태줄에 40% 찬 게이지, 그리고 계절마다 차오를 때와 다 끝났을 때의 게이지 색" width="100%">
+
+Claude Code v2.1.233(2026년 8월)부터 최신 모델에서는 Claude가 할 일 목록을 만드는 도구가 기본으로 꺼져 있습니다. 그래서 기본 설정에서는 이 게이지가 나오지 않고, 환경 변수 `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`로 할 일 목록 도구를 켠 사람만 쓸 수 있습니다.
+
+Claude가 할 일 목록을 만들고 일하는 동안 상태줄에 몇 % 끝났는지 보여줍니다. 한 칸을 8단계로 나눠 부드럽게 차오르고, 다 끝나면 `✓ 완료`가 남았다가 다음 요청 때 사라집니다. 할 일 목록이 없으면 그리지 않습니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `/hotchi on` · `off` | 켜기 · 끄기 |
+| `/hotchi` | 지금 설정 보기 |
+
+자세히: [hotchi-gauge/README.ko.md](hotchi-gauge/README.ko.md)
+
+설치:
+
+```
+/plugin install hotchi-gauge@claude-code-mods
+```
+
 ---
 
 ## 자주 묻는 질문 (FAQ)
@@ -469,7 +471,7 @@ claude plugin install waddle-duck-windows@claude-code-mods
 아니요. 사용량 · 채팅방 · Git · 파일 목록 모두 내 컴퓨터에서 읽습니다. 사이드바의 `압축하기 (/compact)` 버튼을 누를 때만 Claude에게 요청이 갑니다.
 
 **Q. 하나만 설치해도 되나요?**
-네. 모든 mod가 따로 동작합니다. chat-theme이 없으면 각 mod가 자기 기본색(사이드바는 Claude 주황, 스피너 · 게이지는 날짜로 고른 계절 색)을 씁니다.
+네. 모든 mod가 따로 동작합니다. chat-theme이 없으면 각 mod가 자기 기본색(사이드바는 Claude 주황, 스피너는 날짜로 고른 계절 색)을 씁니다.
 
 **Q. 데스크톱 앱이나 VS Code에서는 안 보여요.**
 모든 mod는 Claude Code **CLI(터미널) 전용**입니다. 다른 곳에서는 원래 화면을 그대로 둡니다.
@@ -522,8 +524,8 @@ claude-code-mods/
 │   └── README.md · README.ko.md      #   mod 설명 (영어 · 한국어)
 ├── custom-sidebar/
 │   └── hooks/                        # settings.ts 설정 · i18n.ts 글자 · files.ts · rooms.ts · register.tsx
-├── season-spinner/  hotchi-gauge/  clawd-buddy/
-├── waddle-duck/  waddle-duck-windows/  # 레거시 (더 이상 고치지 않음)
+├── season-spinner/  clawd-buddy/
+├── waddle-duck/  waddle-duck-windows/  hotchi-gauge/  # 레거시 (더 이상 고치지 않음)
 ├── docs/                             # README 그림
 └── LICENSE                           # MIT
 ```
@@ -543,7 +545,7 @@ claude-code-mods/
 
 사이드바 화면이 바뀌면 `python docs/tools/sidebar-shots/make.py`로 README의 탭 그림(`docs/sidebar-*.svg`)을 다시 만들 수 있습니다. 테스트로 실제 사이드바를 그려서 그대로 그림으로 바꿉니다.
 
-**새 팔레트 추가:** `chat-theme/hooks/register.tsx`의 `PALETTES`와 `PROMPT_COLOR`에만 넣으면 됩니다. chat-theme이 고른 팔레트의 색(나 · Claude · 대표색)을 공개하고([`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), 사이드바 · 스피너 · 게이지는 팔레트 이름이 아니라 그 색을 따라가서 고칠 필요가 없습니다. Clawd 옷(과 레거시 오리 옷)만 팔레트마다 그림이라, 새 팔레트에서는 옷 없이 나옵니다. Clawd 몸 색(물들이기 · 풀코디)과 글자색은 새 팔레트도 따라갑니다.
+**새 팔레트 추가:** `chat-theme/hooks/register.tsx`의 `PALETTES`와 `PROMPT_COLOR`에만 넣으면 됩니다. chat-theme이 고른 팔레트의 색(나 · Claude · 대표색)을 공개하고([`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), 사이드바 · 스피너는 팔레트 이름이 아니라 그 색을 따라가서 고칠 필요가 없습니다. Clawd 옷(과 레거시 오리 옷)만 팔레트마다 그림이라, 새 팔레트에서는 옷 없이 나옵니다. Clawd 몸 색(물들이기 · 풀코디)과 글자색은 새 팔레트도 따라갑니다.
 
 **chat-theme 색을 쓰는 새 mod:** `$.state.get({ plugin: 'chat-theme', key: 'colors' })`로 읽고, 팔레트 이름 대신 `claude` · `user` · `signature` 색을 쓰세요. chat-theme이 없어도 동작하도록 읽기 실패나 빈 값이면 자기 기본색을 쓰면 됩니다.
 

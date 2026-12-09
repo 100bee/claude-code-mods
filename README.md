@@ -17,25 +17,25 @@ You need Claude Code CLI v2.1.287 or later. Check with `claude --version` in you
 Paste the line for your shell into your shell (terminal). It's the same line for a first install, for updates and for newly released mods:
 
 - refreshes the list
-- installs any missing mods (custom-sidebar · chat-theme · season-spinner · hotchi-gauge · clawd-buddy; the legacy ducks are left out)
+- installs any missing mods (custom-sidebar · chat-theme · season-spinner · clawd-buddy; the legacy ducks and hotchi-gauge are left out)
 - updates every installed mod to the latest version
 
 Windows (Command Prompt, cmd):
 
 ```bat
-claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & (for %p in (custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy) do @claude plugin install %p@claude-code-mods) & for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do @claude plugin update %p
+claude plugin marketplace add 100bee/claude-code-mods & claude plugin marketplace update claude-code-mods & (for %p in (custom-sidebar chat-theme season-spinner clawd-buddy) do @claude plugin install %p@claude-code-mods) & for /f "tokens=2" %p in ('claude plugin list ^| findstr /c:"@claude-code-mods"') do @claude plugin update %p
 ```
 
 Windows (PowerShell):
 
 ```powershell
-claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','hotchi-gauge','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; 'custom-sidebar','chat-theme','season-spinner','clawd-buddy' | % { claude plugin install "$_@claude-code-mods" }; claude plugin list | Select-String -AllMatches '[\w-]+@claude-code-mods' | % { $_.Matches.Value } | Sort-Object -Unique | % { claude plugin update $_ }
 ```
 
 macOS (Terminal):
 
 ```sh
-claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner hotchi-gauge clawd-buddy; do claude plugin install "$p@claude-code-mods"; done; for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
+claude plugin marketplace add 100bee/claude-code-mods; claude plugin marketplace update claude-code-mods; for p in custom-sidebar chat-theme season-spinner clawd-buddy; do claude plugin install "$p@claude-code-mods"; done; for p in $(claude plugin list | grep -o '[a-z0-9-]*@claude-code-mods' | sort -u); do claude plugin update "$p"; done
 ```
 
 **First time?** Start Claude Code.
@@ -111,10 +111,9 @@ Claude Code can change its screen and behavior through plugins. This repository 
 | mod | What it does | Command |
 |---|---|---|
 | [**season-spinner**](#season-spinner) | The working spinner in palette colors, with time and token counts highlighted | `/season-spinner` |
-| [**hotchi-gauge**](#hotchi-gauge) | To-do list progress as a gauge in the status line | `/hotchi` |
 | [**clawd-buddy**](#clawd-buddy) | Clawd acts out what Claude is doing above the prompt, beside the current tool, this turn's tool counts and a little Clawd per subagent. Dresses for the season with the palette (one mod for macOS and Windows) | `/clawd` |
 
-New here? Start with the **two core mods**. The ducks (waddle-duck) are now [legacy](#legacy-mods) and no longer updated.
+New here? Start with the **two core mods**. The ducks (waddle-duck) and hotchi-gauge are now [legacy](#legacy-mods) and no longer updated.
 
 ---
 
@@ -135,7 +134,6 @@ chat-theme is the **color source**. When you pick a palette with `/theme-chat`, 
 |---|---|---|
 | custom-sidebar | Accent color (tabs, bars, graphs), context and limit gauges (a lighter tint), the ctx bar above the prompt | Claude orange |
 | season-spinner | Spinner star · word band · numbers in the parentheses (the palette's signature color) | Current season by date |
-| hotchi-gauge | Gauge (Claude's color while filling, yours when done) | Current season by date |
 | clawd-buddy | Clawd's outfit, body color and weather (spring blossom, summer sunglasses, autumn beret, winter Santa; by style), board text color | The original orange Clawd |
 
 > The lines above and below the prompt are recolored through Claude Code's own `/color`, which only takes named colors, so each palette uses the closest one.
@@ -179,10 +177,6 @@ Progress indicators (pick any):
 
 ```
 /plugin install season-spinner@claude-code-mods
-```
-
-```
-/plugin install hotchi-gauge@claude-code-mods
 ```
 
 ```
@@ -374,19 +368,6 @@ Redraws the working spinner line (`✻ Enchanting… (14s · ↓ 620 tokens · t
 
 More: [season-spinner/README.md](season-spinner/README.md)
 
-### hotchi-gauge
-
-<img src="docs/hotchi-gauge.en.svg" alt="A 40% gauge in the status line under a to-do list, and the gauge colors while filling and when done for each season" width="100%">
-
-While Claude works through a to-do list, the status line shows how much is done. Each cell fills in 8 steps so it rises smoothly; when everything is done, `✓ Done` stays until your next request. Nothing is drawn when there is no to-do list.
-
-| Command | What it does |
-|---|---|
-| `/hotchi on` · `off` | Turn on · off |
-| `/hotchi` | Show current settings |
-
-More: [hotchi-gauge/README.md](hotchi-gauge/README.md)
-
 ### clawd-buddy
 
 <img src="docs/clawd-buddy.en.svg" alt="Above the prompt, Clawd types at a monitor; beside it the current action, this turn's tool counts and the latest tools, and below them two subagents. Under that, all eight actions" width="100%">
@@ -415,7 +396,7 @@ More: [clawd-buddy/README.md](clawd-buddy/README.md)
 
 ## Legacy mods
 
-These are no longer updated. They keep working if you already use them, but for a new install we recommend [clawd-buddy](#clawd-buddy) instead. They are not part of the [Quick install](#quick-install) line.
+These are no longer updated. They keep working if you already use them, but they are not part of the [Quick install](#quick-install) line. Instead of the ducks, we recommend [clawd-buddy](#clawd-buddy).
 
 ### waddle-duck (ducks)
 
@@ -461,6 +442,27 @@ claude plugin uninstall waddle-duck@claude-code-mods
 claude plugin install waddle-duck-windows@claude-code-mods
 ```
 
+### hotchi-gauge
+
+<img src="docs/hotchi-gauge.en.svg" alt="A 40% gauge in the status line under a to-do list, and the gauge colors while filling and when done for each season" width="100%">
+
+Since Claude Code v2.1.233 (August 2026), the tools Claude uses to keep a to-do list are off by default on the newest models. So with default settings this gauge never shows; it works only if you turn the to-do tools on with the environment variable `CLAUDE_CODE_ENABLE_TODO_TOOLS=1`.
+
+While Claude works through a to-do list, the status line shows how much is done. Each cell fills in 8 steps so it rises smoothly; when everything is done, `✓ Done` stays until your next request. Nothing is drawn when there is no to-do list.
+
+| Command | What it does |
+|---|---|
+| `/hotchi on` · `off` | Turn on · off |
+| `/hotchi` | Show current settings |
+
+More: [hotchi-gauge/README.md](hotchi-gauge/README.md)
+
+Install:
+
+```
+/plugin install hotchi-gauge@claude-code-mods
+```
+
 ---
 
 ## FAQ
@@ -469,7 +471,7 @@ claude plugin install waddle-duck-windows@claude-code-mods
 No. Usage, rooms, Git and the file list are all read on your machine. Only the sidebar's `Compact (/compact)` button sends a request to Claude.
 
 **Q. Can I install just one?**
-Yes. Every mod works on its own. Without chat-theme, each uses its own default colors (Claude orange for the sidebar, the current season by date for the spinner and gauge).
+Yes. Every mod works on its own. Without chat-theme, each uses its own default colors (Claude orange for the sidebar, the current season by date for the spinner).
 
 **Q. Nothing shows in the desktop app or VS Code.**
 All mods are for the Claude Code **CLI (terminal) only**. Everywhere else the original screen is left alone.
@@ -522,8 +524,8 @@ claude-code-mods/
 │   └── README.md · README.ko.md      #   docs (English · Korean)
 ├── custom-sidebar/
 │   └── hooks/                        # settings.ts · i18n.ts (text) · files.ts · rooms.ts · register.tsx
-├── season-spinner/  hotchi-gauge/  clawd-buddy/
-├── waddle-duck/  waddle-duck-windows/  # legacy (no longer updated)
+├── season-spinner/  clawd-buddy/
+├── waddle-duck/  waddle-duck-windows/  hotchi-gauge/  # legacy (no longer updated)
 ├── docs/                             # README images
 └── LICENSE                           # MIT
 ```
@@ -543,7 +545,7 @@ If you change an existing mod, bump `version` in its `plugin.json`. People who i
 
 When the sidebar's screens change, `python docs/tools/sidebar-shots/make.py` regenerates the tab images in the README (`docs/sidebar-*.svg`): it draws the real sidebar in a test and turns that into images.
 
-**Adding a palette:** add it to `PALETTES` and `PROMPT_COLOR` in `chat-theme/hooks/register.tsx`, and that's it. chat-theme publishes the picked palette's colors (you · Claude · signature, see [`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), and the sidebar, spinner and gauge follow those colors rather than palette names, so they need no change. Only Clawd's outfits (and the legacy ducks') are drawn per palette; on a new palette they go without one. Clawd's body color (Tint · Full) and text color still follow a new palette.
+**Adding a palette:** add it to `PALETTES` and `PROMPT_COLOR` in `chat-theme/hooks/register.tsx`, and that's it. chat-theme publishes the picked palette's colors (you · Claude · signature, see [`chat-theme/types/index.d.ts`](chat-theme/types/index.d.ts)), and the sidebar and spinner follow those colors rather than palette names, so they need no change. Only Clawd's outfits (and the legacy ducks') are drawn per palette; on a new palette they go without one. Clawd's body color (Tint · Full) and text color still follow a new palette.
 
 **A new mod that follows chat-theme:** read `$.state.get({ plugin: 'chat-theme', key: 'colors' })` and use the `claude` · `user` · `signature` colors instead of the palette name. To work without chat-theme, fall back to your own colors when the read fails or is empty.
 
